@@ -1,0 +1,37 @@
+// Gala design tokens (Direction 3a). Taken from "Gala Overview"; confirm against the pages while building.
+// Place at src/css/quasar.variables.scss
+
+$primary   : #C8402F; // Jeep: primary, "you owe"
+$secondary : #F2B21B; // Araw: accent, "current"
+$accent    : #2A6FBF; // Dagat: info, links
+$dark      : #22201C; // Tinta: text, dark buttons
+$positive  : #2E8B57; // Dahon: paid, verified (fills, large shapes). Small text: #1F6B43. White text on green: #267A4C
+$negative  : #C8402F;
+$info      : #2A6FBF;
+$warning   : #F2B21B;
+
+// Extra tokens (use as CSS vars in app.scss)
+// :root {
+//   --gala-papel: #FBF7EE;      // page background
+//   --gala-page-bg: #ECE6D8;    // canvas behind cards
+//   --gala-card-border: #EAE2D2;
+//   --gala-muted: #6B6458;       // all small grey text (5.5:1 on Papel). Never #7A7266 or #8F8676
+//   --gala-icon-grey: #8A8170;   // chevrons, empty checkboxes (non-text, 3:1)
+//   --gala-green-text: #1F6B43;  // paid/verified text
+//   --gala-green-fill: #267A4C;  // green badges with white text
+//   --gala-warn-text: #7A5600;   // amber text
+//   --gala-danger-text: #9E2F20; // red text
+//   --gala-body: #3A342A;
+//   --gala-font-title: 'Bricolage Grotesque', system-ui, sans-serif; // 500/700/800, trip titles
+//   --gala-font-ui: 'Figtree', system-ui, sans-serif;                // 400-800
+//   --gala-font-money: 'IBM Plex Mono', ui-monospace, monospace;     // all peso amounts
+// }
+
+// Fonts (Google Fonts):
+// Bricolage Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800
+// Figtree:wght@400;500;600;700;800
+// IBM Plex Mono:wght@400;500;600
+// Material Symbols Rounded:opsz,wght,FILL@20..48,400,0..1
+
+$typography-font-family: 'Figtree', system-ui, sans-serif;
+$button-border-radius: 12px;

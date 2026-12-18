@@ -1,0 +1,17 @@
+// Gala design tokens — copied from repo-root quasar.variables.scss.
+// Confirm values against design/project pages while building each screen.
+
+$primary   : #C8402F; // Jeep: primary, "you owe"
+$secondary : #F2B21B; // Araw: accent, "current"
+$accent    : #2A6FBF; // Dagat: info, links
+$dark      : #22201C; // Tinta: text, dark buttons
+$positive  : #2E8B57; // Dahon: paid fills. Small text: #1F6B43. White-on-green: #267A4C
+$negative  : #C8402F; // same as primary — danger / owe
+$info      : #2A6FBF;
+$warning   : #F2B21B;
+
+// Extra tokens — also defined as CSS custom properties in app.scss.
+// Never use deprecated values #7A7266 or #8F8676 (audit failure).
+
+$typography-font-family: 'Figtree', system-ui, sans-serif;
+$button-border-radius: 12px;

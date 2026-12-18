@@ -1,0 +1,95 @@
+{
+  "v": 1,
+  "mode": "omelette",
+  "root": "project/",
+  "title": "# Gala: Group Trip Planning",
+  "entry": "Gala 5 - Go.dc.html",
+  "pages": [
+    {
+      "path": "Gala 5 - Go.dc.html",
+      "title": "Gala 5 - Go",
+      "kind": "page"
+    },
+    {
+      "path": "Gala 8 - Ako.dc.html",
+      "title": "Gala 8 - Ako",
+      "kind": "page"
+    },
+    {
+      "path": "Gala 7 - Settle - Recap.dc.html",
+      "title": "Gala 7 - Settle - Recap",
+      "kind": "page"
+    },
+    {
+      "path": "Gala 6 - Money.dc.html",
+      "title": "Gala 6 - Money",
+      "kind": "page"
+    },
+    {
+      "path": "Gala 3 - Plan.dc.html",
+      "title": "Gala 3 - Plan",
+      "kind": "page"
+    },
+    {
+      "path": "Gala 1 - Home - Join.dc.html",
+      "title": "Gala 1 - Home - Join",
+      "kind": "page"
+    },
+    {
+      "path": "Gala 0 - First Run.dc.html",
+      "title": "Gala 0 - First Run",
+      "kind": "page"
+    },
+    {
+      "path": "Gala 4 - Collect.dc.html",
+      "title": "Gala 4 - Collect",
+      "kind": "page"
+    },
+    {
+      "path": "Gala 2 - Decide.dc.html",
+      "title": "Gala 2 - Decide",
+      "kind": "page"
+    },
+    {
+      "path": "Gala 9 - Desktop.dc.html",
+      "title": "Gala 9 - Desktop",
+      "kind": "page"
+    },
+    {
+      "path": "Gala Overview.dc.html",
+      "title": "Gala Overview",
+      "kind": "page"
+    },
+    {
+      "path": "Gala Prototype.dc.html",
+      "title": "Gala Prototype",
+      "kind": "page"
+    },
+    {
+      "path": "Gala Directions.dc.html",
+      "title": "Gala Directions",
+      "kind": "page"
+    }
+  ],
+  "migratorVersion": "artifact-migrator (claude-design-backend e687d566509f)",
+  "createdAt": "2026-12-14T01:35:00.794Z",
+  "source": {
+    "v": 1,
+    "app": "claude-design",
+    "url": "https://claude.ai/design/p/b90fc1e0-1bb2-494d-8ad4-2e99d5206e26",
+    "projectId": "b90fc1e0-1bb2-494d-8ad4-2e99d5206e26",
+    "exportedAt": "2026-12-14T01:35:00.794Z"
+  },
+  "report": {
+    "itemsVersion": 2,
+    "pages": {
+      "total": 13,
+      "ok": 13,
+      "partial": 0,
+      "notMigrated": 0
+    },
+    "items": [],
+    "truncated": 0,
+    "truncatedLeftOut": 0
+  }
+}

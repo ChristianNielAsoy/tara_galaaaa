@@ -1,0 +1,173 @@
+// Gala global styles — loaded via quasar.config.js css: ['app.scss']
+
+// ─── Design tokens (CSS custom properties) ───────────────────────────────────
+:root {
+  // Colour palette
+  --gala-jeep:         #C8402F; // primary / owe
+  --gala-araw:         #F2B21B; // current / accent
+  --gala-dagat:        #2A6FBF; // info / links
+  --gala-dahon:        #2E8B57; // paid fills (large)
+  --gala-dahon-text:   #1F6B43; // paid/verified small text (4.5:1 on white)
+  --gala-dahon-badge:  #267A4C; // white text on green badges
+  --gala-tinta:        #22201C; // body text / dark
+  --gala-papel:        #FBF7EE; // page background
+  --gala-canvas:       #ECE6D8; // canvas behind cards
+  --gala-card-border:  #EAE2D2; // card borders / dividers
+  --gala-tab-bg:       #FFFDF8; // tab bar background
+  --gala-muted:        #6B6458; // small grey text (5.5:1 on Papel) — NEVER #7A7266/#8F8676
+  --gala-icon-grey:    #8A8170; // chevrons, non-text icons (3:1, non-text OK)
+  --gala-warn-text:    #7A5600; // amber warning text
+  --gala-danger-text:  #9E2F20; // danger red text
+
+  // Typography
+  --gala-font-title: 'Bricolage Grotesque', system-ui, sans-serif;
+  --gala-font-ui:    'Figtree', system-ui, sans-serif;
+  --gala-font-money: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+// ─── App background ──────────────────────────────────────────────────────────
+body {
+  background: var(--gala-canvas);
+  color: var(--gala-tinta);
+  font-family: var(--gala-font-ui);
+}
+
+.q-page {
+  background: var(--gala-papel);
+}
+
+// ─── Material Symbols Rounded ────────────────────────────────────────────────
+// Variable font: use font-variation-settings for filled state.
+.ms {
+  font-family: 'Material Symbols Rounded';
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-size: 22px;
+  line-height: 1;
+  display: inline-block;
+  user-select: none;
+  vertical-align: middle;
+
+  &.ms--filled {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+
+  &.ms--sm { font-size: 18px; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20; }
+  &.ms--lg { font-size: 28px; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+}
+
+// ─── Tab bar (shared between HomeLayout and TripLayout) ──────────────────────
+.gala-tab-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 74px;
+  background: var(--gala-tab-bg);
+  border-top: 1px solid var(--gala-card-border);
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.gala-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 1;
+  min-height: 44px;
+  padding: 8px 4px;
+  color: var(--gala-muted);
+  text-decoration: none;
+  border: none;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s ease;
+
+  .ms { font-size: 22px; }
+}
+
+.gala-tab-label {
+  font-family: var(--gala-font-ui);
+  font-size: 0.75rem; // 12px min per audit
+  font-weight: 500;
+  line-height: 1;
+}
+
+// Active tab: filled icon + Jeep red
+.gala-tab.router-link-active,
+.gala-tab.router-link-exact-active {
+  color: var(--gala-jeep);
+
+  .ms {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  }
+}
+
+// Central + button (home layout)
+.gala-tab-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  border: none;
+  background: var(--gala-jeep);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(200, 64, 47, 0.3);
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+
+  .ms { font-size: 28px; }
+
+  &:focus-visible {
+    outline: 2px solid var(--gala-jeep);
+    outline-offset: 3px;
+  }
+}
+
+// Trip central + button (larger visual weight, same shape)
+.gala-tab-add--trip {
+  border-radius: 16px;
+}
+
+// ─── Accessibility ───────────────────────────────────────────────────────────
+// Visible focus ring for keyboard users
+:focus-visible {
+  outline: 2px solid var(--gala-dagat);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+// Respect prefers-reduced-motion
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+// Money amounts always use mono font
+.money {
+  font-family: var(--gala-font-mono);
+}
+
+// Trip/page titles use display font
+.title-display {
+  font-family: var(--gala-font-title);
+}
+
+// Placeholder page center layout (Phase 0 stubs only)
+.gala-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--gala-muted);
+  font-family: var(--gala-font-ui);
+}

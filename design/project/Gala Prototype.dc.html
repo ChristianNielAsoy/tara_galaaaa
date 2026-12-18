@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,400,0..1&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#ECE6D8;font-family:'Figtree',system-ui,sans-serif;color:#22201C}a{color:#2A6FBF}a:hover{color:#174A85}.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';-webkit-font-smoothing:antialiased}@keyframes gup{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}</style>
+</helmet>
+<div style="min-height:100vh;display:flex;gap:40px;align-items:center;justify-content:center;padding:32px 20px;box-sizing:border-box;flex-wrap:wrap">
+<div style="max-width:300px;display:flex;flex-direction:column;gap:12px">
+<div style="font:800 44px/0.9 'Bricolage Grotesque';letter-spacing:-.03em">Gala<span style="color:#C8402F">!</span> money flow</div>
+<div style="font:500 14px/1.55 'Figtree';color:#4A453D;text-wrap:pretty">A clickable prototype. Tap <b>+</b> to log an expense, try the different split modes, open <b>Bakit?</b> to see the math, then pay Bea and watch her verify it.</div>
+<div style="display:flex;flex-direction:column;gap:6px;font:500 12px 'IBM Plex Mono';color:#6B6458">
+<span>Screen: {{ screenName }}</span>
+<span>You owe Bea: {{ oweFmt }}</span>
+</div>
+<div onClick="{{ reset }}" style="align-self:flex-start;font:700 12px 'Figtree';padding:8px 12px;border-radius:10px;border:1px solid #D8CDB6;background:#fff;cursor:pointer">Restart</div>
+</div>
+
+<div style="width:376px;height:780px;background:#111;border-radius:48px;padding:9px;box-sizing:border-box;flex:none">
+<div style="width:100%;height:100%;border-radius:40px;overflow:hidden;background:#FBF7EE;position:relative;display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;padding:13px 26px 0;font:600 12px 'Figtree'"><span>9:41</span><span>●●● 5G</span></div>
+
+<sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div style="padding:12px 20px 0;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:6px;font:600 12px 'Figtree';color:#6B6458"><span class="ms" style="font-size:18px">groups</span>Tropa ng UP</div><span class="ms" style="font-size:22px;color:#4A453D">notifications</span></div>
+<div style="padding:6px 20px 0"><div style="font:800 42px/0.92 'Bricolage Grotesque';letter-spacing:-.03em">SIARGAO<br>SUMMER ’27</div><div style="margin-top:6px;font:500 13px 'Figtree';color:#6B6458">Day 2 of 5 · 8 going</div></div>
+<div style="margin:18px 20px 0;background:#fff;border:1.5px solid #22201C;border-radius:16px;box-shadow:3px 3px 0 #F2B21B;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font:700 12px 'Figtree';letter-spacing:.06em;text-transform:uppercase;color:#6B6458">Your part</span><span style="font:600 12px 'Figtree';color:{{ statusColor }}">{{ statusText }}</span></div>
+<div style="display:flex;align-items:baseline;gap:8px"><span style="font:700 32px 'Bricolage Grotesque';font-variant-numeric:tabular-nums;color:{{ oweColor }}">{{ oweFmt }}</span><span style="font:500 13px 'Figtree';color:#6B6458">to Bea</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center"><span onClick="{{ openWhy }}" style="font:600 12px 'Figtree';text-decoration:underline;cursor:pointer">Bakit?</span>
+<sc-if value="{{ canPay }}" hint-placeholder-val="{{ true }}"><span onClick="{{ goPay }}" style="font:700 12px 'Figtree';padding:9px 14px;border-radius:10px;background:#C8402F;color:#fff;cursor:pointer">Pay Bea</span></sc-if>
+</div>
+</div>
+<div style="padding:18px 20px 8px;font:700 12px 'Figtree';letter-spacing:.06em;text-transform:uppercase;color:#6B6458">Latest gastos</div>
+<div style="margin:0 20px;background:#fff;border:1px solid #EAE2D2;border-radius:14px;padding:0 12px">
+<sc-for list="{{ expenses }}" as="e" hint-placeholder-count="3">
+<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F1EADB">
+<div style="width:30px;height:30px;border-radius:50%;background:#F1EADB;display:flex;align-items:center;justify-content:center;flex:none"><span class="ms" style="font-size:16px">{{ e.icon }}</span></div>
+<div style="flex:1;min-width:0"><div style="font:600 13px 'Figtree'">{{ e.title }}</div><div style="font:500 12px 'Figtree';color:#6B6458">{{ e.sub }}</div></div>
+<span style="font:600 13px 'IBM Plex Mono'">{{ e.amt }}</span>
+</div>
+</sc-for>
+</div>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:20px;right:20px;bottom:90px;background:#22201C;color:#FBF7EE;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;font:600 13px 'Figtree';animation:gup .25s ease-out"><span class="ms" style="font-size:20px;color:#F2B21B">check_circle</span>{{ toast }}</div>
+</sc-if>
+<div style="position:absolute;left:0;right:0;bottom:0;height:74px;background:#FFFDF8;border-top:1px solid #EAE2D2;display:flex;align-items:center;justify-content:space-around;color:#9A9182;font:600 12px 'Figtree'">
+<div style="display:flex;flex-direction:column;align-items:center;gap:3px;color:#22201C"><span class="ms" style="font-size:22px;font-variation-settings:'FILL' 1">luggage</span>Trip</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:3px"><span class="ms" style="font-size:22px">payments</span>Pera</div>
+<div onClick="{{ goAdd }}" style="width:50px;height:50px;border-radius:16px;background:#C8402F;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(200,64,47,.3);cursor:pointer"><span class="ms" style="font-size:28px">add</span></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:3px"><span class="ms" style="font-size:22px">forum</span>Chat</div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:3px"><span class="ms" style="font-size:22px">map</span>Mapa</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isAdd }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div style="padding:12px 20px 0;display:flex;justify-content:space-between;align-items:center"><span onClick="{{ goHome }}" class="ms" style="font-size:24px;cursor:pointer">close</span><span style="font:700 15px 'Figtree'">Bagong gastos</span><span style="font:600 12px 'Figtree';padding:4px 8px;border-radius:99px;border:1px solid #D8CDB6">PHP</span></div>
+<div style="padding:14px 20px 0;text-align:center"><div style="font:700 48px 'Bricolage Grotesque';letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:{{ amtColor }}">{{ amtFmt }}</div><div style="font:500 13px 'Figtree';color:#6B6458">Buko juice ×8 · Food · Bea paid</div></div>
+<div style="padding:14px 20px 8px;font:700 12px 'Figtree';letter-spacing:.06em;text-transform:uppercase;color:#6B6458">Paano hatiin?</div>
+<div style="display:flex;gap:6px;padding:0 20px">
+<sc-for list="{{ modes }}" as="m" hint-placeholder-count="3">
+<span onClick="{{ m.pick }}" style="cursor:pointer;font:{{ m.weight }} 12px 'Figtree';padding:7px 12px;border-radius:99px;background:{{ m.bg }};border:{{ m.border }}">{{ m.label }}</span>
+</sc-for>
+</div>
+<div style="margin:12px 20px 0;padding:10px 12px;border-radius:12px;background:#F1EADB;font:500 12px/1.45 'Figtree';color:#4A453D">{{ modeHelp }}</div>
+<div style="margin:12px 20px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+<sc-for list="{{ keys }}" as="k" hint-placeholder-count="12">
+<span onClick="{{ k.press }}" style="cursor:pointer;text-align:center;font:600 20px 'IBM Plex Mono';padding:11px 0;border-radius:12px;background:#fff;border:1px solid #EAE2D2;user-select:none">{{ k.label }}</span>
+</sc-for>
+</div>
+<div style="position:absolute;left:20px;right:20px;bottom:22px;display:flex;flex-direction:column;gap:8px">
+<div style="text-align:center;font:500 12px 'Figtree';color:#6B6458">You’ll owe Bea <b style="color:#22201C">{{ previewShare }}</b> more for this</div>
+<div onClick="{{ save }}" style="cursor:pointer;text-align:center;font:700 15px 'Figtree';padding:15px 0;border-radius:14px;background:{{ saveBg }};color:#fff">Save expense</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPay }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;flex:1;min-height:0">
+<div style="padding:12px 20px 0;display:flex;align-items:center;gap:10px"><span onClick="{{ goHome }}" class="ms" style="font-size:24px;cursor:pointer">arrow_back</span><span style="font:700 15px 'Figtree'">Bayad kay Bea</span></div>
+<div style="margin:16px 20px 0;background:#fff;border:1.5px solid #22201C;border-radius:16px;box-shadow:3px 3px 0 #F2B21B;padding:14px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;gap:10px"><div style="width:40px;height:40px;border-radius:50%;background:#F2B21B;font:700 13px 'Figtree';display:flex;align-items:center;justify-content:center">BS</div><div><div style="font:700 15px 'Figtree'">Bea Santos</div><div style="font:500 12px 'Figtree';color:#6B6458">GCash · 0917 ••• 4821</div></div></div>
+<div style="font:700 44px 'Bricolage Grotesque';font-variant-numeric:tabular-nums">{{ oweFmt }}</div>
+<div style="display:flex;gap:8px"><span onClick="{{ copyNum }}" style="cursor:pointer;flex:1;text-align:center;font:700 12px 'Figtree';padding:9px 0;border-radius:10px;border:1px solid #D8CDB6">{{ copyNumLabel }}</span><span onClick="{{ copyAmt }}" style="cursor:pointer;flex:1;text-align:center;font:700 12px 'Figtree';padding:9px 0;border-radius:10px;border:1px solid #D8CDB6">{{ copyAmtLabel }}</span></div>
+</div>
+<div style="margin:14px 20px 0;display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;border:1px solid #EAE2D2;padding:12px"><div style="width:90px;height:90px;flex:none;border-radius:8px;background:repeating-conic-gradient(#22201C 0 25%,#fff 0 50%) 0 0/12px 12px"></div><div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:center;gap:4px;font:700 12px 'Figtree';color:#1F6B43"><span class="ms" style="font-size:16px;font-variation-settings:'FILL' 1">verified</span>Name on QR matches</div><div style="font:600 12px 'IBM Plex Mono'">BEATRIZ S.</div></div></div>
+<div style="margin:12px 20px 0;padding:10px 12px;border-radius:12px;background:#F1EADB;font:500 12px/1.45 'Figtree';color:#4A453D">Pay in your GCash or bank app, then come back and tap below. Gala doesn’t move money.</div>
+<div style="position:absolute;left:20px;right:20px;bottom:22px"><div onClick="{{ markPaid }}" style="cursor:pointer;text-align:center;font:700 15px 'Figtree';padding:15px 0;border-radius:14px;background:#22201C;color:#FBF7EE">Nagbayad na ako · add proof</div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showWhy }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeWhy }}" style="position:absolute;inset:0;background:rgba(34,32,28,.45)"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;background:#FBF7EE;border-radius:22px 22px 0 0;padding:10px 20px 24px;animation:gup .25s ease-out">
+<div style="width:36px;height:4px;border-radius:2px;background:#D8CDB6;margin:0 auto 12px"></div>
+<div style="font:800 22px 'Bricolage Grotesque';margin-bottom:10px">Bakit {{ oweFmt }}?</div>
+<div style="background:#fff;padding:14px;font:500 12px 'IBM Plex Mono';display:flex;flex-direction:column;gap:5px;border:1px solid #EAE2D2;border-radius:4px">
+<sc-for list="{{ whyLines }}" as="w" hint-placeholder-count="3">
+<div style="display:flex;justify-content:space-between;gap:10px"><span>{{ w.l }}</span><span>{{ w.v }}</span></div>
+</sc-for>
+<div style="border-top:1px dashed #b9b09c;margin:4px 0"></div>
+<div style="display:flex;justify-content:space-between;font-weight:600;font-size:14px"><span>You owe Bea</span><span>{{ oweFmt }}</span></div>
+</div>
+<div onClick="{{ closeWhy }}" style="cursor:pointer;margin-top:14px;text-align:center;font:700 14px 'Figtree';padding:13px 0;border-radius:12px;background:#22201C;color:#FBF7EE">Looks right</div>
+</div>
+</sc-if>
+
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { screen: 'home', amt: '400', mode: 'Pantay', added: [], paid: 0, verified: false, whyOpen: false, toast: '', copied: '' };
+  base = [{ l: 'Ambagan 3rd installment', v: '1,500.00' }, { l: 'Your gas abono (minus)', v: '−260.00' }];
+  fmt(n) { return '₱' + n.toLocaleString('en-PH', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  shareOf(amount, mode) { if (mode === 'Libre') return 0; if (mode === 'Ikaw lang') return amount; return Math.round(amount / 8 * 100) / 100; }
+  flash(t) { this.setState({ toast: t }); clearTimeout(this._t); this._t = setTimeout(() => this.setState({ toast: '' }), 2600); }
+  componentWillUnmount() { clearTimeout(this._t); clearTimeout(this._v); }
+  renderVals() {
+    const s = this.state;
+    const addedTotal = s.added.reduce((a, e) => a + e.share, 0);
+    const owe = Math.max(0, 1240 + addedTotal - s.paid);
+    const amount = parseFloat(s.amt || '0');
+    const pending = s.paid > 0 && !s.verified && owe === 0;
+    const set = (o) => () => this.setState(o);
+    const keys = ['1','2','3','4','5','6','7','8','9','.','0','⌫'].map(k => ({ label: k, press: () => this.setState(st => {
+      let a = st.amt;
+      if (k === '⌫') a = a.slice(0, -1);
+      else if (k === '.' && a.includes('.')) return null;
+      else if (a.length < 7) a = (a === '0' ? '' : a) + k;
+      return { amt: a };
+    }) }));
+    const helps = { Pantay: 'Split equally among the 8 people present. Enzo joins Day 3, so he’s excluded.', Libre: 'Bea treats everyone. Nobody owes anything, and it counts toward “most libre given” in the recap.', 'Ikaw lang': 'Only you pay this back. Use it when Bea fronted something that was just for you.' };
+    const expenses = [...s.added.slice().reverse().map(e => ({ icon: 'local_drink', title: 'Buko juice ×8', sub: 'Bea paid · ' + e.mode, amt: this.fmt(e.amount) })),
+      { icon: 'restaurant', title: 'Lunch sa Kermit', sub: 'Bea paid · per item', amt: '₱2,480' },
+      { icon: 'directions_bus', title: 'Van, Day 1', sub: 'Carlo paid · equal', amt: '₱6,500' }].slice(0, 4);
+    return {
+      screenName: s.screen + (s.whyOpen ? ' + Bakit sheet' : ''),
+      isHome: s.screen === 'home', isAdd: s.screen === 'add', isPay: s.screen === 'pay', showWhy: s.whyOpen,
+      oweFmt: this.fmt(owe), oweColor: owe ? '#C8402F' : '#2E8B57', canPay: owe > 0,
+      statusText: s.verified && owe === 0 ? 'Verified by Bea ✓' : pending ? 'Waiting for Bea to verify…' : 'Due before Apr 6',
+      statusColor: s.verified && owe === 0 ? '#2E8B57' : pending ? '#B07A00' : '#7A7266',
+      expenses, toast: s.toast,
+      goAdd: set({ screen: 'add', amt: '400', mode: 'Pantay' }), goHome: set({ screen: 'home' }), goPay: set({ screen: 'pay', copied: '' }),
+      openWhy: set({ whyOpen: true }), closeWhy: set({ whyOpen: false }),
+      amtFmt: this.fmt(amount), amtColor: amount ? '#22201C' : '#B0A795',
+      modes: ['Pantay', 'Libre', 'Ikaw lang'].map(m => ({ label: m, pick: set({ mode: m }), weight: m === s.mode ? 700 : 600, bg: m === s.mode ? '#F2B21B' : '#fff', border: m === s.mode ? '1.5px solid #22201C' : '1px solid #D8CDB6' })),
+      modeHelp: helps[s.mode], keys, previewShare: this.fmt(this.shareOf(amount, s.mode)), saveBg: amount ? '#C8402F' : '#D8CDB6',
+      save: () => { if (!amount) return; const share = this.shareOf(amount, s.mode); this.setState(st => ({ screen: 'home', added: [...st.added, { amount, mode: st.mode, share }], verified: false })); this.flash(share ? `Saved. Your share: ${this.fmt(share)}` : 'Saved. Libre ni Bea, salamat!'); },
+      whyLines: [...this.base, ...s.added.map(e => ({ l: `Buko ×8 · ${e.mode}`, v: e.share.toFixed(2) })), ...(s.paid ? [{ l: 'You paid (GCash)', v: '−' + s.paid.toFixed(2) }] : [])],
+      copyNumLabel: s.copied === 'num' ? 'Copied ✓' : 'Copy number', copyAmtLabel: s.copied === 'amt' ? 'Copied ✓' : 'Copy amount',
+      copyNum: set({ copied: 'num' }), copyAmt: set({ copied: 'amt' }),
+      markPaid: () => { this.setState(st => ({ paid: st.paid + owe, screen: 'home', verified: false })); this.flash('Marked paid. Gala told Bea to check.'); clearTimeout(this._v); this._v = setTimeout(() => { this.setState({ verified: true }); this.flash('Bea verified your payment ✓'); }, 3500); },
+      reset: () => { clearTimeout(this._v); this.setState({ screen: 'home', amt: '400', mode: 'Pantay', added: [], paid: 0, verified: false, whyOpen: false, toast: '', copied: '' }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
