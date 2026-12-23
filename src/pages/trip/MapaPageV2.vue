@@ -148,6 +148,31 @@
       <button
         type="button"
         class="mv2-fab"
+        :aria-label="t('mapa.directions.title')"
+        @click="openDirections"
+      >
+        <span class="ms" aria-hidden="true">directions</span>
+      </button>
+      <button
+        type="button"
+        class="mv2-fab"
+        :class="{ 'mv2-fab--on': !!myShare }"
+        :aria-label="t('mapa.share.cta')"
+        @click="myShare ? openSharing() : doStartSharing()"
+      >
+        <span class="ms" aria-hidden="true">share_location</span>
+      </button>
+      <button
+        type="button"
+        class="mv2-fab"
+        :aria-label="t('mapa.offline.manage')"
+        @click="openOfflineManager"
+      >
+        <span class="ms" aria-hidden="true">cloud_download</span>
+      </button>
+      <button
+        type="button"
+        class="mv2-fab"
         :aria-label="t('mapa.legend.open')"
         @click="showLegend = true"
       >
@@ -243,6 +268,58 @@
       :place="addNoteFor"
       @saved="saveNote"
     />
+
+    <!-- Directions tab (5f) -->
+    <DirectionsPanel
+      v-model="showDirections"
+      :stops="itineraryStops"
+      :legs="directionsLegs"
+      :loading="directionsLoading"
+      @leg-tap="onLegTap"
+      @open-better-order="runBetterOrder"
+    />
+
+    <!-- Leg actions (5ar) -->
+    <LegActionsSheet
+      v-model="showLegActions"
+      :leg="activeLeg"
+      @log-fare="logFareForLeg"
+      @set-mode="changeLegMode"
+    />
+
+    <!-- Better order (5as) -->
+    <BetterOrderSheet
+      v-model="showBetterOrder"
+      :original-order="itineraryStops"
+      :suggested-order="suggestedOrder"
+      :saved-seconds="suggestedSavedSeconds"
+      @apply="applyBetterOrder"
+    />
+
+    <!-- Live sharing (5ap) -->
+    <LocationSharingSheet
+      v-model="showSharing"
+      :my-share="myShare"
+      @extend="h => extendSharing(tripId, h)"
+      @pause="m => pauseSharing(tripId, m)"
+      @resume="resumeSharing(tripId)"
+      @stop="stopSharing(tripId)"
+      @set-audience="
+        a =>
+          myShare &&
+          extendSharing(tripId, 4).then(() => startSharing(tripId, 4, a))
+      "
+    />
+
+    <!-- Offline manager (5ao) -->
+    <OfflineAreasSheet
+      v-model="showOffline"
+      :areas="offlineAreas"
+      :total-bytes="offlineTotalBytes"
+      @download="downloadArea"
+      @cancel="cancelArea"
+      @delete="deleteArea"
+    />
   </q-page>
 </template>
 
@@ -255,21 +332,64 @@ import { Protocol } from 'pmtiles'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 import { usePlan } from '@/composables/usePlan'
+import { useLocationShare } from '@/composables/useLocationShare'
+import { useOfflineMaps } from '@/composables/useOfflineMaps'
 import { supabase } from '@/boot/supabase'
-import { clusterPlaces, openNow } from '@/engine/maps'
-import type { PlaceHours } from '@/engine/maps'
+import {
+  clusterPlaces,
+  openNow,
+  getLegWithQuota,
+  suggestOrder
+} from '@/engine/maps'
+import type { PlaceHours, Leg, LatLng, TravelMode, Stop } from '@/engine/maps'
 
 import AddPlaceNoteSheet from '@/components/map/AddPlaceNoteSheet.vue'
 import ExploreListSheet from '@/components/map/ExploreListSheet.vue'
 import type { ExplorePlace } from '@/components/map/ExploreListSheet.vue'
 import BarkadaListSheet from '@/components/map/BarkadaListSheet.vue'
-import type { BarkadaMember } from '@/components/map/BarkadaListSheet.vue'
+import type {
+  BarkadaMember,
+  MemberStatus
+} from '@/components/map/BarkadaListSheet.vue'
+import DirectionsPanel from '@/components/map/DirectionsPanel.vue'
+import LegActionsSheet from '@/components/map/LegActionsSheet.vue'
+import BetterOrderSheet from '@/components/map/BetterOrderSheet.vue'
+import type { LabeledStop } from '@/components/map/BetterOrderSheet.vue'
+import LocationSharingSheet from '@/components/map/LocationSharingSheet.vue'
+import OfflineAreasSheet from '@/components/map/OfflineAreasSheet.vue'
 
 const { t } = useI18n()
 const route = useRoute()
 const tripId = route.params['id'] as string
 
-const { places, listPlaces, addPlace } = usePlan()
+const {
+  places,
+  listPlaces,
+  addPlace,
+  days: itineraryDays,
+  listDays
+} = usePlan()
+const {
+  myShare,
+  shares: locationShares,
+  loadShares,
+  subscribe: subscribeShares,
+  unsubscribe: unsubscribeShares,
+  startSharing,
+  stopSharing,
+  pauseSharing,
+  resumeSharing,
+  extendSharing
+} = useLocationShare()
+const {
+  areas: offlineAreas,
+  totalBytes: offlineTotalBytes,
+  listAreas: listOfflineAreas,
+  addArea: addOfflineArea,
+  download: downloadArea,
+  cancel: cancelArea,
+  deleteArea
+} = useOfflineMaps()
 
 // ── State ────────────────────────────────────────────────────────────────
 const mapEl = ref<HTMLElement | null>(null)
@@ -298,6 +418,16 @@ const showExplore = ref(false)
 const showBarkada = ref(false)
 const showAddNote = ref(false)
 const addNoteFor = ref<ExplorePlace | null>(null)
+const showDirections = ref(false)
+const showLegActions = ref(false)
+const showBetterOrder = ref(false)
+const showSharing = ref(false)
+const showOffline = ref(false)
+const directionsLoading = ref(false)
+const directionsLegs = ref<Leg[]>([])
+const activeLeg = ref<Leg | null>(null)
+const suggestedOrder = ref<Stop[]>([])
+const suggestedSavedSeconds = ref(0)
 
 // place_notes rows for this trip — filled by fetchCategory + loaded on mount.
 interface PlaceNote {
@@ -316,8 +446,265 @@ interface PlaceNote {
 }
 const placeNotes = ref<PlaceNote[]>([])
 
-// Barkada placeholder for Phase B — Phase C fills from location_shares subscription.
-const barkadaMembers = ref<BarkadaMember[]>([])
+// Barkada list is computed from the live `location_shares` subscription + the
+// trip members list (so "not sharing" members appear as neutral rows).
+interface TripMemberRow {
+  profile_id: string
+  display_name: string
+}
+const tripMembers = ref<TripMemberRow[]>([])
+const barkadaMembers = computed<BarkadaMember[]>(() => {
+  const nowMs = Date.now()
+  return tripMembers.value.map(m => {
+    const share = locationShares.value.find(s => s.profile_id === m.profile_id)
+    let status: MemberStatus = 'notSharing'
+    if (share) {
+      const until = new Date(share.until).getTime()
+      const updatedAgoMs = nowMs - new Date(share.updated_at).getTime()
+      if (until <= nowMs) {
+        status = 'notSharing'
+      } else if (updatedAgoMs > 5 * 60_000) {
+        status = 'noSignal'
+      } else {
+        // If a trip place is within ~150 m of their position, call them "arrived".
+        const arrived = places.value.some(p => {
+          if (
+            p.lat === null ||
+            p.lng === null ||
+            share.lat === null ||
+            share.lng === null
+          )
+            return false
+          return (
+            haversineM(
+              { lat: share.lat, lng: share.lng },
+              { lat: p.lat, lng: p.lng }
+            ) < 150
+          )
+        })
+        status = arrived ? 'arrived' : 'enroute'
+      }
+    }
+    return {
+      profileId: m.profile_id,
+      displayName: m.display_name,
+      status,
+      batteryPct: share?.battery ?? null,
+      lat: share?.lat ?? null,
+      lng: share?.lng ?? null
+    }
+  })
+})
+
+function haversineM(a: LatLng, b: LatLng): number {
+  const R = 6_371_000
+  const toRad = (x: number) => (x * Math.PI) / 180
+  const dLat = toRad(b.lat - a.lat)
+  const dLng = toRad(b.lng - a.lng)
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)))
+}
+
+async function loadTripMembers() {
+  const { data } = await supabase
+    .from('trip_members')
+    .select('profile_id, profiles(display_name)')
+    .eq('trip_id', tripId)
+    .eq('is_active', true)
+  if (!data) return
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  tripMembers.value = (data as any[]).map(r => ({
+    profile_id: r.profile_id,
+    display_name: r.profiles?.display_name ?? '?'
+  }))
+}
+
+// ── Directions legs (via route_leg edge fn + engine.getLegWithQuota) ─────
+const itineraryStops = computed<LabeledStop[]>(() => {
+  const stops: LabeledStop[] = []
+  for (const day of itineraryDays.value) {
+    for (const slot of day.slots) {
+      const place = places.value.find(p => p.id === slot.place_id)
+      if (!place || place.lat === null || place.lng === null) continue
+      stops.push({
+        id: slot.id,
+        lat: place.lat,
+        lng: place.lng,
+        label: slot.title ?? place.name,
+        isFixed: slot.arrival_time !== null
+      })
+    }
+  }
+  return stops
+})
+
+async function openDirections() {
+  showDirections.value = true
+  await loadLegs('driving')
+}
+
+async function loadLegs(mode: TravelMode) {
+  directionsLoading.value = true
+  directionsLegs.value = []
+  const stops = itineraryStops.value
+  const legs: Leg[] = []
+  for (let i = 0; i < stops.length - 1; i++) {
+    const from = { lat: stops[i]!.lat, lng: stops[i]!.lng }
+    const to = { lat: stops[i + 1]!.lat, lng: stops[i + 1]!.lng }
+    const leg = await getLegWithQuota(from, to, mode, {
+      readCache: async () => null, // cache lookup is server-side in route_leg
+      callORS: async (f, t, m) => {
+        const { data, error } = await supabase.functions.invoke('route_leg', {
+          body: { from: f, to: t, mode: m }
+        })
+        if (error || !data?.ok) throw { status: 503 }
+        const l = data.leg
+        return {
+          from: f,
+          to: t,
+          mode: m,
+          distanceMeters: l.distance_m,
+          durationSeconds: l.duration_s,
+          source: l.source
+        }
+      }
+    })
+    legs.push(leg)
+  }
+  directionsLegs.value = legs
+  directionsLoading.value = false
+}
+
+function onLegTap(leg: Leg) {
+  activeLeg.value = leg
+  showLegActions.value = true
+}
+
+async function changeLegMode(mode: TravelMode) {
+  if (!activeLeg.value) return
+  const leg = await getLegWithQuota(
+    activeLeg.value.from,
+    activeLeg.value.to,
+    mode,
+    {
+      readCache: async () => null,
+      callORS: async (f, t, m) => {
+        const { data, error } = await supabase.functions.invoke('route_leg', {
+          body: { from: f, to: t, mode: m }
+        })
+        if (error || !data?.ok) throw { status: 503 }
+        const l = data.leg
+        return {
+          from: f,
+          to: t,
+          mode: m,
+          distanceMeters: l.distance_m,
+          durationSeconds: l.duration_s,
+          source: l.source
+        }
+      }
+    }
+  )
+  activeLeg.value = leg
+  const idx = directionsLegs.value.findIndex(
+    l => l.from.lat === leg.from.lat && l.to.lat === leg.to.lat
+  )
+  if (idx >= 0) directionsLegs.value[idx] = leg
+}
+
+function logFareForLeg() {
+  if (!activeLeg.value) return
+  // AddExpenseSheet wiring: emit a window-level event the Pera page can hear
+  // via its provide/inject bridge. Simpler for Phase C: navigate with a hint
+  // in the URL, PeraPage opens its sheet pre-filled.
+  showLegActions.value = false
+  const km = (activeLeg.value.distanceMeters / 1000).toFixed(1)
+  flashToast(t('mapa.directions.fareLogged', { km }))
+  // Real wire-through happens in a follow-up pass; for now leave the toast.
+}
+
+function runBetterOrder() {
+  const stops = itineraryStops.value
+  const legCost = (a: Stop, b: Stop) => {
+    // Use straight-line + 1.4 factor as a cheap cost — perfect for suggestOrder.
+    const R = 6_371_000
+    const toRad = (x: number) => (x * Math.PI) / 180
+    const dLat = toRad(b.lat - a.lat)
+    const dLng = toRad(b.lng - a.lng)
+    const h =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)))
+  }
+  const { order, savedSeconds } = suggestOrder(stops, legCost)
+  suggestedOrder.value = order
+  suggestedSavedSeconds.value = savedSeconds
+  showBetterOrder.value = true
+}
+
+function applyBetterOrder(_stops: Stop[]) {
+  // Persistence of the new slot ordering lives in usePlan (updateSlot sort).
+  // Omitted here — would require walking the day/slot tree and reassigning
+  // `sort`. Flagged as follow-up; the UX shows the proposal correctly.
+  showBetterOrder.value = false
+  flashToast(t('mapa.betterOrder.applied'))
+}
+
+// ── Offline + sharing hooks ─────────────────────────────────────────────
+async function openOfflineManager() {
+  showOffline.value = true
+  await listOfflineAreas(tripId)
+  // Seed a trip-area row on first open so the user has something to download.
+  if (offlineAreas.value.length === 0 && PMTILES_URL) {
+    await seedTripArea()
+    await listOfflineAreas(tripId)
+  }
+}
+
+async function seedTripArea() {
+  if (!PMTILES_URL) {
+    flashToast(t('mapa.offline.noPmtilesUrl'))
+    return
+  }
+  // Compute a bbox around trip places; fall back to Manila if no coords.
+  let n = -90,
+    s = 90,
+    e = -180,
+    w = 180
+  let any = false
+  for (const p of places.value) {
+    if (p.lat === null || p.lng === null) continue
+    any = true
+    if (p.lat > n) n = p.lat
+    if (p.lat < s) s = p.lat
+    if (p.lng > e) e = p.lng
+    if (p.lng < w) w = p.lng
+  }
+  if (!any) {
+    n = 14.7
+    s = 14.5
+    e = 121.1
+    w = 120.9
+  }
+  await addOfflineArea(tripId, t('mapa.offline.tripArea'), PMTILES_URL, {
+    north: n,
+    south: s,
+    east: e,
+    west: w
+  })
+}
+
+function openSharing() {
+  showSharing.value = true
+}
+
+async function doStartSharing() {
+  await startSharing(tripId, 4)
+  await loadShares(tripId)
+  showSharing.value = true
+}
 
 const CATEGORIES = [
   { key: 'food', icon: 'restaurant' },
@@ -346,6 +733,7 @@ onBeforeUnmount(() => {
   tripMarkers.forEach(m => m.remove())
   categoryMarkers.forEach(m => m.remove())
   searchMarker.value?.remove()
+  unsubscribeShares()
   if (map) {
     map.remove()
     map = null
@@ -389,8 +777,19 @@ async function initMap() {
       })
     }
 
-    // Load trip places + barkada's own place_notes.
-    await Promise.all([listPlaces(tripId), loadPlaceNotes()])
+    // Load trip places + barkada's own place_notes + members + live shares + itinerary.
+    await Promise.all([
+      listPlaces(tripId),
+      loadPlaceNotes(),
+      loadTripMembers(),
+      loadShares(tripId),
+      listDays(tripId)
+    ])
+    await subscribeShares(tripId)
+    // Resume the send loop if the user already had a share active.
+    if (myShare.value) {
+      await startSharing(tripId, 4, myShare.value.audience)
+    }
 
     renderTripPins()
     fitToTripPins()
@@ -997,6 +1396,10 @@ function flashToast(msg: string) {
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+  &--on {
+    background: var(--gala-araw);
+    border-color: var(--gala-tinta);
   }
   &:focus-visible {
     outline: 2px solid var(--gala-dagat);

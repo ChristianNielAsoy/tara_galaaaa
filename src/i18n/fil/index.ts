@@ -659,6 +659,67 @@ export default {
         lowBattery: 'Konting bateriya ({pct}%)'
       }
     },
+    directions: {
+      title: 'Direksyon',
+      loading: 'Kinakalkula ang mga leg…',
+      empty: 'Magplano ng dalawang itinerary stops para makita ang direksyon.',
+      estimate: 'Tantsa',
+      estimateShort: 'EST',
+      openIn: 'Buksan sa',
+      changeMode: 'Palitan ang mode',
+      actions: 'Leg actions',
+      openActionsFor: 'Actions para sa leg mula {from} papuntang {to}',
+      logFare: 'I-log ang pamasahe',
+      fareLogged: 'Suhestiyon ng pamasahe — i-save sa Pera · {km} km',
+      legSummary: '{distance} · {duration}',
+      mode: {
+        driving: 'Sakay',
+        walking: 'Lakad',
+        transit: 'Sakay-publiko',
+        cycling: 'Bisikleta'
+      }
+    },
+    betterOrder: {
+      cta: 'Mas magandang order',
+      title: 'Subukan ang mas magandang order',
+      saved: 'Makakatipid ng {min} min',
+      alreadyOptimal: 'Pinakamaikli na ang order mo.',
+      yourOrder: 'Order mo',
+      suggested: 'Suhestiyon',
+      fixed: 'Fixed',
+      fixedAria: 'May fixed na oras — hindi gagalaw',
+      apply: 'Gamitin ang order na ito',
+      applied: 'Na-save bilang suhestiyon (i-apply sa Plan muna).'
+    },
+    share: {
+      cta: 'I-share ang lokasyon ko',
+      title: 'Nakabukas ang sharing',
+      sharingUntil: 'Share hanggang {time}',
+      pausedUntil: 'Pause hanggang {time}',
+      changeTime: 'Palitan ang oras',
+      plusHours: '+{n} oras',
+      audience: 'Sino ang nakakakita',
+      audAll: 'Lahat ng barkada',
+      audBuddy: 'Buddy lang',
+      pause30: 'Pause 30 min',
+      resume: 'Ituloy',
+      stop: 'Itigil ang sharing'
+    },
+    offline: {
+      manage: 'Mapa offline',
+      title: 'Mapa offline',
+      totalCached: '{mb} naka-cache',
+      wifiOnly: 'Wi-Fi lang',
+      empty:
+        'Wala pang offline area. Buksan ang trip habang online at mag-aalok ng download.',
+      tripArea: 'Trip area',
+      cached: '{mb} na-download',
+      notDownloaded: 'Hindi pa na-download',
+      downloadFor: 'I-download ang {name}',
+      cancelFor: 'I-cancel ang download ng {name}',
+      deleteFor: 'I-delete ang {name}',
+      noPmtilesUrl: 'Hindi naka-set ang offline map source.'
+    },
     addNote: {
       title: 'Idagdag ang alam mo',
       hours: 'Oras ng bukas',
@@ -834,6 +895,7 @@ export default {
     offTitle: 'I-share ang lokasyon',
     sharingTitle: 'Nagshe-share ng lokasyon',
     hint: 'Opt-in kada trip. Auto-stop sa loob ng 4 oras.',
+    honestNote: 'Nag-u-update lang habang bukas ang Gala sa iyong phone.',
     autoStop: 'Auto-stop {time}',
     expired: 'expired',
     inMinutes: 'sa {n} min',

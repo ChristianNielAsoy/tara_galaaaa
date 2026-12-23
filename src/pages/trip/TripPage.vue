@@ -300,6 +300,7 @@
 
         <!-- Live location (any member — opt-in per CLAUDE.md hard rule 6) -->
         <h3 class="org-sheet__subheading">{{ t('location.title') }}</h3>
+        <p class="org-location__honest">{{ t('location.honestNote') }}</p>
         <div class="org-location">
           <label class="org-toggle-row">
             <div class="org-toggle-copy">
@@ -1623,6 +1624,12 @@ async function doArchive() {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.org-location__honest {
+  font-size: 0.75rem;
+  color: var(--gala-muted);
+  margin: -4px 0 4px;
 }
 
 .org-active-list {

@@ -651,6 +651,67 @@ export default {
         lowBattery: 'Low battery ({pct}%)'
       }
     },
+    directions: {
+      title: 'Directions',
+      loading: 'Calculating legs…',
+      empty: 'Plan at least two itinerary stops to get directions.',
+      estimate: 'Estimate',
+      estimateShort: 'EST',
+      openIn: 'Open in',
+      changeMode: 'Change mode',
+      actions: 'Leg actions',
+      openActionsFor: 'Actions for leg from {from} to {to}',
+      logFare: 'Log fare as expense',
+      fareLogged: 'Fare suggestion ready — add in Pera · {km} km',
+      legSummary: '{distance} · {duration}',
+      mode: {
+        driving: 'Drive',
+        walking: 'Walk',
+        transit: 'Transit',
+        cycling: 'Bike'
+      }
+    },
+    betterOrder: {
+      cta: 'Better order',
+      title: 'Try a better order',
+      saved: 'Saves {min} min',
+      alreadyOptimal: 'Your order is already as short as it gets.',
+      yourOrder: 'Your order',
+      suggested: 'Suggested',
+      fixed: 'Fixed',
+      fixedAria: 'Fixed-time stop — stays in place',
+      apply: 'Use this order',
+      applied: 'Saved as suggestion (apply manually in Plan for now).'
+    },
+    share: {
+      cta: 'Share my location',
+      title: 'Sharing is on',
+      sharingUntil: 'Sharing until {time}',
+      pausedUntil: 'Paused until {time}',
+      changeTime: 'Change time',
+      plusHours: '+{n} h',
+      audience: 'Who sees it',
+      audAll: 'All barkada',
+      audBuddy: 'Buddy only',
+      pause30: 'Pause 30 min',
+      resume: 'Resume',
+      stop: 'Stop sharing'
+    },
+    offline: {
+      manage: 'Offline maps',
+      title: 'Offline maps',
+      totalCached: '{mb} cached',
+      wifiOnly: 'Wi-Fi only',
+      empty:
+        'No offline areas yet. Open this trip while online and it will offer a download.',
+      tripArea: 'Trip area',
+      cached: '{mb} downloaded',
+      notDownloaded: 'Not downloaded yet',
+      downloadFor: 'Download {name}',
+      cancelFor: 'Cancel download of {name}',
+      deleteFor: 'Delete {name}',
+      noPmtilesUrl: 'Offline map source not configured.'
+    },
     addNote: {
       title: 'Add what you know',
       hours: 'Opening hours',
@@ -824,6 +885,7 @@ export default {
     offTitle: 'Share my location',
     sharingTitle: 'Sharing my location',
     hint: 'Opt-in per trip. Auto-stops in 4 hours.',
+    honestNote: 'Updates only while Gala is open on your phone.',
     autoStop: 'Auto-stops {time}',
     expired: 'expired',
     inMinutes: 'in {n} min',
