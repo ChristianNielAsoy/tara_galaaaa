@@ -69,14 +69,12 @@ export function useCheckins() {
     const authStore = useAuthStore()
     if (!authStore.user) return false
 
-    const { error: sbError } = await supabase
-      .from('slot_checkins')
-      .upsert({
-        slot_id: slotId,
-        profile_id: authStore.user.id,
-        checked_in_at: new Date().toISOString(),
-        checked_out_at: null
-      })
+    const { error: sbError } = await supabase.from('slot_checkins').upsert({
+      slot_id: slotId,
+      profile_id: authStore.user.id,
+      checked_in_at: new Date().toISOString(),
+      checked_out_at: null
+    })
 
     if (!sbError) {
       const existing = checkins.value.find(

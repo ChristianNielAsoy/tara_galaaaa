@@ -218,13 +218,11 @@ export function useDecide() {
     const authStore = useAuthStore()
     if (!authStore.user) return false
 
-    const { error } = await supabase
-      .from('poll_votes')
-      .insert({
-        poll_id: pollId,
-        option_id: optionId,
-        profile_id: authStore.user.id
-      })
+    const { error } = await supabase.from('poll_votes').insert({
+      poll_id: pollId,
+      option_id: optionId,
+      profile_id: authStore.user.id
+    })
 
     if (!error) {
       const poll = polls.value.find(p => p.id === pollId)

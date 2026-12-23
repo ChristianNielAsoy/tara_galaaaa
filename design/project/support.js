@@ -1035,8 +1035,7 @@
           this.logic = new StreamableLogic(this.__userProps())
         }
         this.logic.__host = this
-        if (prevState)
-          this.logic.state = { ...this.logic.state, ...prevState }
+        if (prevState) this.logic.state = { ...this.logic.state, ...prevState }
       }
       /** The props the author's logic + template see — internal __-prefixed
        *  wiring stripped. */
