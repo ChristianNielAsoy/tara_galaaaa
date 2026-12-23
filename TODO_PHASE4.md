@@ -12,19 +12,25 @@ Phase 4 adds the live trip-day stage, chat, map, and trip wrap-up.
 
 ## Phase 4a — Today / Go stage (design page 5)
 The trip-day screen. **Must work offline** (CLAUDE.md hard rule 7).
+Data layer ready — `useCheckins.ts` + `013_checkins.sql`, `useAlerts.ts` + `014_trip_alerts.sql`.
 
-- [ ] Today screen: one alert at a time, by priority (5ad) (data ⏳ — new `trip_alerts` or derive from `itinerary_slots` + `tasks`)
-- [ ] Check-in / check-out per slot (data ⏳ — add `checked_in_at`/`checked_in_by` to `itinerary_slots` or new `slot_checkins` table)
-- [ ] Leave-by time warnings (derived from slot + route time)
-- [ ] "Your part" header: one amount, one action (reused from stage homes)
-- [ ] Permission-denied + offline + empty states (5ac, 5ad)
+- [x] Today screen: one alert at a time, by priority — `TodayPage.vue` at `/trip/:id/ngayon`; `topAlert = allAlerts(…)[0]` merges persisted + derived; kind-specific icon + color
+- [x] Check-in / check-out per slot — "Your part" card swaps CTA between Check in (next slot) and Check out (current slot); peers shown as count via `peersInSlot`
+- [x] Leave-by time warnings — surfaced via `slot_starting` derived alert (next 30 min); full route-time integration still waits for 4d routes
+- [x] "Your part" header — single amount / single action card; falls back to "Rest day" when nothing is planned
+- [x] Permission-denied + offline + empty states — empty = "No plan yet → Go to Plan" CTA; offline chip lives in App.vue; permission-denied inline note under the CTA; `trip.stage === 'go'` on TripPage now links to Today
+
+### Alerts design decision — hybrid (2026-12-23)
+- **Persisted** in `trip_alerts`: `pay_details_changed`, `organizer_note`, `late_expense`, `trip_locked`, `custom`. These can't be inferred from existing data so they live as rows.
+- **Derived in memory** by `useAlerts.derivedAlerts(inputs)`: `slot_starting`, `task_overdue`, `you_owe`. No write per tick; just read already-loaded slots/tasks/settlements. Synthetic ids prefixed `derived:` so dismissal (in-session) can be routed without touching the DB.
+- Dismissal is trip-wide for persisted alerts (`dismissed_at` on the row). Per-user dismissal would need a follow-up `alert_dismissals` table — not needed for the first pass.
 
 ### Offline queue (foundation — needed by 4a writes)
-- [x] Wire `src/stores/offline.ts` into a working queue (data ✅ — persisted via `idb-keyval`; exposes `enqueue`, `flushOnline`, `queueLength`, `hasPending`)
-- [ ] Intercept writes while `navigator.onLine === false` from each composable (follow-up — queue module is standalone for now)
-- [ ] Sync on reconnect — auto-flushes on `online` event; UI watches `queueLength` for a "syncing N changes" chip
-- [ ] Conflict policy: last-write-wins for metadata; shares/amounts require explicit re-save
-- [ ] Undo bar still works offline (operations are local-first)
+- [x] Wire `src/stores/offline.ts` into a working queue (data ✅ — persisted via `idb-keyval`; exposes `enqueue`, `flushOnline`, `queueLength`, `hasPending`, `wrapWrite`)
+- [x] Intercept writes while `navigator.onLine === false` — **critical write paths retrofitted**: `useExpenses.addExpense/editExpense`, `useSettlements.markSettlementPaid/verifySettlement`, `useChat.sendMessage`. Client-generated UUIDs so offline rows are stable; `idempotencyKey` dedupes same tap twice offline
+- [x] Sync on reconnect — auto-flushes on `online` event; UI watches `queueLength` for a "syncing N changes" chip
+- [ ] Conflict policy: last-write-wins for metadata. Partially addressed: `editExpense` only re-shares shares when online (offline edits queue metadata only; reshare on reconnect requires re-save)
+- [ ] Undo bar still works offline (operations are local-first) — soft-delete writes not yet retrofitted; non-critical, UI can do a local filter + queue the delete
 
 ## Phase 4b — Live location (opt-in, time-limited)
 Per CLAUDE.md hard rule 6: opt-in per trip, auto-stops at trip end, no history retained.
@@ -68,7 +74,7 @@ Settle is built (3d); Recap is new.
 - [x] Recap screen — new `/trip/:id/recap` route; stats cards (total spent, per head, days, count), biggest expense, biggest spender, busiest day, category breakdown
 - [x] Awards / Wrapped cards — biggest spender + busiest day cards (dark `#22201C` and yellow `#F2B21B` per design 7b)
 - [x] Export: JSON + CSV via native Blob — JSON includes trip + members + per-share breakdown; CSV is flat expense ledger with proper escaping
-- [ ] Scrapbook PDF: cover + day-by-day with receipt photos — deferred (needs jsPDF)
+- [x] Scrapbook PDF — `jspdf@2.5.2` installed; dynamic-imported in RecapPage so it only loads on click; cover with trip name + date range + stat lines + members; day-by-day sections with each expense's payer/category + receipt photo embedded (fetched + FileReader-converted to data URL); page-count footer; fallback to JSON on any error
 
 ## Phase 4f — Receipt OCR (on-device, free)
 Optional add-on to the receipt photo flow built in 3c.
@@ -85,21 +91,21 @@ Data layer ready — `useBarkadas.ts`. No new migration (tables lived in `002_ta
 - [x] List barkadas I'm in — `BarkadaPage.vue` with avatars + member count + empty state
 - [x] Create barkada: name + add members from past trips — bottom sheet seeds member suggestions from `useTrips().trips` (people the user has shared a trip with)
 - [x] Barkada detail: member list, past trips — `BarkadaDetailPage.vue` at `/barkada/:id`; past trips link into `/trip/:id/byahe`
-- [x] Add/remove members — "Leave" button on own row (the RLS self-remove path); creator-kick is noted in the data-layer caveat and left for a future RLS migration
+- [x] Add/remove members — "Leave" button on own row; creator-kick button (`person_remove` icon, danger-text) shown only to creator on other members' rows; confirm dialog + 10s undo bar (per CLAUDE.md UX rule) that re-adds via `addMember` on tap
 
 ## Phase 4h — Voucher engine wiring
 Engine wired and tested. UI only.
 
 - [x] `src/engine/mixedBill.ts:113` — `applyVoucher` wired; targeted + spread both work (data ✅ `voucherCentavos`, `voucherTargetId` on `MixedBill`; tests in `__tests__/discount.test.ts`)
-- [x] AddExpenseSheet: voucher input — collapsible "Vouchers & discounts" section (equal split only); amount field + "who gets it?" dropdown with `Spread across all` default; on save, builds a `MixedBill` and calls `splitMixedBill` to compute shares
-- [~] BakitSheet: show voucher line in breakdown — deferred. Voucher amount isn't persisted on `expenses` (only the final shares are). A clean breakdown would need new columns (`voucher_centavos`, `voucher_target_id`) added to `expenses`; falls out of UI-session scope
+- [x] AddExpenseSheet: voucher input — collapsible "Vouchers & discounts" section (equal split only); amount field + "who gets it?" dropdown with `Spread across all` default. Add-mode passes `DiscountConfig` through `useExpenses.addExpense` so values persist; edit-mode runs the engine locally for shares and patches `voucher_centavos`/`voucher_target_id`/`discount_metadata` columns directly
+- [x] BakitSheet: show voucher line in breakdown — new "Discounts" block under the per-person list reads `voucher_centavos` + `voucher_target_id`; renders "Voucher ₱X — spread" or "Voucher ₱X → {name}"; pre-fill on edit restores the voucher UI from the saved row
 
 ## Phase 4i — Senior/PWD discount (engine piece)
 Engine wired and tested. UI only.
 
 - [x] Engine: 20% discount applies only to that member's own share (data ✅ `seniorPWDIds` on `MixedBill`; applied before voucher so voucher works on discounted share; tests in `__tests__/discount.test.ts`)
 - [x] AddExpenseSheet: per-member "senior/PWD" toggle — same discount section as voucher; multi-select list of members with checkbox each
-- [~] BakitSheet: per-member discount lines — deferred for the same reason as voucher. Senior/PWD IDs aren't persisted; a future Data pass can add a `discount_metadata JSONB` column so BakitSheet can show "Senior 20% off kay Tita Weng" style lines
+- [x] BakitSheet: per-member discount lines — "Discounts" block iterates `expense.discount_metadata.seniorPwdIds` and shows "Senior / PWD — 20% off kay {name}" per entry; discount metadata is now persisted by `addExpense(..., discount)` + patched by edit-mode
 
 ---
 
@@ -128,6 +134,6 @@ Tracked in `TODO.md "Active dev shortcuts"` and `TODO_BUGS.md`:
 - [ ] Re-enable RLS (run `003_policies.sql`; remove `006_disable_rls_dev.sql`)
 - [ ] Remove anon auto-sign-in block (`src/boot/auth.ts`)
 - [ ] Replace email+password with Google OAuth (design 0a) — code wired, needs Supabase Dashboard config
-- [ ] Account deletion flow (CLAUDE.md hard rule 6 — in-app + web link required by stores)
-- [ ] Export flow: JSON + CSV (CLAUDE.md hard rule 6)
-- [ ] Block deletion while any balance is open (CLAUDE.md hard rule 6)
+- [x] Account deletion flow — AkoPage shows "Delete account" button; confirm sheet with a warning + consequences list + acknowledge checkbox; on confirm calls `requestAccountDeletion()`. Branch on `reason`: `balance_open` shows a red callout with open-settlement count + link back to "my trips"; generic errors surface inline. OK path signs out and routes to `/auth/sign-in`
+- [x] Export flow: JSON + CSV (CLAUDE.md hard rule 6) — built in Recap
+- [x] Block deletion while any balance is open (CLAUDE.md hard rule 6) — enforced server-side in `request_account_deletion` RPC

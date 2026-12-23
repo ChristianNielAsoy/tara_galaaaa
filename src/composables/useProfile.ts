@@ -12,6 +12,16 @@ export interface PaymentHandle {
   created_at: string
 }
 
+// Shape of the RPC response from `request_account_deletion()`.
+export type AccountDeletionResult =
+  | { ok: true }
+  | {
+      ok: false
+      reason: 'not_signed_in' | 'balance_open' | 'rpc_error'
+      openSettlementCount?: number
+      message?: string
+    }
+
 export function useProfile() {
   const handles = ref<PaymentHandle[]>([])
   const loadingHandles = ref(false)
@@ -73,5 +83,33 @@ export function useProfile() {
     await loadHandles()
   }
 
-  return { handles, loadingHandles, loadHandles, updateName, addHandle, deleteHandle }
+  async function requestAccountDeletion(): Promise<AccountDeletionResult> {
+    const { data, error } = await supabase.rpc('request_account_deletion')
+    if (error) {
+      return { ok: false, reason: 'rpc_error', message: error.message }
+    }
+
+    const d = data as {
+      ok: boolean
+      reason?: 'not_signed_in' | 'balance_open'
+      open_settlement_count?: number
+    }
+
+    if (d?.ok) return { ok: true }
+    return {
+      ok: false,
+      reason: d?.reason ?? 'rpc_error',
+      openSettlementCount: d?.open_settlement_count,
+    }
+  }
+
+  return {
+    handles,
+    loadingHandles,
+    loadHandles,
+    updateName,
+    addHandle,
+    deleteHandle,
+    requestAccountDeletion,
+  }
 }

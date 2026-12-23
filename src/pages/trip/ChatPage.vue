@@ -681,6 +681,7 @@ function formatDateLabel(dateIso: string): string {
 }
 
 .chat-reaction-chip {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -695,6 +696,18 @@ function formatDateLabel(dateIso: string): string {
   cursor: pointer;
   min-height: 28px;
   -webkit-tap-highlight-color: transparent;
+
+  // Transparent 44px hit shim so WCAG 2.2 AA touch target is met
+  // without changing the visually compact chip (ISO 9241-11).
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 50% 50%;
+    width: 44px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+    border-radius: inherit;
+  }
 
   &--mine { background: var(--gala-araw); border-color: var(--gala-tinta); }
   &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
@@ -713,12 +726,12 @@ function formatDateLabel(dateIso: string): string {
 }
 
 .chat-action-btn {
-  min-width: 36px;
-  height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 6px;
+  padding: 0 8px;
   font-size: 1rem;
   background: none;
   border: none;

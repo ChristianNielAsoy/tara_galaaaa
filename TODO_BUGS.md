@@ -4,13 +4,25 @@
 
 ## Open bugs
 
-### ⚠️ UI: inline supabase calls bypass composables for partial-pay + lock
-- **Where:** `src/pages/trip/PeraPage.vue:358-364` writes `trips.status = 'settled'` directly;
-  `src/components/MarkPaidSheet.vue:160-184` runs the partial-settlement insert/update inline.
-- **Status:** Lock is now safe to run — `012_trip_settled_status.sql` was added, and `useTrips.lockTrip(id)` exists.
-  UI session can swap `supabase.from('trips').update({ status: 'settled', ... })` → `await lockTrip(tripId)`.
-- **Still inline:** `MarkPaidSheet` partial-pay flow. A follow-up `useSettlements.markPartialPaid(parentId, payCentavos)`
-  would consolidate it — not yet added.
+### ⚠️ Composable typing: `wrapWrite` callback return type (Data session)
+- 6 TS errors from `vue-tsc`: `useChat.ts:146`, `useExpenses.ts:126/134/194`, `useSettlements.ts:92/110`.
+- Pattern: `wrapWrite(() => supabase.from(…).update(…).eq(…))` — the callback returns a `PostgrestBuilder` (thenable, not `Promise`). `wrapWrite` is typed to expect `() => Promise<…>`.
+- Fix options: widen `wrapWrite`'s callback return type to `PromiseLike<…>`, or force `async () => await supabase.…` at call sites.
+- Runtime is unaffected (PostgrestBuilder is awaitable), but `npm run build` type-checks will fail. Introduced by the offline-queue retrofit.
+
+### ⚠️ UI: `MarkPaidSheet` partial-pay still inline supabase
+- `src/components/MarkPaidSheet.vue:160-184` runs the partial-settlement insert/update inline.
+- A follow-up `useSettlements.markPartialPaid(parentId, payCentavos)` would consolidate it — not yet added.
+- Not blocking: `partial_of` FK + child row pattern works today.
+
+### ✅ Touch targets under 44px (WCAG 2.2 AA) — fixed
+- `.chat-action-btn` → `min-width: 44px; min-height: 44px`.
+- `.chat-reaction-chip` → kept visually compact (28px) with a 44px transparent `::before` hit shim so the touch target meets ISO 9241-11 without inflating the chip.
+- `.mapa-chip` → `min-height: 44px`.
+- Barkada `.bkd-leave-btn` upgraded from 32px to 44px while adding the creator-kick button.
+
+### ✅ UI: PeraPage inline supabase for lock — fixed
+- `doLastCall` now calls `useTrips.lockTrip(tripId)`. The `supabase` import is still used by `loadTripMeta` (a read, not a write) which is fine.
 
 ### ✅ listTrips returns empty on first load after cold anon sign-in
 - **Fixed in (UI):** `src/pages/home/HomePage.vue` — changed `onMounted(listTrips)` to
@@ -73,8 +85,8 @@
 
 1. Copy `.env.local.example` → `.env.local`, fill in Supabase URL + anon key
 2. Run all migrations in order in Supabase SQL Editor:
-   - `000_run_all.sql` (runs 001–005 + 007 + 008 + 009 + 010 + 011 in sequence) OR run each manually
-   - `006_disable_rls_dev.sql` (dev only — disables RLS on all tables including 008/010/011 tables)
+   - `000_run_all.sql` (runs 001–005 + 007–017 in sequence) OR run each manually
+   - `006_disable_rls_dev.sql` (dev only — disables RLS on all tables including 013/014 tables)
 3. `npm install`
 4. `quasar dev`
 5. App auto signs in anonymously on first load (no credentials needed in dev)
@@ -95,12 +107,17 @@
 - `010_location_sessions.sql` adds `location_sessions` table. Positions are NOT stored — only the opt-in session row. Partial unique index on `(trip_id, profile_id) WHERE stopped_at IS NULL` enforces one active session per pair.
 - `011_chat.sql` adds `chat_messages`, `chat_reactions`, `chat_reads`. Reactions are a separate table (not JSONB) so each one is realtime-broadcastable and RLS-checked independently. Soft deletes via `deleted_at` on messages; author-only edit/delete.
 - `012_trip_settled_status.sql` adds `'settled'` to the `trips.status` CHECK constraint. Without this, the "Last call → lock balances" button (PeraPage) throws a CHECK violation. Run it before testing 4e lock.
+- `013_checkins.sql` adds `slot_checkins` — composite PK `(slot_id, profile_id)`. Owner-only insert/update (self check-in). RLS joins through `itinerary_slots → itinerary_days → trip_id` for visibility.
+- `014_trip_alerts.sql` adds `trip_alerts` — hybrid persistence + derived design. Persisted for pay-details-changed, organizer notes, late-expense, trip-lock. Derived (in-memory, from already-loaded data) for slot-starting, task-overdue, you-owe. Priority: higher number = more urgent.
+- `015_expense_discount.sql` adds `voucher_centavos` (BIGINT, default 0), `voucher_target_id` (UUID), and `discount_metadata` (JSONB) to `expenses`. `discount_metadata.seniorPwdIds` holds the senior/PWD list. Backward-compatible defaults so existing rows still parse.
+- `016_barkada_kick.sql` widens `barkada_members_delete` RLS so the barkada creator can remove any member (previously only self-removal).
+- `017_account_deletion.sql` adds `request_account_deletion()` SECURITY DEFINER RPC. Checks open balances (pending/paid-not-verified settlements where user is from/to) and refuses with `{ok:false,reason:'balance_open'}`. Soft-deletes `profiles` + sets `trip_members.is_active = FALSE`. Does NOT touch `auth.users` — soft delete preserves balances per CLAUDE.md hard rule 6.
 - Realtime subscriptions in `useChat` use `postgres_changes` filtered by `trip_id`. Supabase requires the table to be in the `supabase_realtime` publication — add via Dashboard → Database → Replication, or run:
   `ALTER PUBLICATION supabase_realtime ADD TABLE chat_messages, chat_reactions;`
 
 ## Things to clean up before shipping
-- [ ] Re-enable router guard (`src/router/index.js`)
+- [x] Re-enable router guard (`src/router/index.js`) — restored `beforeEach` with `meta.requiresAuth` check
 - [ ] Re-enable RLS (run `003_policies.sql`)
-- [ ] Remove anon auto-sign-in block from `src/boot/auth.ts`
+- [x] Remove anon auto-sign-in block from `src/boot/auth.ts` — now just `authStore.init()`
 - [ ] Replace email+password auth with Google OAuth (design 0a)
 - [ ] Remove `006_disable_rls_dev.sql` or add a clear warning comment

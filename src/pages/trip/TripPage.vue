@@ -104,6 +104,18 @@
         :members="members"
         :current-user-id="currentUserId"
       />
+
+      <!-- Go stage — link to TodayPage (full-page experience) -->
+      <div v-else-if="trip.stage === 'go'" class="trip-go-cta">
+        <span class="ms ms--lg" aria-hidden="true">explore</span>
+        <p class="trip-go-cta__title">{{ t('trip.stage.go') }}</p>
+        <p class="trip-go-cta__hint">{{ t('today.openHint') }}</p>
+        <router-link :to="`/trip/${tripId}/ngayon`" class="gala-btn gala-btn--primary trip-go-cta__btn">
+          <span class="ms ms--sm" aria-hidden="true">arrow_forward</span>
+          {{ t('today.open') }}
+        </router-link>
+      </div>
+
       <div v-else class="trip-placeholder">
         <span class="ms ms--lg" aria-hidden="true">luggage</span>
         <p>{{ t(`trip.stage.${trip.stage}`) }}</p>
@@ -801,6 +813,44 @@ async function doArchive() {
 }
 
 // ── Placeholder ───────────────────────────────────────────────────────────────
+
+.trip-go-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 36px 24px;
+  text-align: center;
+  color: var(--gala-muted);
+
+  .ms { font-size: 48px !important; color: var(--gala-araw); opacity: 1; }
+
+  &__title {
+    font-family: var(--gala-font-title);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--gala-tinta);
+    letter-spacing: -0.03em;
+    margin: 4px 0 0;
+  }
+
+  &__hint {
+    font-size: 0.875rem;
+    color: var(--gala-muted);
+    margin: 0 0 8px;
+    max-width: 320px;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 0 20px;
+    font-size: 0.9375rem;
+  }
+}
 
 .trip-placeholder {
   flex: 1;

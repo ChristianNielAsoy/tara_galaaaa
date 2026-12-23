@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { supabase } from '@/boot/supabase'
 import { netBalances, minTransfers } from '@/engine/balance'
+import { useOfflineStore } from '@/stores/offline'
 import type { PersonShare } from '@/engine/types'
 import type { Expense } from './useExpenses'
 
@@ -85,19 +86,38 @@ export function useSettlements() {
   }
 
   async function markSettlementPaid(id: string): Promise<boolean> {
-    const { error } = await supabase
-      .from('settlements')
-      .update({ status: 'paid', paid_at: new Date().toISOString() })
-      .eq('id', id)
-    return !error
+    const offline = useOfflineStore()
+    const values = { status: 'paid', paid_at: new Date().toISOString() }
+    const result = await offline.wrapWrite(
+      () => supabase.from('settlements').update(values).eq('id', id).select(),
+      { operation: 'update', table: 'settlements', payload: { match: { id }, values } },
+      { idempotencyKey: `settlement:${id}:paid` },
+    )
+
+    // Optimistic update either way — the row is already visible in the list.
+    const row = settlements.value.find((s) => s.id === id)
+    if (row && (result.queued || !result.error)) {
+      row.status = 'paid'
+      row.paid_at = values.paid_at
+    }
+    return result.queued || !result.error
   }
 
   async function verifySettlement(id: string): Promise<boolean> {
-    const { error } = await supabase
-      .from('settlements')
-      .update({ status: 'verified', verified_at: new Date().toISOString() })
-      .eq('id', id)
-    return !error
+    const offline = useOfflineStore()
+    const values = { status: 'verified', verified_at: new Date().toISOString() }
+    const result = await offline.wrapWrite(
+      () => supabase.from('settlements').update(values).eq('id', id).select(),
+      { operation: 'update', table: 'settlements', payload: { match: { id }, values } },
+      { idempotencyKey: `settlement:${id}:verified` },
+    )
+
+    const row = settlements.value.find((s) => s.id === id)
+    if (row && (result.queued || !result.error)) {
+      row.status = 'verified'
+      row.verified_at = values.verified_at
+    }
+    return result.queued || !result.error
   }
 
   return { settlements, loadSettlements, markSettlementPaid, verifySettlement }

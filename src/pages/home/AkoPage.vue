@@ -136,6 +136,74 @@
       </button>
     </section>
 
+    <!-- Delete account (CLAUDE.md hard rule 6 — account deletion in-app) -->
+    <section class="ako-section">
+      <button
+        type="button"
+        class="ako-delete-btn"
+        @click="showDeleteSheet = true"
+      >
+        <span class="ms ms--sm" aria-hidden="true">delete_forever</span>
+        {{ t('ako.delete.cta') }}
+      </button>
+    </section>
+
+    <q-dialog v-model="showDeleteSheet" position="bottom">
+      <div class="del-sheet" role="dialog" :aria-label="t('ako.delete.title')">
+        <div class="del-sheet__handle" aria-hidden="true" />
+        <span class="ms ms--lg del-sheet__icon" aria-hidden="true">warning</span>
+        <h2 class="del-sheet__heading">{{ t('ako.delete.title') }}</h2>
+        <p class="del-sheet__body">{{ t('ako.delete.body') }}</p>
+
+        <ul class="del-list" role="list">
+          <li>{{ t('ako.delete.loseTrips') }}</li>
+          <li>{{ t('ako.delete.loseExpenses') }}</li>
+          <li>{{ t('ako.delete.staysAsFormer') }}</li>
+        </ul>
+
+        <label class="del-confirm-row">
+          <input
+            v-model="deleteAcknowledged"
+            type="checkbox"
+            class="del-confirm-check"
+          />
+          <span>{{ t('ako.delete.acknowledge') }}</span>
+        </label>
+
+        <!-- Balance-open error state with trip links -->
+        <div v-if="deleteBlocked" class="del-blocked" role="alert">
+          <p class="del-blocked__title">{{ t('ako.delete.balanceOpen') }}</p>
+          <p class="del-blocked__hint">
+            {{ t('ako.delete.balanceOpenHint', { n: deleteBlocked.openSettlementCount ?? 0 }) }}
+          </p>
+          <router-link to="/" class="del-blocked__link">
+            {{ t('ako.delete.goHome') }}
+          </router-link>
+        </div>
+
+        <p v-if="deleteGenericError" class="del-error" role="alert">{{ deleteGenericError }}</p>
+
+        <div class="del-sheet__actions">
+          <button
+            type="button"
+            class="gala-btn gala-btn--primary del-cta"
+            :disabled="!deleteAcknowledged || deleting"
+            @click="doDeleteAccount"
+          >
+            {{ deleting ? t('ako.delete.deleting') : t('ako.delete.confirmCta') }}
+          </button>
+          <button
+            type="button"
+            class="gala-btn gala-btn--ghost"
+            :disabled="deleting"
+            @click="showDeleteSheet = false"
+          >
+            {{ t('common.close') }}
+          </button>
+        </div>
+      </div>
+    </q-dialog>
+
     <!-- Add handle sheet -->
     <q-dialog v-model="showAddHandle" position="bottom">
       <q-card class="add-handle-sheet">
@@ -212,7 +280,7 @@ import type { PaymentHandle } from '@/composables/useProfile'
 const { t, locale } = useI18n()
 const router = useRouter()
 const authStore = useAuthStore()
-const { handles, loadingHandles, loadHandles, updateName, addHandle, deleteHandle } = useProfile()
+const { handles, loadingHandles, loadHandles, updateName, addHandle, deleteHandle, requestAccountDeletion } = useProfile()
 
 const editingName = ref(false)
 const nameValue = ref('')
@@ -222,6 +290,14 @@ const signingOut = ref(false)
 const showAddHandle = ref(false)
 const addingHandle = ref(false)
 const handleError = ref('')
+
+// ── Account deletion ────────────────────────────────────────────────────
+const showDeleteSheet = ref(false)
+const deleteAcknowledged = ref(false)
+const deleting = ref(false)
+const deleteGenericError = ref('')
+interface DeleteBlocked { openSettlementCount?: number }
+const deleteBlocked = ref<DeleteBlocked | null>(null)
 
 const newHandle = reactive<{ method: PaymentHandle['method']; number: string; isDefault: boolean }>({
   method: 'gcash',
@@ -264,6 +340,29 @@ async function handleSignOut() {
   signingOut.value = true
   await authStore.signOut()
   void router.replace('/auth/sign-in')
+}
+
+async function doDeleteAccount() {
+  deleting.value = true
+  deleteGenericError.value = ''
+  deleteBlocked.value = null
+  const result = await requestAccountDeletion()
+  deleting.value = false
+  if (result.ok) {
+    // Sign out and route away. The RPC handles the actual destruction.
+    await authStore.signOut()
+    void router.replace('/auth/sign-in')
+    return
+  }
+  if (result.reason === 'balance_open') {
+    deleteBlocked.value = { openSettlementCount: result.openSettlementCount }
+    return
+  }
+  if (result.reason === 'not_signed_in') {
+    deleteGenericError.value = t('auth.signIn.error')
+    return
+  }
+  deleteGenericError.value = result.message ?? t('ako.delete.genericError')
 }
 
 async function removeHandle(id: string) {
@@ -517,6 +616,147 @@ function setLocale(lang: string) {
 
   &:disabled { opacity: 0.5; }
   &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+}
+
+.ako-delete-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--gala-muted);
+  font-family: var(--gala-font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+}
+
+// ── Delete-account sheet ───────────────────────────────────────────────
+.del-sheet {
+  width: 100%;
+  border-radius: 22px 22px 0 0 !important;
+  padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: var(--gala-papel);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 90vh;
+  overflow-y: auto;
+
+  &__handle {
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--gala-card-border);
+    align-self: center;
+    margin-bottom: 2px;
+  }
+
+  &__icon {
+    align-self: center;
+    color: var(--gala-jeep);
+    font-size: 48px !important;
+    margin: 2px 0;
+  }
+
+  &__heading {
+    font-family: var(--gala-font-title);
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--gala-tinta);
+    text-align: center;
+    margin: 0;
+  }
+
+  &__body {
+    font-size: 0.875rem;
+    color: var(--gala-muted);
+    text-align: center;
+    margin: 0 0 4px;
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 4px;
+  }
+}
+
+.del-list {
+  list-style: disc;
+  padding: 0 20px;
+  margin: 0;
+  color: var(--gala-tinta);
+  font-size: 0.8125rem;
+
+  li { padding: 2px 0; }
+}
+
+.del-confirm-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid var(--gala-card-border);
+  border-radius: 10px;
+  font-size: 0.875rem;
+  color: var(--gala-tinta);
+  min-height: 48px;
+  cursor: pointer;
+}
+
+.del-confirm-check {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gala-tinta);
+  flex-shrink: 0;
+}
+
+.del-blocked {
+  background: rgba(200, 64, 47, 0.08);
+  border: 1px solid rgba(200, 64, 47, 0.25);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  &__title { font-weight: 700; font-size: 0.875rem; color: var(--gala-danger-text); margin: 0; }
+  &__hint { font-size: 0.8125rem; color: var(--gala-tinta); margin: 0; }
+  &__link {
+    font-family: var(--gala-font-ui);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--gala-dagat);
+    text-decoration: underline;
+    margin-top: 4px;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+.del-error {
+  font-size: 0.8125rem;
+  color: var(--gala-danger-text);
+  background: rgba(200, 64, 47, 0.08);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 0;
+}
+
+.del-cta {
+  background: var(--gala-jeep) !important;
+  color: #fff !important;
+  min-height: 52px;
 }
 
 // Add handle sheet

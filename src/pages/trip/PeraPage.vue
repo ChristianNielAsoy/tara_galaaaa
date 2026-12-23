@@ -227,6 +227,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useExpenses, type Expense } from '@/composables/useExpenses'
 import { useMembers } from '@/composables/useMembers'
 import { useSettlements } from '@/composables/useSettlements'
+import { useTrips } from '@/composables/useTrips'
 import ExpenseRow from '@/components/ExpenseRow.vue'
 import SettlementRow from '@/components/SettlementRow.vue'
 import AddExpenseSheet from '@/components/AddExpenseSheet.vue'
@@ -247,6 +248,7 @@ const tripName = computed(() => `Trip ${tripId.slice(0, 8)}…`)
 const { expenses, loading: expLoading, error: expError, listExpenses, softDelete } = useExpenses()
 const { members, listMembers } = useMembers()
 const { settlements, loadSettlements, verifySettlement } = useSettlements()
+const { lockTrip } = useTrips()
 
 const activeView = ref<'group' | 'akin'>('group')
 const showAddSheet = ref(false)
@@ -355,12 +357,9 @@ const canLastCall = computed(() =>
 async function doLastCall() {
   if (!window.confirm(t('settle.lastCall.confirm'))) return
   locking.value = true
-  const { error } = await supabase
-    .from('trips')
-    .update({ status: 'settled', updated_at: new Date().toISOString() })
-    .eq('id', tripId)
+  const ok = await lockTrip(tripId)
   locking.value = false
-  if (error) { showSettlementError(t('settle.lastCall.lockError')); return }
+  if (!ok) { showSettlementError(t('settle.lastCall.lockError')); return }
   tripStatus.value = 'settled'
 }
 

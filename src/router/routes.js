@@ -32,6 +32,7 @@ const routes = [
     children: [
       { path: '', redirect: 'byahe' },
       { path: 'byahe', component: () => import('@/pages/trip/TripPage.vue') },
+      { path: 'ngayon', component: () => import('@/pages/trip/TodayPage.vue') },
       { path: 'pera', component: () => import('@/pages/trip/PeraPage.vue') },
       { path: 'chat', component: () => import('@/pages/trip/ChatPage.vue') },
       { path: 'mapa', component: () => import('@/pages/trip/MapaPage.vue') },

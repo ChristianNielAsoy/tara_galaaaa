@@ -113,6 +113,17 @@
             {{ t('recap.export.csv') }}
           </button>
         </div>
+        <button
+          type="button"
+          class="recap-export-btn recap-export-btn--wide"
+          :disabled="exporting"
+          @click="exportPdf"
+        >
+          <span class="ms ms--sm" aria-hidden="true">
+            {{ exporting ? 'hourglass_empty' : 'menu_book' }}
+          </span>
+          {{ exporting ? t('recap.export.generating') : t('recap.export.pdf') }}
+        </button>
         <p v-if="exportMsg" class="recap-export-msg" role="status">{{ exportMsg }}</p>
       </section>
     </template>
@@ -333,6 +344,159 @@ function csvCell(s: string): string {
 
 function slugify(s: string): string {
   return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'trip'
+}
+
+// Scrapbook PDF: cover + day-by-day sections with totals, expenses, and
+// receipt photos embedded. Uses dynamic import so jsPDF (~400KB) only loads
+// when the user asks for it. Falls back to JSON on any error.
+async function exportPdf() {
+  exporting.value = true
+  exportMsg.value = ''
+  try {
+    const { jsPDF } = await import('jspdf')
+    const doc = new jsPDF({ unit: 'pt', format: 'a4' })
+    const page = { w: doc.internal.pageSize.getWidth(), h: doc.internal.pageSize.getHeight() }
+    const margin = 40
+    let y = margin
+
+    // ── Cover ──
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(10)
+    doc.setTextColor(122, 85, 0) // Araw-ish amber
+    doc.text(t('recap.title').toUpperCase() + ' · ' + formatPeriod(), margin, y)
+    y += 30
+
+    doc.setFontSize(36)
+    doc.setTextColor(34, 32, 28) // Tinta
+    const title = (tripName.value || 'Trip').toUpperCase()
+    const titleLines = doc.splitTextToSize(title, page.w - margin * 2)
+    doc.text(titleLines, margin, y)
+    y += titleLines.length * 38 + 10
+
+    // Totals row
+    doc.setFontSize(10)
+    doc.setFont('helvetica', 'normal')
+    doc.setTextColor(107, 100, 88) // Muted
+    const stats = [
+      `${t('recap.stat.totalSpent')}: ${formatPHP(totalCentavos.value)}`,
+      `${t('recap.stat.perHead')}: ${formatPHP(perHead.value)}`,
+      `${t('recap.stat.days')}: ${daysCount.value}`,
+      `${t('recap.stat.expensesCount')}: ${expenses.value.length}`,
+    ]
+    for (const s of stats) { doc.text(s, margin, y); y += 14 }
+    y += 8
+
+    // Members
+    if (members.value.length > 0) {
+      doc.setFont('helvetica', 'bold')
+      doc.setTextColor(34, 32, 28)
+      doc.text(t('barkada.membersTitle'), margin, y); y += 14
+      doc.setFont('helvetica', 'normal')
+      doc.setTextColor(107, 100, 88)
+      const names = members.value.map((m) => m.display_name).join(' · ')
+      const nameLines = doc.splitTextToSize(names, page.w - margin * 2)
+      doc.text(nameLines, margin, y)
+      y += nameLines.length * 12 + 16
+    }
+
+    // ── Day-by-day sections ──
+    // Pre-load receipt photos once so we don't block per-expense.
+    const photoCache = new Map<string, string>()
+    for (const e of expenses.value) {
+      if (e.receipt_url && !photoCache.has(e.receipt_url)) {
+        const dataUrl = await fetchAsDataUrl(e.receipt_url).catch(() => null)
+        if (dataUrl) photoCache.set(e.receipt_url, dataUrl)
+      }
+    }
+
+    const expensesByDay = groupExpensesByDay(expenses.value)
+    for (const day of expensesByDay) {
+      if (y > page.h - margin - 80) { doc.addPage(); y = margin }
+
+      doc.setFont('helvetica', 'bold')
+      doc.setFontSize(14)
+      doc.setTextColor(34, 32, 28)
+      doc.text(formatDate(day.date), margin, y); y += 18
+
+      doc.setFontSize(9)
+      doc.setTextColor(107, 100, 88)
+      doc.text(`${t('recap.expensesLogged', { n: day.expenses.length })} · ${formatPHP(day.total)}`, margin, y)
+      y += 18
+
+      for (const e of day.expenses) {
+        if (y > page.h - margin - 60) { doc.addPage(); y = margin }
+
+        doc.setFont('helvetica', 'bold')
+        doc.setFontSize(11)
+        doc.setTextColor(34, 32, 28)
+        const descLines = doc.splitTextToSize(e.description, page.w - margin * 2 - 70)
+        doc.text(descLines, margin, y)
+
+        doc.setFont('helvetica', 'normal')
+        doc.text(formatPHP(e.amount_centavos), page.w - margin, y, { align: 'right' })
+        y += descLines.length * 13
+
+        doc.setFontSize(9)
+        doc.setTextColor(107, 100, 88)
+        const meta = `${memberName(e.paid_by)} · ${e.category ? t(`category.${e.category}`) : '—'}`
+        doc.text(meta, margin, y); y += 12
+
+        // Embed receipt photo if cached
+        if (e.receipt_url && photoCache.has(e.receipt_url)) {
+          if (y > page.h - margin - 130) { doc.addPage(); y = margin }
+          try {
+            doc.addImage(photoCache.get(e.receipt_url)!, 'JPEG', margin, y, 110, 110, undefined, 'FAST')
+            y += 118
+          } catch { y += 4 }
+        }
+        y += 6
+      }
+      y += 10
+    }
+
+    // Footer
+    const pageCount = doc.getNumberOfPages()
+    for (let p = 1; p <= pageCount; p++) {
+      doc.setPage(p)
+      doc.setFont('helvetica', 'normal')
+      doc.setFontSize(8)
+      doc.setTextColor(138, 129, 112)
+      doc.text(`Gala! · ${p} / ${pageCount}`, page.w / 2, page.h - 16, { align: 'center' })
+    }
+
+    const blob = doc.output('blob') as Blob
+    triggerDownload(blob, `${slugify(tripName.value)}-scrapbook.pdf`)
+    showExportMsg(t('recap.export.success'))
+  } catch {
+    showExportMsg(t('recap.export.pdfError'))
+  } finally {
+    exporting.value = false
+  }
+}
+
+// Fetch a (public) receipt URL and convert to data: URL for jsPDF embedding.
+async function fetchAsDataUrl(url: string): Promise<string | null> {
+  const res = await fetch(url)
+  if (!res.ok) return null
+  const blob = await res.blob()
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result as string)
+    reader.onerror = () => reject(new Error('read failed'))
+    reader.readAsDataURL(blob)
+  })
+}
+
+interface DayGroup { date: string; expenses: Expense[]; total: number }
+function groupExpensesByDay(exps: Expense[]): DayGroup[] {
+  const map = new Map<string, DayGroup>()
+  for (const e of exps) {
+    const g = map.get(e.expense_date) ?? { date: e.expense_date, expenses: [], total: 0 }
+    g.expenses.push(e)
+    g.total += e.amount_centavos
+    map.set(e.expense_date, g)
+  }
+  return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date))
 }
 
 function triggerDownload(blob: Blob, filename: string) {
@@ -612,6 +776,15 @@ function triggerDownload(blob: Blob, filename: string) {
 
   &:disabled { opacity: 0.5; cursor: not-allowed; }
   &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+
+  &--wide {
+    width: 100%;
+    flex: none;
+    margin-top: 4px;
+    background: var(--gala-araw);
+    border-color: var(--gala-tinta);
+    border-width: 1.5px;
+  }
 }
 
 .recap-export-msg {

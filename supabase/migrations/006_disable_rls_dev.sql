@@ -39,3 +39,7 @@ ALTER TABLE location_sessions        DISABLE ROW LEVEL SECURITY;
 ALTER TABLE chat_messages            DISABLE ROW LEVEL SECURITY;
 ALTER TABLE chat_reactions           DISABLE ROW LEVEL SECURITY;
 ALTER TABLE chat_reads               DISABLE ROW LEVEL SECURITY;
+
+-- Phase 4a tables (added in 013_checkins.sql + 014_trip_alerts.sql)
+ALTER TABLE slot_checkins            DISABLE ROW LEVEL SECURITY;
+ALTER TABLE trip_alerts              DISABLE ROW LEVEL SECURITY;

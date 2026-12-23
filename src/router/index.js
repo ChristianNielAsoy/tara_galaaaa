@@ -21,8 +21,15 @@ export default defineRouter(() => {
     history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE),
   })
 
-  // AUTH GUARD DISABLED FOR TESTING — re-enable before shipping
-  Router.beforeEach(() => true)
+  // Auth guard: routes with meta.requiresAuth need a signed-in user.
+  // Public routes (/auth/*, /join/:token, 404) pass through.
+  Router.beforeEach((to) => {
+    const authStore = useAuthStore()
+    if (to.meta?.requiresAuth && !authStore.user) {
+      return { path: '/auth/sign-in', query: { redirect: to.fullPath } }
+    }
+    return true
+  })
 
   return Router
 })

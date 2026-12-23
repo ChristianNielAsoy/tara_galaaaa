@@ -30,6 +30,7 @@ export type QueuedWrite = (QueuedInsert | QueuedUpdate | QueuedDelete) & {
   createdAt: number
   attempts: number
   lastError?: string
+  idempotencyKey?: string
 }
 
 const STORAGE_KEY = 'gala:offline-queue'
@@ -59,16 +60,60 @@ export const useOfflineStore = defineStore('offline', () => {
 
   // ── Queue API ──────────────────────────────────────────────────────────
 
-  async function enqueue(write: QueuedInsert | QueuedUpdate | QueuedDelete): Promise<QueuedWrite> {
+  async function enqueue(
+    write: QueuedInsert | QueuedUpdate | QueuedDelete,
+    opts: { idempotencyKey?: string } = {},
+  ): Promise<QueuedWrite> {
+    // Dedupe if a write with the same idempotency key already waits in the
+    // queue (same user tapping save twice offline, boot re-queue, etc.).
+    if (opts.idempotencyKey) {
+      const existing = queue.value.find((w) => w.idempotencyKey === opts.idempotencyKey)
+      if (existing) return existing
+    }
+
     const entry: QueuedWrite = {
       ...write,
       id: crypto.randomUUID(),
       createdAt: Date.now(),
       attempts: 0,
+      idempotencyKey: opts.idempotencyKey,
     }
     queue.value.push(entry)
     await persist()
     return entry
+  }
+
+  // Composable wrapper: run the Supabase call online, queue it offline.
+  //
+  //   const { queued, data, error } = await wrapWrite(
+  //     () => supabase.from('expenses').insert(row).select().single(),
+  //     { operation: 'insert', table: 'expenses', payload: row },
+  //     { idempotencyKey: `expense:${row.id}`, optimistic: row },
+  //   )
+  //
+  // When offline, the entry is queued and `data` is the caller-supplied
+  // optimistic row (if any). The caller can push that into its local reactive
+  // state and the user sees instant feedback. On reconnect, flushOnline()
+  // drains the queue against Supabase.
+  //
+  // We only enqueue when strictly offline. Online errors (validation, auth,
+  // RLS) still propagate so the UI can show them.
+  async function wrapWrite<T>(
+    run: () => Promise<{ data: T | null; error: { message: string } | null }>,
+    queued: QueuedInsert | QueuedUpdate | QueuedDelete,
+    opts: { idempotencyKey?: string; optimistic?: T } = {},
+  ): Promise<{ queued: boolean; data: T | null; error?: string }> {
+    if (isOnline.value) {
+      const { data, error: sbError } = await run()
+      return {
+        queued: false,
+        data,
+        error: sbError?.message,
+      }
+    }
+
+    await enqueue(queued, { idempotencyKey: opts.idempotencyKey })
+    return { queued: true, data: opts.optimistic ?? null }
   }
 
   async function dequeue(id: string) {
@@ -167,5 +212,6 @@ export const useOfflineStore = defineStore('offline', () => {
     dequeue,
     clear,
     flushOnline,
+    wrapWrite,
   }
 })

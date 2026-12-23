@@ -4,16 +4,16 @@
 
 ## Current status
 Phase 3 UI complete. 3a ✅ (minus Supabase Dashboard Google config) · 3b ✅ (per-item/exclusions/pasalo deferred) · 3c ✅ · 3d ✅ · 3e ✅ · 3f ✅ (place search / opening-hours reminders deferred) · 3g ✅ · Pocket ✅ (promote-to-group flow stubbed).
-Phase 4 data layer in progress. 4b ✅ data · 4c ✅ data · 4g ✅ data · 4h ✅ engine+tests · 4i ✅ engine+tests · offline queue ✅ standalone (not wired).
-Phase 4 UI: 4b ✅ (location toggle + member dots) · 4c ✅ (chat realtime + reactions + replies + image attach + unread badge) · 4d Mapa ✅ · 4e Recap ✅ · 4e Settle polish ✅ · 4f Receipt OCR ✅ · 4g Barkada ✅ (list + detail + create) · 4h voucher ✅ · 4i senior/PWD ✅. UI still pending: 4a Today (blocked on data).
+Phase 4 complete. 4a ✅ (TodayPage + topAlert + check-in/out) · 4b ✅ · 4c ✅ · 4d ✅ (OSRM routes still deferred) · 4e ✅ (scrapbook PDF via jsPDF) · 4f ✅ · 4g ✅ (creator-kick with 10s undo) · 4h ✅ engine+UI+BakitSheet · 4i ✅ engine+UI+BakitSheet · offline queue ✅ + "syncing N" chip in App.vue.
+Pre-ship: router guard restored + anon auto-sign-in removed from `boot/auth.ts`. Account deletion UI ✅ (AkoPage → `useProfile.requestAccountDeletion`). P0 PeraPage inline supabase lock swapped for `lockTrip`. Touch targets ≥44px (ChatPage action/reaction, MapaPage chips).
 Last updated: 2026-12-23
 
 ## Active dev shortcuts (remove before shipping)
 | What | Where | How to re-enable |
 |---|---|---|
-| Router guard off | `src/router/index.js:24` | Restore the `beforeEach` guard |
 | RLS off | Run `supabase/migrations/006_disable_rls_dev.sql` | Re-run `003_policies.sql` + `007_fix_trigger.sql` |
-| Auto anon sign-in | `src/boot/auth.ts` | Remove the `DEV && !authStore.user` block |
+
+Router guard + anon auto-sign-in were removed 2026-12-23. RLS is the last dev shortcut.
 
 ## What's built
 
@@ -38,14 +38,30 @@ Last updated: 2026-12-23
 - **4h + 4i** — Voucher and senior/PWD discount wiring already lived in `src/engine/mixedBill.ts`; added `src/engine/__tests__/discount.test.ts` (14 tests, all passing).
 - **Offline queue** — `stores/offline.ts` now backed by `idb-keyval` (Apache-2.0). Exposes `enqueue`, `flushOnline`, `queueLength`, `hasPending`, `clear`. Auto-flushes on `online` event. Not yet wired into composables (follow-up pass).
 
+### Phase 4 data pass #2 (2026-12-23, UI pending)
+- **4a** — `useCheckins.ts` + `013_checkins.sql` (slot_checkins table with composite PK). `useAlerts.ts` + `014_trip_alerts.sql` (hybrid: persisted alerts for pay-change/organizer/late/lock + derived alerts for slot-starting/task-overdue/you-owe). `topAlert({ slots, tasks, settlements })` is the one-call API for the Today screen's single-alert slot.
+- **Discount persistence** — `015_expense_discount.sql` adds `voucher_centavos`, `voucher_target_id`, `discount_metadata` (JSONB) to `expenses`. `useExpenses.addExpense` now takes a `discount?: DiscountConfig` arg and persists it; `Expense` interface exposes the columns. Unblocks BakitSheet voucher + senior lines.
+- **Barkada creator-kick** — `016_barkada_kick.sql` widens `barkada_members_delete` so the creator can remove any member. `useBarkadas.removeMember` already in place.
+- **Account deletion** — `017_account_deletion.sql` RPC `request_account_deletion()` with open-balance guard (refuses if any pending/paid-not-verified settlement involves the user). Soft delete only (preserves balance attribution). `useProfile.requestAccountDeletion()` returns `{ ok } | { ok:false, reason: 'balance_open'|..., openSettlementCount? }`.
+- **Offline queue wire-in** — `stores/offline.ts` now exposes `wrapWrite(run, queued, { idempotencyKey, optimistic })`. Retrofitted: `useExpenses.addExpense`, `useExpenses.editExpense`, `useSettlements.markSettlementPaid`, `useSettlements.verifySettlement`, `useChat.sendMessage`. Client-generated UUIDs + idempotency keys so offline rows are stable and double-taps dedupe.
+
 ## What's next
-→ Phase 3 remaining UI: see `TODO_PHASE3.md`.
-→ Phase 4 (trip-day, chat, mapa, recap): see `TODO_PHASE4.md`.
+→ Phase 4 finishing (UI only): 4a Today screen (data ✅ ready), BakitSheet discount lines,
+  creator-kick button, account-deletion UI, offline sync chip, scrapbook PDF.
+→ Phase 5 roadmap drafted: `TODO_PHASE5.md`. Push notifications, docs vault, room/ride
+  groups, split-engine completeness UIs, (optional) desktop.
+→ Open bugs in `TODO_BUGS.md`: 1 P0 (PeraPage inline supabase for lock), 3 touch-target polish items.
 
 ## Known bugs / friction
 → See `TODO_BUGS.md`.
 
 ## Decisions log
+- 2026-12-23: Trip alerts use a **hybrid** design — persisted `trip_alerts` for things that can't be inferred (pay-details-changed, organizer notes, late-expense, trip-lock) and derived in-memory alerts (slot-starting, task-overdue, you-owe) computed by `useAlerts.derivedAlerts(inputs)` from already-loaded data. Priority convention: higher number = more urgent. `topAlert` picks the single highest for the Today screen's "one alert at a time" rule.
+- 2026-12-23: Discount metadata persisted on `expenses` as of `015_expense_discount.sql` — `voucher_centavos`, `voucher_target_id`, and `discount_metadata JSONB` (holds `seniorPwdIds`, future-proofed). BakitSheet can now reconstruct the voucher/senior lines without re-running the engine.
+- 2026-12-23: Account deletion is a server-side RPC (`request_account_deletion`) with an open-balance guard that refuses deletion if any settlement involving the user is pending or paid-but-not-verified. Soft delete only — `profiles.is_deleted = TRUE` keeps FKs intact so "Former member" renders correctly in others' trips.
+- 2026-12-23: Offline queue retrofit — client-generates UUIDs for inserts (expenses, chat messages) so the queued row is stable; `idempotencyKey` on `enqueue` dedupes same-tap-twice. `editExpense` only re-shares shares when online (cross-table order guarantees are weak during flush).
+- 2026-12-23: Phase 4 audit (post-UI+Data sessions) — 1 P0 (PeraPage inline supabase for `lockTrip`; composable exists, just swap), 3 P1 touch-target (<44px) items in ChatPage + MapaPage. Everything else clean: no hardcoded strings, i18n parity, CSP for OSM/Overpass, Tesseract dynamic-imported, location ephemeral, realtime cleanup, Leaflet `map.remove()`, all pages routed.
+- 2026-12-23: BakitSheet voucher/senior lines deferred — needs `voucher_centavos`/`voucher_target_id`/`discount_metadata` columns on `expenses`. Only the final shares are persisted today; the breakdown reasoning is lost. Add in a later Data pass.
 - 2026-12-23: `'settled'` added to `trips.status` CHECK constraint (`012_trip_settled_status.sql`) so "Last call → lock" doesn't blow up the schema. Distinct from `'archived'`: balances locked but trip still visible.
 - 2026-12-23: Chat reactions live in a separate `chat_reactions` table (not JSONB) so each reaction is realtime-broadcastable and RLS-checked individually.
 - 2026-12-23: Location positions are broadcast only (Supabase realtime channel), never stored. `location_sessions` records only the opt-in window. Partial unique index enforces one active session per `(trip, profile)`.

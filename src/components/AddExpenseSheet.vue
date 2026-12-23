@@ -405,7 +405,7 @@ import { useI18n } from 'vue-i18n'
 import { splitWeighted } from '@/engine/split/weighted'
 import { splitMixedBill } from '@/engine'
 import type { MixedBill } from '@/engine/types'
-import { useExpenses, type SplitConfig, type Expense } from '@/composables/useExpenses'
+import { useExpenses, type SplitConfig, type DiscountConfig, type Expense } from '@/composables/useExpenses'
 import type { Member } from '@/composables/useMembers'
 import AmountInput from '@/components/AmountInput.vue'
 import CategoryChips from '@/components/CategoryChips.vue'
@@ -621,6 +621,14 @@ watch(
       form.currency = props.expense.currency ?? 'PHP'
       form.exchangeRate = props.expense.exchange_rate ?? 1
       showCurrencyRow.value = form.currency !== 'PHP'
+
+      // Discount pre-fill
+      const vc = props.expense.voucher_centavos ?? 0
+      voucherPesos.value = vc > 0 ? Math.round(vc / 100) : 0
+      form.voucherTargetId = props.expense.voucher_target_id ?? ''
+      form.seniorPWDIds = [...(props.expense.discount_metadata?.seniorPwdIds ?? [])]
+      showDiscounts.value = vc > 0 || form.seniorPWDIds.length > 0
+
       initMemberData()
       if (form.splitMode === 'custom') {
         for (const share of props.expense.expense_shares) {
@@ -766,34 +774,6 @@ function adjustWeight(profileId: string, delta: number) {
 }
 
 function buildSplitConfig(): SplitConfig {
-  // If voucher or senior/PWD is active (equal mode only), run the full engine
-  // pipeline and return the result as custom shares. These discount fields
-  // aren't stored on the expense row — shares are the source of truth.
-  if (form.splitMode === 'equal' && hasActiveDiscount.value) {
-    const participants = props.members.map((m) => m.profile_id)
-    const bill: MixedBill = {
-      id: 'tmp',
-      lines: [{
-        id: 'line-1',
-        description: form.description || '',
-        amountCentavos: form.amountCentavos,
-        mode: 'equal',
-        participants,
-        skipOverflow: 'spread',
-      }],
-      allParticipants: participants,
-      seniorPWDIds: [...form.seniorPWDIds],
-      voucherCentavos: voucherCentavos.value || undefined,
-      voucherTargetId: form.voucherTargetId || null,
-      roundingRule: 'peso',
-      roundingAbsorberId: form.paidBy,
-    }
-    const result = splitMixedBill(bill)
-    const shares: Record<string, number> = {}
-    for (const s of result) shares[s.profileId] = s.shareCentavos
-    return { mode: 'custom', customShares: shares }
-  }
-
   if (form.splitMode === 'custom') {
     return { mode: 'custom', customShares: { ...form.customAmounts } }
   }
@@ -806,11 +786,58 @@ function buildSplitConfig(): SplitConfig {
   return { mode: 'equal' }
 }
 
+// Voucher + senior/PWD go through the composable so the values persist on the
+// expenses row (voucher_centavos, voucher_target_id, discount_metadata).
+// Only applied on equal split for now (the engine supports more, UI doesn't).
+function buildDiscountConfig(): DiscountConfig {
+  if (form.splitMode !== 'equal' || !hasActiveDiscount.value) return {}
+  return {
+    voucherCentavos: voucherCentavos.value || undefined,
+    voucherTargetId: form.voucherTargetId || null,
+    seniorPwdIds: form.seniorPWDIds.length > 0 ? [...form.seniorPWDIds] : undefined,
+  }
+}
+
+// Edit path only: editExpense's reshare computeShares doesn't take a discount
+// argument, so to keep shares consistent with voucher/senior we compute the
+// final per-person map via the engine and pass as custom.
+function buildDiscountedCustomSplit(): SplitConfig {
+  const participants = props.members.map((m) => m.profile_id)
+  const bill: MixedBill = {
+    id: 'tmp',
+    lines: [{
+      id: 'line-1',
+      description: form.description || '',
+      amountCentavos: form.amountCentavos,
+      mode: 'equal',
+      participants,
+      skipOverflow: 'spread',
+    }],
+    allParticipants: participants,
+    seniorPWDIds: [...form.seniorPWDIds],
+    voucherCentavos: voucherCentavos.value || undefined,
+    voucherTargetId: form.voucherTargetId || null,
+    roundingRule: 'peso',
+    roundingAbsorberId: form.paidBy,
+  }
+  const result = splitMixedBill(bill)
+  const shares: Record<string, number> = {}
+  for (const s of result) shares[s.profileId] = s.shareCentavos
+  return { mode: 'custom', customShares: shares }
+}
+
 async function handleSave() {
   saving.value = true
   saveError.value = ''
 
   if (isEditMode.value && props.expense) {
+    // If a discount is active on edit, computeShares inside editExpense doesn't
+    // know about voucher/senior. Run the engine locally and pass as custom
+    // shares so the breakdown matches what BakitSheet will render.
+    const editSplitConfig = form.splitMode === 'equal' && hasActiveDiscount.value
+      ? buildDiscountedCustomSplit()
+      : buildSplitConfig()
+
     const ok = await editExpense(
       props.expense.id,
       {
@@ -820,16 +847,26 @@ async function handleSave() {
         paid_by: form.paidBy,
       },
       props.members,
-      buildSplitConfig(),
+      editSplitConfig,
     )
     saving.value = false
     if (!ok) { saveError.value = t('pera.editExpense.saveError'); return }
-    // Currency + exchange rate aren't in editExpense's typed updates — patch directly
-    if (form.currency !== (props.expense.currency ?? 'PHP') || form.exchangeRate !== (props.expense.exchange_rate ?? 1)) {
-      await supabase
-        .from('expenses')
-        .update({ currency: form.currency, exchange_rate: form.exchangeRate })
-        .eq('id', props.expense.id)
+
+    // Currency + discount columns aren't in editExpense's typed updates —
+    // patch directly so BakitSheet can show them on next load.
+    const patch: Record<string, unknown> = {}
+    if (form.currency !== (props.expense.currency ?? 'PHP')) patch['currency'] = form.currency
+    if (form.exchangeRate !== (props.expense.exchange_rate ?? 1)) patch['exchange_rate'] = form.exchangeRate
+
+    const discount = buildDiscountConfig()
+    patch['voucher_centavos'] = discount.voucherCentavos ?? 0
+    patch['voucher_target_id'] = discount.voucherTargetId ?? null
+    patch['discount_metadata'] = discount.seniorPwdIds && discount.seniorPwdIds.length > 0
+      ? { seniorPwdIds: discount.seniorPwdIds }
+      : {}
+
+    if (Object.keys(patch).length > 0) {
+      await supabase.from('expenses').update(patch).eq('id', props.expense.id)
     }
     if (pendingPhoto.value) {
       const url = await uploadReceiptPhoto(props.tripId, props.expense.id)
@@ -841,6 +878,7 @@ async function handleSave() {
       }
     }
   } else {
+    const discount = buildDiscountConfig()
     const exp = await addExpense(
       props.tripId,
       form.paidBy,
@@ -851,6 +889,7 @@ async function handleSave() {
       buildSplitConfig(),
       form.currency,
       form.exchangeRate,
+      discount,
     )
     saving.value = false
     if (!exp) { saveError.value = t('pera.addExpense.saveError'); return }

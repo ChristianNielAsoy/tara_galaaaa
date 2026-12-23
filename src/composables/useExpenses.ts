@@ -2,12 +2,20 @@ import { ref } from 'vue'
 import { supabase } from '@/boot/supabase'
 import { splitMixedBill } from '@/engine'
 import { splitWeighted } from '@/engine/split/weighted'
+import { useOfflineStore } from '@/stores/offline'
 import type { Member } from './useMembers'
 
 export interface ExpenseShare {
   id: string
   profile_id: string
   final_centavos: number
+}
+
+// JSONB bucket for any discount/modifier metadata we don't want a column for.
+// Currently just `seniorPwdIds`; add fields here as the engine grows.
+export interface DiscountMetadata {
+  seniorPwdIds?: string[]
+  [k: string]: unknown
 }
 
 export interface Expense {
@@ -21,8 +29,17 @@ export interface Expense {
   category: string | null
   expense_date: string
   receipt_url: string | null
+  voucher_centavos: number
+  voucher_target_id: string | null
+  discount_metadata: DiscountMetadata
   created_at: string
   expense_shares: ExpenseShare[]
+}
+
+export interface DiscountConfig {
+  voucherCentavos?: number
+  voucherTargetId?: string | null
+  seniorPwdIds?: string[]
 }
 
 export type SplitConfig =
@@ -43,7 +60,7 @@ export function useExpenses() {
     const { data, error: sbError } = await supabase
       .from('expenses')
       .select(
-        'id, trip_id, paid_by, amount_centavos, currency, exchange_rate, description, category, expense_date, receipt_url, created_at, expense_shares(id, profile_id, final_centavos)',
+        'id, trip_id, paid_by, amount_centavos, currency, exchange_rate, description, category, expense_date, receipt_url, voucher_centavos, voucher_target_id, discount_metadata, created_at, expense_shares(id, profile_id, final_centavos)',
       )
       .eq('trip_id', tripId)
       .eq('is_deleted', false)
@@ -66,44 +83,80 @@ export function useExpenses() {
     splitConfig: SplitConfig = { mode: 'equal' },
     currency = 'PHP',
     exchangeRate = 1,
+    discount: DiscountConfig = {},
   ): Promise<Expense | null> {
     const today = new Date().toISOString().split('T')[0]!
+    const expenseId = crypto.randomUUID()
+    const offline = useOfflineStore()
 
-    const { data: expense, error: sbError } = await supabase
-      .from('expenses')
-      .insert({
-        trip_id: tripId,
-        paid_by: paidBy,
-        amount_centavos: amountCentavos,
-        currency,
-        exchange_rate: exchangeRate,
-        description: description.trim(),
-        category: category || null,
-        expense_date: today,
-        created_by: paidBy,
-      })
-      .select()
-      .single()
+    const metadata: DiscountMetadata = {}
+    if (discount.seniorPwdIds && discount.seniorPwdIds.length > 0) {
+      metadata.seniorPwdIds = discount.seniorPwdIds
+    }
 
-    if (sbError || !expense) return null
+    // Client-generated id so the offline queue can insert both the expense
+    // and its shares as a consistent pair without waiting for a server round
+    // trip. Supabase inserts respect client-supplied UUIDs.
+    const row = {
+      id: expenseId,
+      trip_id: tripId,
+      paid_by: paidBy,
+      amount_centavos: amountCentavos,
+      currency,
+      exchange_rate: exchangeRate,
+      description: description.trim(),
+      category: category || null,
+      expense_date: today,
+      created_by: paidBy,
+      voucher_centavos: discount.voucherCentavos ?? 0,
+      voucher_target_id: discount.voucherTargetId ?? null,
+      discount_metadata: metadata,
+    }
 
-    const shareMap = computeShares(amountCentavos, paidBy, members, splitConfig)
-
+    const shareMap = computeShares(amountCentavos, paidBy, members, splitConfig, discount)
     const shareRows = Object.entries(shareMap).map(([profileId, centavos]) => ({
-      expense_id: expense.id,
+      expense_id: expenseId,
       profile_id: profileId,
       raw_centavos: centavos,
       discount_centavos: 0,
       final_centavos: centavos,
     }))
 
-    const { error: shareErr } = await supabase.from('expense_shares').insert(shareRows)
-    if (shareErr) {
-      await supabase.from('expenses').update({ is_deleted: true }).eq('id', expense.id)
+    const expenseResult = await offline.wrapWrite(
+      () => supabase.from('expenses').insert(row).select().single(),
+      { operation: 'insert', table: 'expenses', payload: row },
+      { idempotencyKey: `expense:${expenseId}`, optimistic: row },
+    )
+
+    if (!expenseResult.queued && (expenseResult.error || !expenseResult.data)) return null
+
+    const shareResult = await offline.wrapWrite(
+      () => supabase.from('expense_shares').insert(shareRows).select(),
+      { operation: 'insert', table: 'expense_shares', payload: shareRows },
+      { idempotencyKey: `expense_shares:${expenseId}` },
+    )
+
+    // Online-only rollback: expense persisted but shares failed → soft-delete.
+    // Offline: both calls are queued as a pair; the server processes them in
+    // order and either both succeed or flushOnline parks the shares entry.
+    if (!shareResult.queued && shareResult.error) {
+      await supabase.from('expenses').update({ is_deleted: true }).eq('id', expenseId)
       return null
     }
 
-    return expense as Expense
+    const synthesizedShares: ExpenseShare[] = shareRows.map((r) => ({
+      id: crypto.randomUUID(),
+      profile_id: r.profile_id,
+      final_centavos: r.final_centavos,
+    }))
+
+    return {
+      ...row,
+      receipt_url: null,
+      discount_metadata: metadata,
+      created_at: new Date().toISOString(),
+      expense_shares: synthesizedShares,
+    } as Expense
   }
 
   async function softDelete(id: string, deletedBy: string) {
@@ -134,12 +187,16 @@ export function useExpenses() {
     members?: Member[],
     splitConfig?: SplitConfig,
   ): Promise<boolean> {
-    const { error: sbError } = await supabase
-      .from('expenses')
-      .update({ ...updates, updated_at: new Date().toISOString() })
-      .eq('id', id)
+    const offline = useOfflineStore()
+    const values = { ...updates, updated_at: new Date().toISOString() }
 
-    if (sbError) return false
+    const result = await offline.wrapWrite(
+      () => supabase.from('expenses').update(values).eq('id', id).select(),
+      { operation: 'update', table: 'expenses', payload: { match: { id }, values } },
+      { idempotencyKey: `expense:${id}:edit:${Date.now()}` },
+    )
+
+    if (!result.queued && result.error) return false
 
     const reshareNeeded =
       (updates.amount_centavos !== undefined || updates.paid_by !== undefined) &&
@@ -151,17 +208,25 @@ export function useExpenses() {
       const amount = updates.amount_centavos ?? existing?.amount_centavos ?? 0
       const paidBy = updates.paid_by ?? existing?.paid_by ?? ''
 
-      await supabase.from('expense_shares').delete().eq('expense_id', id)
+      // Shares rewrite stays online-only. Editing an expense during offline is
+      // rare enough that queueing a delete+insert pair for shares isn't worth
+      // the race-window risk — flushOnline doesn't guarantee strict ordering
+      // across tables once latencies vary. If offline and reshare is needed,
+      // the caller should re-save once reconnected (editExpense still returns
+      // true so the metadata edit persists in the queue).
+      if (offline.isOnline) {
+        await supabase.from('expense_shares').delete().eq('expense_id', id)
 
-      const shareMap = computeShares(amount, paidBy, members!, splitConfig!)
-      const shareRows = Object.entries(shareMap).map(([profileId, centavos]) => ({
-        expense_id: id,
-        profile_id: profileId,
-        raw_centavos: centavos,
-        discount_centavos: 0,
-        final_centavos: centavos,
-      }))
-      await supabase.from('expense_shares').insert(shareRows)
+        const shareMap = computeShares(amount, paidBy, members!, splitConfig!)
+        const shareRows = Object.entries(shareMap).map(([profileId, centavos]) => ({
+          expense_id: id,
+          profile_id: profileId,
+          raw_centavos: centavos,
+          discount_centavos: 0,
+          final_centavos: centavos,
+        }))
+        await supabase.from('expense_shares').insert(shareRows)
+      }
     }
 
     // Reflect update in local reactive list
@@ -181,8 +246,14 @@ function computeShares(
   paidBy: string,
   members: Member[],
   splitConfig: SplitConfig,
+  discount: DiscountConfig = {},
 ): Record<string, number> {
   const participants = members.map((m) => m.profile_id)
+  const discountMods = {
+    voucherCentavos: discount.voucherCentavos && discount.voucherCentavos > 0 ? discount.voucherCentavos : undefined,
+    voucherTargetId: discount.voucherTargetId ?? undefined,
+    seniorPWDIds: discount.seniorPwdIds && discount.seniorPwdIds.length > 0 ? discount.seniorPwdIds : undefined,
+  }
 
   if (splitConfig.mode === 'equal') {
     const result = splitMixedBill({
@@ -198,12 +269,15 @@ function computeShares(
       allParticipants: participants,
       roundingRule: 'peso',
       roundingAbsorberId: paidBy,
+      ...discountMods,
     })
     return Object.fromEntries(result.map((s) => [s.profileId, s.shareCentavos]))
   }
 
   if (splitConfig.mode === 'custom') {
-    // Use provided exact amounts; absorber gets any rounding remainder
+    // Use provided exact amounts; absorber gets any rounding remainder.
+    // Voucher/senior discounts are not applied to custom shares — the user
+    // already dictated the exact number for each person.
     return { ...splitConfig.customShares }
   }
 
@@ -232,6 +306,7 @@ function computeShares(
       allParticipants: participants,
       roundingRule: 'none',
       roundingAbsorberId: splitConfig.treaterId,
+      ...discountMods,
     })
     return Object.fromEntries(result.map((s) => [s.profileId, s.shareCentavos]))
   }

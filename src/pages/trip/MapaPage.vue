@@ -819,8 +819,8 @@ function showSosMsg(msg: string) {
   background: #fff;
   border: 1px solid var(--gala-card-border);
   border-radius: 99px;
-  padding: 0 12px;
-  min-height: 36px;
+  padding: 0 14px;
+  min-height: 44px;
   cursor: pointer;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   -webkit-tap-highlight-color: transparent;

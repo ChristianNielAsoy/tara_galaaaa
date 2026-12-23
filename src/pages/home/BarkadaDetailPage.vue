@@ -49,9 +49,30 @@
             >
               {{ removing === m.profile_id ? t('pera.addExpense.saving') : t('barkada.leave') }}
             </button>
+            <!-- Creator-only kick (RLS: barkada_members_delete allows creator to remove others) -->
+            <button
+              v-else-if="isCreator"
+              type="button"
+              class="bkd-kick-btn"
+              :disabled="removing === m.profile_id"
+              :aria-label="t('barkada.kickAria', { name: m.display_name })"
+              @click="doKick(m.profile_id, m.display_name)"
+            >
+              <span class="ms ms--sm" aria-hidden="true">person_remove</span>
+            </button>
           </li>
         </ul>
         <p v-if="removeError" class="bkd-error" role="alert">{{ removeError }}</p>
+
+        <!-- Undo bar (10s) after a kick, per CLAUDE.md UX rule -->
+        <transition name="bkd-undo">
+          <div v-if="undoKick" class="bkd-undo" role="status">
+            <span>{{ t('barkada.kickedN', { name: undoKick.name }) }}</span>
+            <button type="button" class="bkd-undo__btn" @click="doUndoKick">
+              {{ t('pera.undo') }}
+            </button>
+          </div>
+        </transition>
       </section>
 
       <!-- Past trips section -->
@@ -97,13 +118,18 @@ const authStore = useAuthStore()
 const barkadaId = route.params['id'] as string
 const currentUserId = computed(() => authStore.user?.id ?? '')
 
-const { barkadas, pastTrips, listBarkadas, removeMember, listPastTrips } = useBarkadas()
+const { barkadas, pastTrips, listBarkadas, removeMember, addMember, listPastTrips } = useBarkadas()
 
 const loading = ref(true)
 const removing = ref<string | null>(null)
 const removeError = ref('')
 
+interface UndoKick { profileId: string; name: string }
+const undoKick = ref<UndoKick | null>(null)
+let undoKickTimer: ReturnType<typeof setTimeout> | null = null
+
 const barkada = computed(() => barkadas.value.find((b) => b.id === barkadaId) ?? null)
+const isCreator = computed(() => barkada.value?.created_by === currentUserId.value)
 
 onMounted(async () => {
   await Promise.all([listBarkadas(), listPastTrips(barkadaId)])
@@ -119,6 +145,30 @@ async function doLeave() {
   removing.value = null
   if (!ok) { removeError.value = t('barkada.leaveError'); return }
   await router.push('/barkada')
+}
+
+// ── Creator kick (10s undo, soft via re-add) ─────────────────────────────
+async function doKick(profileId: string, name: string) {
+  if (!window.confirm(t('barkada.kickConfirm', { name }))) return
+  removing.value = profileId
+  removeError.value = ''
+  const ok = await removeMember(barkadaId, profileId)
+  removing.value = null
+  if (!ok) { removeError.value = t('barkada.kickError'); return }
+
+  // 10s undo bar: if user taps undo, re-add via addMember.
+  if (undoKickTimer) clearTimeout(undoKickTimer)
+  undoKick.value = { profileId, name }
+  undoKickTimer = setTimeout(() => { undoKick.value = null }, 10_000)
+}
+
+async function doUndoKick() {
+  if (!undoKick.value) return
+  const { profileId } = undoKick.value
+  if (undoKickTimer) clearTimeout(undoKickTimer)
+  undoKick.value = null
+  const ok = await addMember(barkadaId, profileId)
+  if (!ok) removeError.value = t('barkada.undoError')
 }
 </script>
 
@@ -240,14 +290,76 @@ async function doLeave() {
   background: none;
   border: 1px solid rgba(200, 64, 47, 0.3);
   border-radius: 99px;
-  padding: 4px 12px;
-  min-height: 32px;
+  padding: 0 14px;
+  min-height: 44px;
   cursor: pointer;
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
 
   &:disabled { opacity: 0.4; cursor: not-allowed; }
   &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+}
+
+.bkd-kick-btn {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--gala-danger-text);
+  opacity: 0.7;
+  cursor: pointer;
+  flex-shrink: 0;
+  border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+
+  &:disabled { opacity: 0.3; cursor: not-allowed; }
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+}
+
+// ── Undo bar ─────────────────────────────────────────────────────────────
+.bkd-undo {
+  margin-top: 8px;
+  padding: 10px 14px;
+  background: var(--gala-tinta);
+  color: var(--gala-papel);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--gala-font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+
+  &__btn {
+    font-family: var(--gala-font-ui);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--gala-araw);
+    background: none;
+    border: none;
+    cursor: pointer;
+    min-height: 32px;
+    padding: 0 8px;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible { outline: 2px solid var(--gala-araw); outline-offset: 2px; border-radius: 4px; }
+  }
+}
+
+.bkd-undo-enter-active,
+.bkd-undo-leave-active { transition: opacity 0.2s ease, transform 0.2s ease; }
+.bkd-undo-enter-from,
+.bkd-undo-leave-to { opacity: 0; transform: translateY(-4px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bkd-undo-enter-active,
+  .bkd-undo-leave-active { transition: opacity 0.2s ease; }
+  .bkd-undo-enter-from,
+  .bkd-undo-leave-to { transform: none; }
 }
 
 .bkd-error {

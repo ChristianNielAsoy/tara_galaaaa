@@ -49,6 +49,26 @@
         </ul>
       </div>
 
+      <!-- Discount breakdown (voucher + senior/PWD) -->
+      <div
+        v-if="discountLines.length > 0"
+        class="bakit-discounts"
+        :aria-label="t('discount.title')"
+      >
+        <p class="bakit-discounts__label">{{ t('discount.title') }}</p>
+        <ul class="bakit-discount-list" role="list">
+          <li
+            v-for="line in discountLines"
+            :key="line.key"
+            class="bakit-discount-row"
+          >
+            <span class="ms ms--sm" aria-hidden="true">{{ line.icon }}</span>
+            <span class="bakit-discount-text">{{ line.text }}</span>
+            <span v-if="line.amount" class="bakit-discount-amount">−{{ formatPHP(line.amount) }}</span>
+          </li>
+        </ul>
+      </div>
+
       <!-- Edit history (toggled) -->
       <div v-if="showHistory" class="bakit-history">
         <div v-if="historyLoading" class="bakit-history__loading" aria-busy="true">
@@ -121,6 +141,39 @@ const splitSummary = computed(() => {
     ? t('bakit.equalSplit', { total: formatPHP(props.expense.amount_centavos), n, perPerson: formatPHP(Math.round(perPerson)) })
     : t('bakit.customSplit')
 })
+
+// Voucher + senior/PWD breakdown. Reads the persisted voucher_centavos +
+// discount_metadata on the expense row. Empty when no discount is active.
+interface DiscountLine { key: string; icon: string; text: string; amount: number }
+const discountLines = computed<DiscountLine[]>(() => {
+  const out: DiscountLine[] = []
+
+  const voucherCentavos = props.expense.voucher_centavos ?? 0
+  if (voucherCentavos > 0) {
+    const targetId = props.expense.voucher_target_id
+    const text = targetId
+      ? t('bakit.voucherTarget', { name: shareName(targetId) })
+      : t('bakit.voucherSpread')
+    out.push({ key: 'voucher', icon: 'local_offer', text, amount: voucherCentavos })
+  }
+
+  const seniorIds = props.expense.discount_metadata?.seniorPwdIds ?? []
+  for (const id of seniorIds) {
+    out.push({
+      key: `senior:${id}`,
+      icon: 'elderly',
+      text: t('bakit.seniorPwd', { name: shareName(id) }),
+      amount: 0,
+    })
+  }
+
+  return out
+})
+
+function shareName(profileId: string): string {
+  if (profileId === props.currentUserId) return t('expense.you')
+  return props.members.find((m) => m.profile_id === profileId)?.display_name ?? '?'
+}
 
 function open() {
   visible.value = true
@@ -328,6 +381,65 @@ function relativeDate(iso: string): string {
   flex-shrink: 0;
 
   &--zero { color: var(--gala-muted); }
+}
+
+// ── Discount block (voucher + senior/PWD) ────────────────────────────────────
+
+.bakit-discounts {
+  background: var(--gala-papel);
+  border: 1px solid var(--gala-card-border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bakit-discounts__label {
+  font-family: var(--gala-font-ui);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--gala-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+.bakit-discount-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bakit-discount-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+
+  .ms { color: var(--gala-dahon-text); flex-shrink: 0; }
+}
+
+.bakit-discount-text {
+  flex: 1;
+  font-family: var(--gala-font-ui);
+  font-size: 0.8125rem;
+  color: var(--gala-tinta);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bakit-discount-amount {
+  font-family: var(--gala-font-money);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--gala-dahon-text);
+  flex-shrink: 0;
 }
 
 // ── History panel ─────────────────────────────────────────────────────────────

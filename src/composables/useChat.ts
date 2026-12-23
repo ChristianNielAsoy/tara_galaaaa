@@ -1,6 +1,7 @@
 import { ref, computed, onUnmounted } from 'vue'
 import { supabase } from '@/boot/supabase'
 import { useAuthStore } from '@/stores/auth'
+import { useOfflineStore } from '@/stores/offline'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -128,27 +129,58 @@ export function useChat() {
     const trimmed = body.trim()
     if (!trimmed) return null
 
-    const { data, error: sbError } = await supabase
-      .from('chat_messages')
-      .insert({
-        trip_id: tripId,
-        profile_id: authStore.user.id,
-        body: trimmed,
-        reply_to_id: replyToId ?? null,
-        attachment_url: attachmentUrl ?? null,
-      })
-      .select(`
-        id, trip_id, profile_id, body, reply_to_id, attachment_url,
-        created_at, edited_at, deleted_at,
-        profiles(display_name, avatar_url),
-        chat_reactions(message_id, profile_id, emoji, created_at)
-      `)
-      .single()
+    const offline = useOfflineStore()
+    const messageId = crypto.randomUUID()
+    const nowIso = new Date().toISOString()
 
-    if (sbError || !data) { error.value = sbError?.message ?? 'Could not send.'; return null }
+    const row = {
+      id: messageId,
+      trip_id: tripId,
+      profile_id: authStore.user.id,
+      body: trimmed,
+      reply_to_id: replyToId ?? null,
+      attachment_url: attachmentUrl ?? null,
+    }
 
-    // Realtime INSERT event will also deliver this; dedupe by id.
-    const msg = mapRow(data)
+    const result = await offline.wrapWrite(
+      () => supabase
+        .from('chat_messages')
+        .insert(row)
+        .select(`
+          id, trip_id, profile_id, body, reply_to_id, attachment_url,
+          created_at, edited_at, deleted_at,
+          profiles(display_name, avatar_url),
+          chat_reactions(message_id, profile_id, emoji, created_at)
+        `)
+        .single(),
+      { operation: 'insert', table: 'chat_messages', payload: row },
+      { idempotencyKey: `chat:${messageId}`, optimistic: row },
+    )
+
+    if (!result.queued && (result.error || !result.data)) {
+      error.value = result.error ?? 'Could not send.'
+      return null
+    }
+
+    // Build the optimistic/realtime-echoable message.
+    const msg: ChatMessage = result.queued || !result.data
+      ? {
+          id: messageId,
+          trip_id: tripId,
+          profile_id: authStore.user.id,
+          display_name: authStore.profile?.display_name ?? 'You',
+          avatar_url: authStore.profile?.avatar_url ?? null,
+          body: trimmed,
+          reply_to_id: replyToId ?? null,
+          attachment_url: attachmentUrl ?? null,
+          created_at: nowIso,
+          edited_at: null,
+          deleted_at: null,
+          reactions: [],
+        }
+      : mapRow(result.data)
+
+    // Realtime INSERT event will also deliver this when online; dedupe by id.
     if (!messages.value.some((m) => m.id === msg.id)) {
       messages.value.push(msg)
     }

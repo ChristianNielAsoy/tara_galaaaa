@@ -12,3 +12,8 @@
 \i 010_location_sessions.sql
 \i 011_chat.sql
 \i 012_trip_settled_status.sql
+\i 013_checkins.sql
+\i 014_trip_alerts.sql
+\i 015_expense_discount.sql
+\i 016_barkada_kick.sql
+\i 017_account_deletion.sql
