@@ -55,3 +55,10 @@ ALTER TABLE trip_rooms               DISABLE ROW LEVEL SECURITY;
 ALTER TABLE trip_room_assignments    DISABLE ROW LEVEL SECURITY;
 ALTER TABLE trip_rides               DISABLE ROW LEVEL SECURITY;
 ALTER TABLE trip_ride_assignments    DISABLE ROW LEVEL SECURITY;
+
+-- Phase 6a tables (added in 024_trip_templates.sql)
+ALTER TABLE trip_templates           DISABLE ROW LEVEL SECURITY;
+ALTER TABLE trip_template_slots      DISABLE ROW LEVEL SECURITY;
+
+-- Phase 6c table (added in 025_ai_usage.sql)
+ALTER TABLE ai_usage                 DISABLE ROW LEVEL SECURITY;

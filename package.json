@@ -29,6 +29,7 @@
     "jspdf": "2.5.2",
     "leaflet": "1.9.4",
     "pinia": "^4.1.1",
+    "qrcode": "^1.5.4",
     "quasar": "^2.36.0",
     "tesseract.js": "5.1.1",
     "vue": "^3.5.22",
@@ -37,6 +38,7 @@
   },
   "devDependencies": {
     "@quasar/app-vite": "^3.10.4",
+    "@types/qrcode": "^1.5.5",
     "autoprefixer": "^10.4.27",
     "happy-dom": "^21.0.4",
     "oxfmt": "^0.x",

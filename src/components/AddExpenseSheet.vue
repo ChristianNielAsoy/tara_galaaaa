@@ -109,7 +109,19 @@
           :placeholder="t('pera.addExpense.descriptionPlaceholder')"
           :disabled="saving"
           maxlength="120"
+          @blur="maybeSmartCategorize"
         />
+        <!-- 6c-3: smart category feedback. Pre-selects a chip; user can still
+             tap a different category. Hidden until the first suggestion lands. -->
+        <p
+          v-if="smartCategoryText"
+          class="smart-cat"
+          role="status"
+          aria-live="polite"
+        >
+          <span class="ms ms--sm" aria-hidden="true">auto_awesome</span>
+          {{ smartCategoryText }}
+        </p>
       </div>
 
       <!-- Receipt photo (optional) -->
@@ -150,6 +162,22 @@
         <p v-else-if="ocrStatus === 'low'" class="ocr-status ocr-status--muted">
           <span class="ms ms--sm" aria-hidden="true">info</span>
           {{ t('pera.addExpense.ocr.lowConfidence') }}
+        </p>
+
+        <!-- 6c-4: Describe-with-AI — appears when OCR couldn't prefill confidently -->
+        <button
+          v-if="ai.enabled.value && pendingPhoto && (ocrStatus === 'low' || ocrStatus === 'error')"
+          type="button"
+          class="describe-ai-btn"
+          :disabled="describing"
+          @click="describeReceiptWithAI"
+        >
+          <span class="ms ms--sm" aria-hidden="true">auto_awesome</span>
+          {{ describing ? t('ai.describeReceipt.running') : t('ai.describeReceipt.cta') }}
+        </button>
+        <p v-if="describeError" class="ocr-status ocr-status--err" role="alert">
+          <span class="ms ms--sm" aria-hidden="true">error</span>
+          {{ describeError }}
         </p>
       </div>
 
@@ -822,6 +850,7 @@ import { splitWeighted } from '@/engine/split/weighted'
 import { splitMixedBill } from '@/engine'
 import type { MixedBill } from '@/engine/types'
 import { useExpenses, type SplitConfig, type DiscountConfig, type Expense } from '@/composables/useExpenses'
+import { useAI } from '@/composables/useAI'
 import type { Member } from '@/composables/useMembers'
 import AmountInput from '@/components/AmountInput.vue'
 import CategoryChips from '@/components/CategoryChips.vue'
@@ -844,7 +873,7 @@ const emit = defineEmits<{
   deleted: [id: string]
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { addExpense, editExpense } = useExpenses()
 
 const isEditMode = computed(() => !!props.expense)
@@ -941,6 +970,77 @@ const tipPesos = ref(0)
 const fxRateStatus = ref<null | 'fetching' | 'ok' | 'error'>(null)
 const fxRateAsOf = ref<string | null>(null)
 
+// ── 6c-3: Smart category (opt-in via useAI) ──────────────────────────────
+// Fires on description blur when the category is still empty + AI is enabled.
+// Keeps the suggestion non-destructive: prefills the chip but the user can
+// tap any other category to override (CategoryChips is already two-way bound
+// to form.category, so no extra handling needed).
+const ai = useAI()
+const smartCategoryText = ref('')
+const CATEGORY_KEYS = ['food', 'transport', 'stay', 'activities', 'other']
+
+async function maybeSmartCategorize() {
+  if (!ai.enabled.value) return
+  if (form.category) return
+  const desc = form.description.trim()
+  if (desc.length < 3) return
+  const result = await ai.smartCategory(desc)
+  if (!result.ok) return
+  const suggested = result.value.toLowerCase().trim()
+  if (!CATEGORY_KEYS.includes(suggested)) return
+  if (form.category) return // user may have tapped during the roundtrip
+  form.category = suggested
+  smartCategoryText.value = t('ai.smartCat.suggested', {
+    label: t(`category.${suggested}`),
+  })
+}
+
+// 6c-4 Describe-with-AI: shown only when OCR couldn't prefill (low confidence
+// or error). Reuses the receipt blob we already have in `pendingPhoto`.
+const describing = ref(false)
+const describeError = ref('')
+
+async function describeReceiptWithAI() {
+  if (!ai.enabled.value) return
+  if (!pendingPhoto.value) return
+  describing.value = true
+  describeError.value = ''
+  try {
+    const dataUrl = await blobToDataUrl(pendingPhoto.value)
+    const result = await ai.describeReceipt(dataUrl, pendingPhoto.value.type || 'image/jpeg')
+    if (!result.ok) {
+      describeError.value = result.reason === 'rate_limited'
+        ? t('ai.rateLimited')
+        : t('ai.describeReceipt.error')
+      return
+    }
+    const { amount_candidates, description_candidates } = result.value
+    // Only fill empty fields so manual input isn't clobbered.
+    if (form.amountCentavos === 0 && amount_candidates.length > 0) {
+      const raw = amount_candidates[0]!.replace(/[^0-9.]/g, '')
+      const n = parseFloat(raw)
+      if (isFinite(n) && n > 0) form.amountCentavos = Math.round(n * 100)
+    }
+    if (!form.description.trim() && description_candidates.length > 0) {
+      form.description = description_candidates[0]!.slice(0, 60)
+    }
+    ocrStatus.value = 'filled'
+  } catch {
+    describeError.value = t('ai.describeReceipt.error')
+  } finally {
+    describing.value = false
+  }
+}
+
+function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(reader.result as string)
+    reader.onerror = () => reject(new Error('read failed'))
+    reader.readAsDataURL(blob)
+  })
+}
+
 // Pledged (pasalo) running total
 const totalPledgedCentavos = computed(() => {
   let t = 0
@@ -988,11 +1088,16 @@ async function onFileChange(e: Event) {
 
 // On-device OCR via Tesseract.js (no API, free). Fails silently on any error —
 // receipt photos are always editable per CLAUDE.md hard rule 1.
+// 6c-2: when the UI locale is Filipino, run 'eng+fil' so Tagalog receipts
+// (sari-sari, carinderia handwriting) parse better. The fil traineddata
+// downloads on first use from tessdata.projectnaptha.com (already in CSP);
+// cached by the browser afterward.
 async function runOcr(blob: Blob) {
   ocrStatus.value = 'reading'
   try {
     const { recognize } = await import('tesseract.js')
-    const { data } = await recognize(blob, 'eng', { logger: () => {} })
+    const langs = locale.value === 'fil' ? 'eng+fil' : 'eng'
+    const { data } = await recognize(blob, langs, { logger: () => {} })
     const text = data.text ?? ''
     const confidence = data.confidence ?? 0
 
@@ -2023,6 +2128,41 @@ async function handleSave() {
 
   &--ok    { color: var(--gala-dahon-text); }
   &--muted { color: var(--gala-muted); }
+  &--err   { color: var(--gala-danger-text); }
+}
+
+// 6c-3: Smart category hint
+.smart-cat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--gala-dahon-text);
+  margin: 6px 0 0;
+
+  .ms { color: inherit; }
+}
+
+// 6c-4: Describe-with-AI button
+.describe-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  margin-top: 6px;
+  border-radius: 10px;
+  border: 1.5px solid var(--gala-dagat);
+  background: rgba(42, 111, 191, 0.08);
+  color: var(--gala-dagat);
+  font-family: var(--gala-font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
 }
 
 .photo-btn {

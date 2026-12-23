@@ -21,3 +21,6 @@
 \i 019_trip_member_mute.sql
 \i 020_trip_docs.sql
 \i 021_rooms_rides.sql
+\i 023_settlement_kind.sql
+\i 024_trip_templates.sql
+\i 025_ai_usage.sql

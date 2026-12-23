@@ -97,6 +97,38 @@
 
     <div class="ako-divider" />
 
+    <!-- 6d: Open balances across trips (running tab with other barkada members) -->
+    <section v-if="openBalances.length > 0" class="ako-section">
+      <h2 class="ako-section__title">{{ t('ako.openWith.title') }}</h2>
+      <p class="ako-section__subtitle">{{ t('ako.openWith.subtitle') }}</p>
+      <ul role="list" class="open-list">
+        <li
+          v-for="b in openBalances"
+          :key="`${b.other_id}:${b.trip_id}`"
+          class="open-row"
+        >
+          <router-link :to="`/trip/${b.trip_id}/pera`" class="open-row__link">
+            <MemberAvatar :name="b.other_name" size="sm" aria-hidden="true" />
+            <div class="open-row__text">
+              <span class="open-row__name">
+                {{ b.net_centavos > 0
+                  ? t('ako.openWith.youOwe', { name: b.other_name })
+                  : t('ako.openWith.owesYou', { name: b.other_name }) }}
+              </span>
+              <span class="open-row__trip">{{ b.trip_name }}</span>
+            </div>
+            <span
+              class="open-row__amt"
+              :class="b.net_centavos > 0 ? 'open-row__amt--owe' : 'open-row__amt--owed'"
+            >{{ formatPHP(Math.abs(b.net_centavos)) }}</span>
+            <span class="ms open-row__chev" aria-hidden="true">chevron_right</span>
+          </router-link>
+        </li>
+      </ul>
+    </section>
+
+    <div v-if="openBalances.length > 0" class="ako-divider" />
+
     <!-- Language -->
     <section class="ako-section">
       <h2 class="ako-section__title">{{ t('ako.language.title') }}</h2>
@@ -166,6 +198,47 @@
         <span class="ms ms--sm" aria-hidden="true">phone_disabled</span>
         {{ t('ako.push.unsupported') }}
       </p>
+    </section>
+
+    <div class="ako-divider" />
+
+    <!-- 6c: AI assistance (opt-in) -->
+    <section class="ako-section">
+      <h2 class="ako-section__title">{{ t('ako.ai.title') }}</h2>
+      <p class="ako-section__subtitle">{{ t('ako.ai.subtitle') }}</p>
+
+      <div class="push-row">
+        <div class="push-row__text">
+          <span class="push-row__label">{{ t('ako.ai.allowLabel') }}</span>
+          <span
+            class="push-row__status"
+            :class="{
+              'push-row__status--on':  ai.enabled.value,
+              'push-row__status--off': !ai.enabled.value,
+            }"
+          >
+            {{ ai.enabled.value ? t('ako.ai.on') : t('ako.ai.off') }}
+          </span>
+        </div>
+        <button
+          type="button"
+          class="push-switch"
+          role="switch"
+          :aria-checked="ai.enabled.value"
+          :aria-label="t('ako.ai.allowLabel')"
+          @click="toggleAi"
+        >
+          <span class="push-switch__track" :class="{ 'push-switch__track--on': ai.enabled.value }">
+            <span class="push-switch__thumb" :class="{ 'push-switch__thumb--on': ai.enabled.value }" />
+          </span>
+        </button>
+      </div>
+
+      <p v-if="ai.enabled.value" class="ai-usage" aria-live="polite">
+        <span class="ms ms--sm" aria-hidden="true">bolt</span>
+        {{ t('ako.ai.callsLeft', { n: aiCallsLeft }) }}
+      </p>
+      <p class="ai-hint">{{ t('ako.ai.hint') }}</p>
     </section>
 
     <div class="ako-divider" />
@@ -321,8 +394,11 @@ import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useProfile } from '@/composables/useProfile'
 import { usePush } from '@/composables/usePush'
+import { useAI } from '@/composables/useAI'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import type { PaymentHandle } from '@/composables/useProfile'
+import { supabase } from '@/boot/supabase'
+import { formatPHP } from '@/composables/useCurrency'
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -385,9 +461,90 @@ async function togglePush() {
   pushBusy.value = false
 }
 
+// 6c: AI toggle + usage counter (local opt-in, 5 calls/hr/user ledger via useAI)
+const ai = useAI()
+const aiCallsLeft = ref(5)
+
+// ── 6d: Open balances across trips ───────────────────────────────────────
+// One row per (other person, trip) with an open balance. Positive net means
+// the current user still owes that person. Query directly (not via
+// useCrossTripMemory.openBalanceAcross, which is pair-at-a-time) so a single
+// round-trip gets the whole list sorted by oldest-unpaid.
+
+interface OpenBalanceRow {
+  other_id: string
+  other_name: string
+  trip_id: string
+  trip_name: string
+  net_centavos: number     // + → you owe; - → owed to you
+  oldest_at: string | null
+}
+
+const openBalances = ref<OpenBalanceRow[]>([])
+
+async function loadOpenBalances() {
+  const uid = authStore.user?.id
+  if (!uid) { openBalances.value = []; return }
+
+  const { data, error } = await supabase
+    .from('settlements')
+    .select(`
+      from_id, to_id, amount_centavos, status, created_at,
+      trip_id,
+      trips!settlements_trip_id_fkey(id, name),
+      from:profiles!settlements_from_id_fkey(display_name),
+      to:profiles!settlements_to_id_fkey(display_name)
+    `)
+    .in('status', ['pending', 'paid'])
+    .or(`from_id.eq.${uid},to_id.eq.${uid}`)
+
+  if (error || !data) { openBalances.value = []; return }
+
+  // Group by (other_id, trip_id) and net the amounts.
+  const grouped = new Map<string, OpenBalanceRow>()
+  for (const row of data) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const r = row as any
+    const isFrom = r.from_id === uid
+    const otherId = isFrom ? r.to_id : r.from_id
+    const otherName = (isFrom ? r.to?.display_name : r.from?.display_name) || t('common.formerMember')
+    const tripId = r.trip_id as string
+    const tripName = r.trips?.name ?? '?'
+    const key = `${otherId}:${tripId}`
+    const amt = Number(r.amount_centavos ?? 0)
+
+    const prev = grouped.get(key) ?? {
+      other_id: otherId,
+      other_name: otherName,
+      trip_id: tripId,
+      trip_name: tripName,
+      net_centavos: 0,
+      oldest_at: null,
+    }
+    prev.net_centavos += isFrom ? amt : -amt
+    if (!prev.oldest_at || r.created_at < prev.oldest_at) prev.oldest_at = r.created_at
+    grouped.set(key, prev)
+  }
+
+  openBalances.value = Array.from(grouped.values())
+    .filter((b) => b.net_centavos !== 0)
+    .sort((a, b) => (a.oldest_at ?? '') < (b.oldest_at ?? '') ? -1 : 1)
+}
+
+async function refreshAiUsage() {
+  aiCallsLeft.value = await ai.callsLeftThisHour()
+}
+
+async function toggleAi() {
+  ai.setEnabled(!ai.enabled.value)
+  if (ai.enabled.value) await refreshAiUsage()
+}
+
 onMounted(async () => {
   await loadHandles()
   await push.refresh()
+  await loadOpenBalances()
+  if (ai.enabled.value) await refreshAiUsage()
 })
 
 function methodIcon(method: string): string {
@@ -1016,5 +1173,84 @@ function setLocale(lang: string) {
   font-size: 0.8125rem;
   color: var(--gala-danger-text);
   margin: 4px 0 0;
+}
+
+// ── 6c: AI assistance usage line ──────────────────────────────────────────
+.ai-usage {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--gala-dahon-text);
+  background: rgba(38, 122, 76, 0.08);
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin: 8px 0 4px;
+
+  .ms { color: inherit; }
+}
+
+.ai-hint {
+  font-size: 0.75rem;
+  color: var(--gala-muted);
+  margin: 4px 0 0;
+}
+
+// ── 6d: Open-balance list on Ako ───────────────────────────────────────────
+.open-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.open-row {
+  background: #fff;
+  border: 1px solid var(--gala-card-border);
+  border-radius: 10px;
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    min-height: 56px;
+    text-decoration: none;
+    color: var(--gala-tinta);
+
+    &:hover { background: var(--gala-papel); }
+    &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: -2px; border-radius: inherit; }
+  }
+
+  &__text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  &__name {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__trip {
+    font-size: 0.75rem;
+    color: var(--gala-muted);
+  }
+  &__amt {
+    font-family: var(--gala-font-money);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    white-space: nowrap;
+
+    &--owe { color: var(--gala-jeep); }
+    &--owed { color: var(--gala-dahon-text); }
+  }
+  &__chev { color: var(--gala-muted); flex-shrink: 0; }
 }
 </style>

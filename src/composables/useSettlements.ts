@@ -15,6 +15,8 @@ export interface DbSettlement {
   paid_at: string | null
   verified_at: string | null
   proof_url: string | null
+  kind: 'expense' | 'abono'
+  note: string | null
 }
 
 export function useSettlements() {
@@ -44,14 +46,16 @@ export function useSettlements() {
       }
     }
 
-    // forceRecompute: cancel pending settlements only — paid/verified rows are
-    // real money that already moved and must not be touched.
+    // forceRecompute: cancel pending EXPENSE-derived settlements only.
+    // Paid/verified rows are real money that moved; abono rows are manual
+    // entries that aren't computed from expense shares — both must be preserved.
     if (forceRecompute) {
       await supabase
         .from('settlements')
         .update({ status: 'cancelled' })
         .eq('trip_id', tripId)
         .eq('status', 'pending')
+        .eq('kind', 'expense')
     }
 
     // Recompute from current expense shares and persist
@@ -71,6 +75,7 @@ export function useSettlements() {
         to_id: t.toId,
         amount_centavos: t.amountCentavos,
         status: 'pending',
+        kind: 'expense',
       }))
       await supabase.from('settlements').insert(rows)
     }
@@ -120,7 +125,36 @@ export function useSettlements() {
     return result.queued || !result.error
   }
 
-  return { settlements, loadSettlements, markSettlementPaid, verifySettlement }
+  // Abono / pahiram — manual transfer not derived from an expense.
+  // Inserts a pending settlement with kind='abono' that forceRecompute leaves alone.
+  async function addAbono(
+    tripId: string,
+    fromId: string,
+    toId: string,
+    amountCentavos: number,
+    note?: string,
+  ): Promise<DbSettlement | null> {
+    const row = {
+      trip_id: tripId,
+      from_id: fromId,
+      to_id: toId,
+      amount_centavos: amountCentavos,
+      status: 'pending' as const,
+      kind: 'abono' as const,
+      note: note?.trim() || null,
+    }
+    const { data, error } = await supabase
+      .from('settlements')
+      .insert(row)
+      .select()
+      .single()
+    if (error || !data) return null
+    const inserted = data as DbSettlement
+    settlements.value = [...settlements.value, inserted]
+    return inserted
+  }
+
+  return { settlements, loadSettlements, markSettlementPaid, verifySettlement, addAbono }
 }
 
 function buildPersonShares(expenses: Expense[]): PersonShare[] {

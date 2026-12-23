@@ -5,6 +5,28 @@
       <h1 class="home-header__title">Gala<span class="home-header__exclaim">!</span></h1>
     </header>
 
+    <!-- 6d: On this day — nostalgia card linking to past trip recaps -->
+    <section
+      v-if="onThisDayCards.length > 0"
+      class="on-this-day"
+      :aria-label="t('home.onThisDay.aria')"
+    >
+      <router-link
+        v-for="card in onThisDayCards"
+        :key="card.trip_id"
+        :to="`/trip/${card.trip_id}/recap`"
+        class="otd-card"
+      >
+        <span class="ms otd-card__icon" aria-hidden="true">photo_library</span>
+        <div class="otd-card__text">
+          <span class="otd-card__eyebrow">{{ anniversaryLabel(card) }}</span>
+          <span class="otd-card__name">{{ card.trip_name }}</span>
+          <span v-if="card.destination" class="otd-card__sub">{{ card.destination }}</span>
+        </div>
+        <span class="ms otd-card__chev" aria-hidden="true">chevron_right</span>
+      </router-link>
+    </section>
+
     <!-- Loading skeletons -->
     <div v-if="loading" class="home-list">
       <div v-for="i in 3" :key="i" class="home-skeleton" />
@@ -39,10 +61,11 @@
 </template>
 
 <script setup lang="ts">
-import { inject, watch } from 'vue'
+import { inject, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useTrips } from '@/composables/useTrips'
+import { useCrossTripMemory, type OnThisDayCard } from '@/composables/useCrossTripMemory'
 import TripCard from '@/components/TripCard.vue'
 
 const { t } = useI18n()
@@ -50,10 +73,31 @@ const authStore = useAuthStore()
 const { trips, loading, error, listTrips } = useTrips()
 const openCreate = inject<() => void>('openCreateTrip', () => {})
 
+// ── 6d: "On this day" nostalgia card ─────────────────────────────────────
+// Fires once per user load. The composable walks the user's past trips and
+// returns any whose itinerary intersects today's calendar day (mm-dd match,
+// earlier year). Empty array = nothing to show, card hidden.
+const { onThisDay } = useCrossTripMemory()
+const onThisDayCards = ref<OnThisDayCard[]>([])
+
+function anniversaryLabel(card: OnThisDayCard): string {
+  // Parse "1 year ago today" / "N years ago today" and re-emit from i18n so
+  // the message localises. The composable's label is English-only.
+  const m = /(\d+)\s+year/.exec(card.anniversary_label)
+  const years = m ? Number(m[1]) : 1
+  return years === 1
+    ? t('home.onThisDay.oneYear')
+    : t('home.onThisDay.nYears', { n: years })
+}
+
 // Watch for user so we re-fetch if the anon sign-in completes after mount
 watch(
   () => authStore.user,
-  (user) => { if (user) void listTrips() },
+  async (user) => {
+    if (!user) return
+    void listTrips()
+    onThisDayCards.value = await onThisDay(user.id)
+  },
   { immediate: true },
 )
 </script>
@@ -141,5 +185,61 @@ watch(
 .home-state__btn {
   margin-top: 8px;
   max-width: 220px;
+}
+
+// ── 6d: On-this-day nostalgia card ─────────────────────────────────────────
+.on-this-day {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 16px 12px;
+}
+
+.otd-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: linear-gradient(135deg, rgba(242, 178, 27, 0.14) 0%, rgba(200, 64, 47, 0.08) 100%);
+  border: 1px solid rgba(200, 64, 47, 0.2);
+  border-radius: 14px;
+  color: var(--gala-tinta);
+  text-decoration: none;
+  min-height: 72px;
+
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+
+  &__icon {
+    color: var(--gala-jeep);
+    font-size: 28px !important;
+    flex-shrink: 0;
+  }
+
+  &__text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  &__eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--gala-jeep);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  &__name {
+    font-family: var(--gala-font-title);
+    font-size: 1rem;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__sub {
+    font-size: 0.8125rem;
+    color: var(--gala-muted);
+  }
+  &__chev { color: var(--gala-muted); flex-shrink: 0; }
 }
 </style>

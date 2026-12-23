@@ -21,68 +21,140 @@ Ground rules (same as always):
 Opinionated starters for the Pinoy trip canon. "Boracay 3D2N", "Palawan 4D3N",
 "Baguio weekend", "Sagada loop", "Siargao chill". New trip creation skips the empty state.
 
-- [ ] `trip_templates` table (data ⏳) — id, slug, name_en, name_fil, destination, days,
-  stage_defaults JSONB (default category budget splits), sort_order
-- [ ] `trip_template_slots` (data ⏳) — template_id, day, arrival_time, title, kind
-  (travel/meal/stay/activity), notes
-- [ ] Seed with 5 starter templates (SQL seed file, not a migration — easier to iterate)
-- [ ] Template picker in create-trip sheet: horizontal scroll of cards with cover gradient
-- [ ] "Start from template" → prefills destination, creates day rows + slots in one RPC
-- [ ] "Save this trip as template (for me)" on TripPage ⋯ menu (personal templates)
+- [x] `trip_templates` table (data ✅) — `024_trip_templates.sql`. slug UNIQUE,
+  name_en, name_fil, destination, days (1–30), stage_defaults JSONB, sort_order,
+  is_official. Official rows readable by anyone signed in; personal rows (future,
+  is_official=FALSE) readable + writable by creator only.
+- [x] `trip_template_slots` (data ✅) — same migration. day, arrival_time, title,
+  kind CHECK ('travel','meal','stay','activity'), notes, sort_order.
+- [x] Seed with 5 starter templates (SQL seed file, not a migration):
+  `supabase/seeds/trip_templates.sql` — Boracay 3D2N, Palawan 4D3N, Baguio Weekend,
+  Sagada Loop, Siargao Chill. 49 slots total, Taglish copy. Idempotent (UPSERT on slug).
+- [x] `start_trip_from_template(template_id, name, starts_on)` SECURITY DEFINER RPC
+  (data ✅) — creates trip + owner trip_member + itinerary_days + slots atomically.
+  Returns new `trip_id`. Raises `template_not_found` / `starts_on_in_past` / `not_signed_in`.
+- [x] `useTripTemplates.ts` composable (data ✅) — `listOfficial()`,
+  `startFromTemplate(templateId, name, startsOn)` returning discriminated union.
+- [x] Template picker in create-trip sheet: horizontal scroll (snap-x) of cards
+  above the empty form in `HomeLayout.vue`. "Start blank" card is always first;
+  template cards render with a slug-specific gradient + days chip. Loading
+  skeletons while `listOfficial()` runs; cards cached across opens.
+- [x] "Start from template" → calls `startFromTemplate(id, name, startsOn)`
+  and navigates to `/trip/:id/byahe`. Starts-on date field appears conditionally
+  when a template is picked; defaults to today, `min=today`.
+  Error handling: `starts_on_in_past` + `template_not_found` + `not_signed_in`
+  each map to a distinct inline error.
+- [ ] "Save this trip as template (for me)" on TripPage ⋯ menu (personal templates —
+  needs an "insert into trip_templates (is_official=FALSE)" helper, deferred)
 
-## Phase 6b — Calendar + rich exports
-Trips leave the app so friends who aren't on Gala yet see what they missed.
+## Phase 6b — Calendar + rich exports — SHIPPED 2026-12-23
 
-- [ ] iCal (.ics) export of itinerary — per-day events with places + times. No new dep;
-  write by hand (RFC 5545 is small).
-- [ ] "Add to Google Calendar" link using data-URI .ics download
-- [ ] Recap share card: generates a 1080×1920 PNG (via Canvas) with cover + top stats
-  + Gala wordmark. Uses `navigator.share` on mobile, falls back to download.
-- [ ] Recap PDF already in 4e via jsPDF — add a landscape "cover-only" one-pager option
-  for social sharing (small file, shareable to Messenger/IG story)
-- [ ] All exports respect account-deletion state (CLAUDE.md hard rule 6 — deleted users
-  render as "Former member" in exports too)
+- [x] iCal (.ics) export of itinerary — hand-rolled RFC 5545 in
+  `RecapPage.exportIcal()`. One VEVENT per slot with an arrival time;
+  DTEND defaults to DTSTART + 90 min when departure time is missing.
+  Lines folded at 75 chars; text escaped per spec. Floating local
+  datetime (no VTIMEZONE) so calendars interpret in the device TZ.
+- [x] "Add to Google Calendar" button — same .ics download (calendar apps
+  pick it up via `text/calendar` content type). Both buttons disable
+  when no arrival-time slots exist; inline note explains why.
+- [x] Recap share card: `src/composables/recap-card.ts` renders a
+  1080×1920 PNG on Canvas (araw corner triangle, jeep-red eyebrow,
+  2×2 stats grid, members strip, wordmark). RecapPage calls
+  `navigator.share({files:[file]})` when `canShare({files})` allows it,
+  falls back to download. Papel/jeep/araw colors hard-coded to the
+  design tokens so the module stays zero-dep.
+- [x] Cover-only PDF one-pager (`RecapPage.exportCoverPdf()`): landscape
+  A4, 4-up stats, members line, Gala wordmark footer. Reuses jsPDF.
+- [x] Deleted users render as "Former member" in all exports —
+  `memberName(id)` falls through to `t('common.formerMember')` when
+  the profile has no display_name (CLAUDE.md hard rule 6).
 
 ## Phase 6c — AI assistance (optional, opt-in)
 Free tier only. Everything is editable. No data leaves the device without consent per use.
 
-- [ ] Gemini API free tier — confirm quota (currently 15 req/min / 1M tokens/day / free).
-  Store key in Supabase Secrets; call via edge function so the client never sees it.
-- [ ] User toggle in Ako: "AI assistance" (off by default)
-- [ ] **6c-1 Settlement hints** — "Everyone's even except Kuya Boy owes Bea ₱240.
-  Settle now?" Compute in-engine; AI only phrases it. Button to auto-create the settlement.
-- [ ] **6c-2 Receipt OCR language expansion** — add Filipino traineddata to Tesseract
-  (bundled local file, no API). Detect language on upload; fall back to English.
-- [ ] **6c-3 Smart category** — on expense save, suggest category from description
-  ("Jollibee Palawan" → food). Chip pre-selected, user can tap different.
-- [ ] **6c-4 Describe-this-receipt** — camera button on receipt → AI extracts description
-  + amount candidates (uses Gemini vision free tier if OCR fails)
-- [ ] Rate-limit client-side (5 calls/user/hour) so free quota survives a popular trip
+- [x] Gemini API free tier (15 req/min / 1M tokens/day). Key in Supabase Secrets
+  (`GEMINI_API_KEY`). Called from `supabase/functions/ai_proxy/` — client never
+  sees it. Uses `gemini-1.5-flash-latest` (vision-capable; one endpoint covers
+  text and image calls).
+- [x] `ai_usage` rate-limit table (data ✅) — `025_ai_usage.sql`. Own rows SELECT
+  only; service-role INSERTs from the edge function (no client INSERT policy,
+  so the counter can't be poisoned).
+- [x] Edge function `ai_proxy` (data ✅, deploys with `supabase functions deploy`) —
+  dispatches on `{ kind, payload }`. 5 calls / user / trailing hour. Returns
+  `{ ok, result?, error?: 'rate_limited' | 'ai_declined' | ... }`.
+- [x] `useAI.ts` composable (data ✅) — `settlementHint`, `smartCategory`,
+  `describeReceipt`, `callsLeftThisHour`. Local `enabled` flag persisted to
+  `localStorage` — opt-in per device per CLAUDE.md.
+- [x] User toggle in Ako: "AI assistance" section with switch + live
+  "N of 5 AI calls left this hour" from `callsLeftThisHour()` + hint line.
+  Refreshes on toggle-on and on mount when already enabled.
+- [x] **6c-1 Settlement hints** UI — PeraPage renders a dismissible chip
+  above the settlements list when AI is on and there are pending rows.
+  Dedupes on pending-set hash so switching to a different trip tab + back
+  doesn't burn a quota call. Resolves `from_id`/`to_id` → display names so
+  the hint reads "Kuya Boy owes Bea ₱240" not "<uuid> owes <uuid> ₱240".
+- [x] **6c-2 Receipt OCR language expansion** — `runOcr` now passes
+  `'eng+fil'` when the user's locale is `fil`. Tesseract downloads
+  `fil.traineddata` from `tessdata.projectnaptha.com` on first use (already
+  in CSP) and the browser caches it. No bundled assets — zero repo size cost.
+- [x] **6c-3 Smart category** UI — AddExpenseSheet description `@blur`
+  calls `smartCategory(description)` when AI enabled + category empty.
+  Pre-selects the chip; a `smart-cat` status line explains "Suggested: {label}.
+  Tap a different chip to change." so users notice the AI touched state.
+- [x] **6c-4 Describe-this-receipt** UI — "Describe with AI" button appears
+  under the OCR status row when a photo is loaded and OCR confidence was
+  low/errored (`ocrStatus === 'low' || 'error'`). Sends the blob as data URI
+  to `describeReceipt`; fills amount + description only if those fields are
+  still empty (never clobbers manual edits).
+- [x] Rate-limit server-side (5 calls/user/hour) — enforced in edge fn, not client
 
 ## Phase 6d — Cross-trip memory
 What a barkada has done together, over time. Pulls people back into the app.
 
-- [ ] Barkada yearly rollup — "Barkada ni Juan 2026: 4 trips, 12 days away, ₱148K total"
-  on BarkadaDetailPage. Computed from `trips` + `expenses`, no new table.
-- [ ] Running tab between two people — settlements that never resolved across trips
-  show on a new "Open with X" card on Ako (e.g., "Bea still owes you ₱240 from
-  Boracay 2024"). No new table — it's a filter over existing settlements.
-- [ ] Trip-across-trip awards — "Biggest planner" (most slots created), "Pambansang
-  umaabsent" (lowest check-in rate), "Alalay of the year" (most abonos). Barkada-level.
-- [ ] "On this day" nostalgia card on Home — if today matches a past trip's date range,
-  show a card linking into that trip's recap. Local computation only.
+- [x] `useCrossTripMemory.ts` composable (data ✅) — no new tables.
+  - `yearlyRollup(barkadaId, year)` → { trip_count, days_away, total_centavos,
+     biggest_trip, places_count }. Single Supabase call joining trips + expenses + places + itinerary_days.
+  - `openBalanceAcross(profileId, otherProfileId)` → sums pending/paid-not-verified
+     settlements across both directions; `net_centavos` positive = first party owes.
+  - `tripAwards(tripIds[])` → { biggest_planner, umaabsent, alalay }. Three parallel
+     queries over itinerary_slots / slot_checkins / settlements(kind='abono').
+  - `onThisDay(profileId, today?)` → trips whose itinerary_days intersect the
+     month-day of `today` across any past year. Nostalgia card for Home.
+- [x] Barkada yearly rollup UI on BarkadaDetailPage — araw→jeep gradient card
+  with trip count, days away, total spent, and a "Biggest trip" chip linking
+  to the trip's recap. Fired once at mount after the page is interactive.
+- [x] "Open with X" card on Ako — inline aggregation query (not
+  `openBalanceAcross` per-pair, which would be N round-trips): one supabase
+  call fetches every open settlement involving the current user, groups by
+  (other_id, trip_id), nets amounts, sorts by oldest-unpaid. Each row deep-links
+  to `/trip/:id/pera`. Red = you owe, green = owed to you.
+- [x] Awards row on BarkadaDetailPage — pulls `tripAwards(pastTripIds)` after
+  the page is interactive. Hidden when all three awards are null.
+- [x] "On this day" card on Home — gradient card with photo icon, past-trip
+  name, destination, and i18n-localised "N years ago today" eyebrow.
+  Deep-links to the trip's recap.
 
 ## Phase 6e — Growth loops
 How a new barkada discovers Gala. Opt-in per artifact; nothing public by default.
 
-- [ ] Shareable recap card (6b) with a short branded URL — recipient taps → lands on
-  marketing site (not in this repo) with "Start your own trip" CTA
-- [ ] Invite-a-friend: when a guest joins a trip and signs up for a real account,
-  the inviter gets a non-monetary acknowledgment ("You brought Bea into Gala — salamat!")
-- [ ] Public barkada card (opt-in per barkada): a one-page URL showing barkada name +
-  trip count + member avatars. Owner toggles it; URL is unguessable (UUID slug).
-- [ ] Trip join via QR code on-screen (today it's a text invite link) — QR lib
-  (`qrcode` MIT, ~15KB). SVG rendered inline, no image upload.
+- [x] **Trip join via QR code** — SHIPPED 2026-12-23. `qrcode@1.5.4` (MIT, ~15KB)
+  dynamic-imported from TripPage. Inline SVG renders at 240px in the invite-link
+  section of the organizer sheet, next to the copy-link button. Re-renders on
+  link regenerate via `watch(currentInviteLink)`. Tinta/papel palette for scan
+  contrast. Hint line below.
+- [ ] **Invite-a-friend acknowledgment** — blocked on Data. Needs
+  `trip_members.invited_by UUID REFERENCES profiles(id)` so we can tell *who*
+  brought a new member in. Also needs a one-time "unread acknowledgment" flag
+  on the inviter (e.g., `profiles.pending_invite_thanks UUID[]`). Flag to Data.
+- [ ] **Public barkada card** — blocked on Data. Needs
+  `barkadas.is_public BOOLEAN DEFAULT FALSE` + `barkadas.public_slug UUID
+  UNIQUE` + a public-read RLS policy gated on `is_public=TRUE`. UI pattern
+  would be: organizer toggle in `BarkadaDetailPage` ⋯ menu, read-only
+  `/b/:slug` page rendering barkada name, trip count, member avatars.
+- [ ] **Shareable recap URL** — blocked on Data. The share card (6b) covers
+  the artifact; the short branded URL needs a `url_shortener` table (slug,
+  target_url, created_by, expires_at) + a public resolver edge function.
+  Deferred until marketing site exists.
 
 ## Phase 6f — Deep offline (pre-cache trip for airplane mode)
 Offline queue (4a) handles writes. This phase handles reads for trip-day without signal.

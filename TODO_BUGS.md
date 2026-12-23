@@ -87,21 +87,29 @@
    the public key in `VITE_VAPID_PUBLIC_KEY` and the private key in
    Supabase Secrets (`supabase secrets set VAPID_PRIVATE_KEY=<private>
    VAPID_PUBLIC_KEY=<public> VAPID_SUBJECT=mailto:you@example.com`).
+   For AI: get a free Gemini key at https://aistudio.google.com/apikey and
+   `supabase secrets set GEMINI_API_KEY=<key>`.
 2. Run all migrations in order in Supabase SQL Editor:
-   - `000_run_all.sql` (runs 001–005 + 007–021 in sequence) OR run each manually
-   - `006_disable_rls_dev.sql` (dev only — disables RLS on all tables including push/docs/rooms/rides)
+   - `000_run_all.sql` (runs 001–005 + 007–021 + 023–025 in sequence) OR run each manually
+   - `006_disable_rls_dev.sql` (dev only — disables RLS on all tables including
+     push/docs/rooms/rides/templates/ai_usage)
    - `022_push_triggers.sql` — **OPT-IN, run last**, only after enabling the
      `pg_net` extension and setting `gala.send_push_url` + `gala.service_role_key`
      DB settings (see migration header).
+   - Seed trip templates: `supabase/seeds/trip_templates.sql` — idempotent
+     (UPSERT on slug), re-run whenever copy changes.
 3. Supabase Dashboard manual steps:
    - Storage → create private bucket `trip-docs`, add Storage policies
      (see `020_trip_docs.sql` header)
    - Database → Replication → add `chat_messages`, `chat_reactions` to
      `supabase_realtime` publication
    - Auth → Providers → Google (production only)
-4. Edge function: `supabase functions deploy send_push`
+4. Edge functions: `supabase functions deploy send_push` and
+   `supabase functions deploy ai_proxy` (needs `GEMINI_API_KEY` secret first).
 5. `npm install && quasar dev`
-6. App auto signs in anonymously on first load (no credentials needed in dev)
+6. App auto signs in anonymously on first load (no credentials needed in dev).
+7. Filipino OCR (optional, Phase 6c-2 UI task): download Tesseract
+   `fil.traineddata` (~5MB) into `public/tessdata/` for Filipino receipt OCR.
 
 ## Migration notes
 - `007_fix_trigger.sql` is safe to re-run (idempotent `CREATE OR REPLACE`)

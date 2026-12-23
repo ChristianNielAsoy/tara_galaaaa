@@ -23,6 +23,79 @@
     </div>
 
     <template v-else>
+      <!-- 6d: Yearly rollup — summary of this barkada's activity this year -->
+      <section v-if="rollup && rollup.trip_count > 0" class="bkd-rollup" :aria-label="t('barkada.rollup.aria')">
+        <span class="bkd-rollup__eyebrow">
+          {{ t('barkada.rollup.title', { name: barkada.name, year: rollup.year }) }}
+        </span>
+        <div class="bkd-rollup__grid">
+          <div class="bkd-rollup__stat">
+            <span class="bkd-rollup__num">{{ rollup.trip_count }}</span>
+            <span class="bkd-rollup__label">{{ t('barkada.rollup.trips', { n: rollup.trip_count }) }}</span>
+          </div>
+          <div class="bkd-rollup__stat">
+            <span class="bkd-rollup__num">{{ rollup.days_away }}</span>
+            <span class="bkd-rollup__label">{{ t('barkada.rollup.daysAway') }}</span>
+          </div>
+          <div class="bkd-rollup__stat">
+            <span class="bkd-rollup__num bkd-rollup__num--money">{{ formatPHP(rollup.total_centavos) }}</span>
+            <span class="bkd-rollup__label">{{ t('barkada.rollup.totalSpent') }}</span>
+          </div>
+        </div>
+        <router-link
+          v-if="rollup.biggest_trip"
+          :to="`/trip/${rollup.biggest_trip.id}/recap`"
+          class="bkd-rollup__biggest"
+        >
+          <span class="ms ms--sm" aria-hidden="true">star</span>
+          {{ t('barkada.rollup.biggest', {
+            name: rollup.biggest_trip.name,
+            amount: formatPHP(rollup.biggest_trip.total_centavos),
+          }) }}
+        </router-link>
+      </section>
+
+      <!-- 6d: Awards — barkada-wide bests across past trips -->
+      <section
+        v-if="awards && pastTripIds.length > 0 && (awards.biggest_planner || awards.umaabsent || awards.alalay)"
+        class="bkd-awards"
+        :aria-label="t('barkada.awards.title')"
+      >
+        <h2 class="bkd-section-heading">{{ t('barkada.awards.title') }}</h2>
+        <ul role="list" class="bkd-award-list">
+          <li v-if="awards.biggest_planner" class="bkd-award">
+            <span class="ms bkd-award__icon" aria-hidden="true">event_note</span>
+            <div class="bkd-award__text">
+              <span class="bkd-award__title">{{ t('barkada.awards.planner') }}</span>
+              <span class="bkd-award__detail">
+                {{ awards.biggest_planner.display_name }} ·
+                {{ t('barkada.awards.slotsN', { n: awards.biggest_planner.slot_count }) }}
+              </span>
+            </div>
+          </li>
+          <li v-if="awards.umaabsent" class="bkd-award">
+            <span class="ms bkd-award__icon bkd-award__icon--warn" aria-hidden="true">schedule</span>
+            <div class="bkd-award__text">
+              <span class="bkd-award__title">{{ t('barkada.awards.umaabsent') }}</span>
+              <span class="bkd-award__detail">
+                {{ awards.umaabsent.display_name }} ·
+                {{ t('barkada.awards.checkinRate', { pct: Math.round(awards.umaabsent.checkin_rate * 100) }) }}
+              </span>
+            </div>
+          </li>
+          <li v-if="awards.alalay" class="bkd-award">
+            <span class="ms bkd-award__icon bkd-award__icon--ok" aria-hidden="true">volunteer_activism</span>
+            <div class="bkd-award__text">
+              <span class="bkd-award__title">{{ t('barkada.awards.alalay') }}</span>
+              <span class="bkd-award__detail">
+                {{ awards.alalay.display_name }} ·
+                {{ t('barkada.awards.abonosN', { n: awards.alalay.abono_count }) }}
+              </span>
+            </div>
+          </li>
+        </ul>
+      </section>
+
       <!-- Members section -->
       <section class="bkd-section" :aria-label="t('barkada.members', { n: barkada.member_count })">
         <div class="bkd-section-head">
@@ -107,8 +180,10 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useBarkadas } from '@/composables/useBarkadas'
+import { useCrossTripMemory, type YearlyRollup, type TripAwards } from '@/composables/useCrossTripMemory'
 import { useAuthStore } from '@/stores/auth'
 import MemberAvatar from '@/components/MemberAvatar.vue'
+import { formatPHP } from '@/composables/useCurrency'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -131,9 +206,25 @@ let undoKickTimer: ReturnType<typeof setTimeout> | null = null
 const barkada = computed(() => barkadas.value.find((b) => b.id === barkadaId) ?? null)
 const isCreator = computed(() => barkada.value?.created_by === currentUserId.value)
 
+// ── 6d: Cross-trip memory ────────────────────────────────────────────────
+// Yearly rollup computed over expenses + itinerary; awards reduced from
+// slot/checkin/abono counts across the barkada's past trips.
+const { yearlyRollup, tripAwards } = useCrossTripMemory()
+const rollup = ref<YearlyRollup | null>(null)
+const awards = ref<TripAwards | null>(null)
+const pastTripIds = computed(() => pastTrips.value.map((t2) => t2.id))
+
 onMounted(async () => {
   await Promise.all([listBarkadas(), listPastTrips(barkadaId)])
   loading.value = false
+  // Fire memory queries after the page is interactive so the first paint
+  // doesn't wait on them.
+  void (async () => {
+    rollup.value = await yearlyRollup(barkadaId, new Date().getFullYear())
+    if (pastTripIds.value.length > 0) {
+      awards.value = await tripAwards(pastTripIds.value)
+    }
+  })()
 })
 
 async function doLeave() {
@@ -450,5 +541,127 @@ async function doUndoKick() {
 }
 @media (prefers-reduced-motion: reduce) {
   .bkd-skeleton { animation: none; background: var(--gala-card-border); }
+}
+
+// ── 6d: Yearly rollup card ─────────────────────────────────────────────────
+.bkd-rollup {
+  background: linear-gradient(135deg, var(--gala-araw) 0%, var(--gala-jeep) 100%);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 0 20px 16px;
+  color: #fff;
+
+  &__eyebrow {
+    display: block;
+    font-family: var(--gala-font-ui);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    opacity: 0.9;
+    margin-bottom: 10px;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  &__stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__num {
+    font-family: var(--gala-font-money);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.1;
+
+    &--money { font-size: 1.125rem; }
+  }
+
+  &__label {
+    font-size: 0.6875rem;
+    opacity: 0.85;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  &__biggest {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 99px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    min-height: 44px;
+
+    &:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  }
+}
+
+// ── 6d: Awards list ────────────────────────────────────────────────────────
+.bkd-awards {
+  padding: 0 20px;
+  margin-bottom: 16px;
+}
+
+.bkd-award-list {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bkd-award {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid var(--gala-card-border);
+  border-radius: 10px;
+  min-height: 56px;
+
+  &__icon {
+    color: var(--gala-dagat);
+    font-size: 22px !important;
+    flex-shrink: 0;
+
+    &--warn { color: var(--gala-jeep); }
+    &--ok { color: var(--gala-dahon-text); }
+  }
+
+  &__text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  &__title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--gala-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  &__detail {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--gala-tinta);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 </style>

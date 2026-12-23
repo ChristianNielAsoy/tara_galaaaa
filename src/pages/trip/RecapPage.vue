@@ -124,6 +124,58 @@
           </span>
           {{ exporting ? t('recap.export.generating') : t('recap.export.pdf') }}
         </button>
+
+        <!-- 6b: cover-only PDF (1-page, landscape — small, social-friendly) -->
+        <button
+          type="button"
+          class="recap-export-btn recap-export-btn--wide"
+          :disabled="exporting"
+          @click="exportCoverPdf"
+        >
+          <span class="ms ms--sm" aria-hidden="true">
+            {{ exporting ? 'hourglass_empty' : 'description' }}
+          </span>
+          {{ t('recap.export.pdfCover') }}
+        </button>
+
+        <!-- 6b: iCal export + Google Calendar quick-add -->
+        <div class="recap-export-row">
+          <button
+            type="button"
+            class="recap-export-btn"
+            :disabled="exporting || !hasItinerary"
+            :aria-label="t('recap.export.ical')"
+            @click="exportIcal"
+          >
+            <span class="ms ms--sm" aria-hidden="true">event</span>
+            {{ t('recap.export.ical') }}
+          </button>
+          <button
+            type="button"
+            class="recap-export-btn"
+            :disabled="exporting || !hasItinerary"
+            :aria-label="t('recap.export.googleCal')"
+            @click="exportIcal"
+          >
+            <span class="ms ms--sm" aria-hidden="true">calendar_add_on</span>
+            {{ t('recap.export.googleCal') }}
+          </button>
+        </div>
+        <p v-if="!hasItinerary" class="recap-export-note">{{ t('recap.export.icalEmpty') }}</p>
+
+        <!-- 6b: share card PNG — social-ready (1080×1920) -->
+        <button
+          type="button"
+          class="recap-export-btn recap-export-btn--wide recap-export-btn--primary"
+          :disabled="exporting"
+          @click="shareCard"
+        >
+          <span class="ms ms--sm" aria-hidden="true">
+            {{ exporting ? 'hourglass_empty' : 'ios_share' }}
+          </span>
+          {{ t('recap.export.share') }}
+        </button>
+
         <p v-if="exportMsg" class="recap-export-msg" role="status">{{ exportMsg }}</p>
       </section>
     </template>
@@ -137,6 +189,7 @@ import { useI18n } from 'vue-i18n'
 import { useExpenses, type Expense } from '@/composables/useExpenses'
 import { useMembers } from '@/composables/useMembers'
 import { useTrips } from '@/composables/useTrips'
+import { usePlan } from '@/composables/usePlan'
 import { formatPHP } from '@/composables/useCurrency'
 
 const { t } = useI18n()
@@ -146,6 +199,7 @@ const tripId = route.params['id'] as string
 const { expenses, listExpenses } = useExpenses()
 const { members, listMembers } = useMembers()
 const { getTrip } = useTrips()
+const { days, listDays } = usePlan()
 
 const loading = ref(true)
 const error = ref('')
@@ -164,6 +218,7 @@ async function loadAll() {
       getTrip(tripId),
       listMembers(tripId),
       listExpenses(tripId),
+      listDays(tripId),
     ])
     if (!trip) { error.value = t('recap.loadError'); loading.value = false; return }
     tripName.value = trip.name
@@ -252,9 +307,20 @@ const categoryBreakdown = computed<CategoryTotal[]>(() => {
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
+// Deleted profiles keep their row but their display_name goes null → '?' in
+// useMembers. Per CLAUDE.md hard rule 6 we show them as "Former member" in any
+// export so balances stay attributable without naming a ghost.
 function memberName(profileId: string): string {
-  return members.value.find((m) => m.profile_id === profileId)?.display_name ?? '?'
+  const raw = members.value.find((m) => m.profile_id === profileId)?.display_name
+  if (!raw || raw === '?') return t('common.formerMember')
+  return raw
 }
+
+// True when the trip has at least one slot with a known arrival time to
+// anchor an .ics VEVENT. Guards the iCal + Calendar quick-add buttons.
+const hasItinerary = computed(() =>
+  days.value.some((d) => d.slots.some((s) => !!s.arrival_time)),
+)
 
 function formatDate(iso: string): string {
   try {
@@ -469,6 +535,227 @@ async function exportPdf() {
     showExportMsg(t('recap.export.success'))
   } catch {
     showExportMsg(t('recap.export.pdfError'))
+  } finally {
+    exporting.value = false
+  }
+}
+
+// ── 6b: Cover-only PDF (landscape 1-pager, social-shareable) ───────────────
+// Smaller file than the scrapbook; designed for IG story / Messenger upload.
+async function exportCoverPdf() {
+  exporting.value = true
+  exportMsg.value = ''
+  try {
+    const { jsPDF } = await import('jspdf')
+    const doc = new jsPDF({ unit: 'pt', format: 'a4', orientation: 'landscape' })
+    const page = { w: doc.internal.pageSize.getWidth(), h: doc.internal.pageSize.getHeight() }
+
+    // Full-bleed papel background
+    doc.setFillColor(251, 247, 238) // Papel
+    doc.rect(0, 0, page.w, page.h, 'F')
+
+    // Araw bar across the top
+    doc.setFillColor(242, 178, 27)
+    doc.rect(0, 0, page.w, 16, 'F')
+
+    const margin = 48
+    let y = margin + 20
+
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(11)
+    doc.setTextColor(200, 64, 47) // Jeep
+    doc.text(t('recap.title').toUpperCase() + ' · ' + formatPeriod(), margin, y)
+    y += 42
+
+    doc.setFontSize(54)
+    doc.setTextColor(34, 32, 28)
+    const title = (tripName.value || 'Trip').toUpperCase()
+    const titleLines = doc.splitTextToSize(title, page.w - margin * 2)
+    doc.text(titleLines, margin, y)
+    y += titleLines.length * 56 + 20
+
+    // 4-up stats grid
+    const cellW = (page.w - margin * 2) / 4
+    const cellY = y
+    const stats = [
+      { label: t('recap.stat.totalSpent'),   value: formatPHP(totalCentavos.value) },
+      { label: t('recap.stat.perHead'),      value: formatPHP(perHead.value) },
+      { label: t('recap.stat.days'),         value: String(daysCount.value) },
+      { label: t('recap.stat.expensesCount'), value: String(expenses.value.length) },
+    ]
+    stats.forEach((s, i) => {
+      const x = margin + i * cellW
+      doc.setFontSize(22)
+      doc.setTextColor(34, 32, 28)
+      doc.setFont('helvetica', 'bold')
+      doc.text(s.value, x, cellY)
+      doc.setFontSize(9)
+      doc.setTextColor(107, 100, 88)
+      doc.setFont('helvetica', 'normal')
+      doc.text(s.label, x, cellY + 14)
+    })
+
+    // Members line
+    if (members.value.length > 0) {
+      doc.setFontSize(10)
+      doc.setTextColor(107, 100, 88)
+      const names = members.value.map((m) => memberName(m.profile_id)).join('  ·  ')
+      doc.text(doc.splitTextToSize(names, page.w - margin * 2), margin, page.h - margin - 24)
+    }
+
+    // Wordmark footer
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(10)
+    doc.setTextColor(200, 64, 47)
+    doc.text('Gala!', page.w - margin, page.h - margin, { align: 'right' })
+
+    triggerDownload(doc.output('blob') as Blob, `${slugify(tripName.value)}-cover.pdf`)
+    showExportMsg(t('recap.export.success'))
+  } catch {
+    showExportMsg(t('recap.export.pdfError'))
+  } finally {
+    exporting.value = false
+  }
+}
+
+// ── 6b: iCal (.ics) export ─────────────────────────────────────────────────
+// Hand-rolled RFC 5545 — one VEVENT per slot with an arrival time.
+// VEVENT dates are in the device's local timezone; we write them as a floating
+// local datetime (no TZID) so any calendar app interprets correctly without
+// VTIMEZONE blocks.
+function exportIcal() {
+  exporting.value = true
+  exportMsg.value = ''
+  try {
+    const lines: string[] = []
+    const now = toIcsStamp(new Date())
+    const tripUid = slugify(tripName.value) + '-' + tripId.slice(0, 8)
+
+    lines.push('BEGIN:VCALENDAR')
+    lines.push('VERSION:2.0')
+    lines.push('PRODID:-//Gala//Trip itinerary//EN')
+    lines.push('CALSCALE:GREGORIAN')
+    lines.push('METHOD:PUBLISH')
+    lines.push(icsFold(`X-WR-CALNAME:${escapeIcsText(tripName.value || 'Trip')}`))
+
+    let eventCount = 0
+    for (const day of days.value) {
+      for (const slot of day.slots) {
+        if (!slot.arrival_time) continue
+        const start = combineDateTime(day.date, slot.arrival_time)
+        if (!start) continue
+        // 90-min default if no departure
+        const end = slot.departure_time
+          ? combineDateTime(day.date, slot.departure_time) ?? new Date(start.getTime() + 90 * 60_000)
+          : new Date(start.getTime() + 90 * 60_000)
+
+        const summary = slot.title || t('today.unnamedPlace')
+        lines.push('BEGIN:VEVENT')
+        lines.push(`UID:${tripUid}-${slot.id}@gala.app`)
+        lines.push(`DTSTAMP:${now}`)
+        lines.push(`DTSTART:${toIcsStamp(start)}`)
+        lines.push(`DTEND:${toIcsStamp(end)}`)
+        lines.push(icsFold(`SUMMARY:${escapeIcsText(summary)}`))
+        if (slot.notes) lines.push(icsFold(`DESCRIPTION:${escapeIcsText(slot.notes)}`))
+        lines.push('END:VEVENT')
+        eventCount++
+      }
+    }
+    lines.push('END:VCALENDAR')
+
+    if (eventCount === 0) {
+      showExportMsg(t('recap.export.icalEmpty'))
+      exporting.value = false
+      return
+    }
+
+    const content = lines.join('\r\n')
+    const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' })
+    triggerDownload(blob, `${slugify(tripName.value)}.ics`)
+    showExportMsg(t('recap.export.success'))
+  } catch {
+    showExportMsg(t('recap.export.icalError'))
+  } finally {
+    exporting.value = false
+  }
+}
+
+function toIcsStamp(d: Date): string {
+  const pad = (n: number) => n.toString().padStart(2, '0')
+  return `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`
+}
+
+function combineDateTime(dateIso: string, time: string): Date | null {
+  // date is YYYY-MM-DD; time is HH:MM or HH:MM:SS (may include timezone suffix)
+  const [y, m, d] = dateIso.split('-').map(Number)
+  if (!y || !m || !d) return null
+  const [h, min] = time.split(':').map(Number)
+  const dt = new Date(y, m - 1, d, h || 0, min || 0, 0, 0)
+  return isNaN(dt.getTime()) ? null : dt
+}
+
+function escapeIcsText(s: string): string {
+  return s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;')
+}
+
+// RFC 5545 §3.1: lines > 75 octets must be folded onto continuation lines
+// starting with a space. Keep it ASCII-safe by using character length.
+function icsFold(line: string): string {
+  if (line.length <= 75) return line
+  const out: string[] = []
+  let i = 0
+  while (i < line.length) {
+    if (i === 0) { out.push(line.slice(0, 75)); i = 75 }
+    else { out.push(' ' + line.slice(i, i + 74)); i += 74 }
+  }
+  return out.join('\r\n')
+}
+
+// ── 6b: Share card PNG (1080×1920, IG-story shaped) ───────────────────────
+// Canvas-rendered so we can navigator.share() the blob on mobile. Falls back
+// to a plain download on desktop or if sharing is unavailable.
+async function shareCard() {
+  exporting.value = true
+  exportMsg.value = ''
+  try {
+    const { generateShareCard } = await import('@/composables/recap-card')
+    const blob = await generateShareCard({
+      title: tripName.value || 'Trip',
+      period: formatPeriod(),
+      stats: [
+        { label: t('recap.stat.totalSpent'),    value: formatPHP(totalCentavos.value) },
+        { label: t('recap.stat.perHead'),       value: formatPHP(perHead.value) },
+        { label: t('recap.stat.days'),          value: String(daysCount.value) },
+        { label: t('recap.stat.expensesCount'), value: String(expenses.value.length) },
+      ],
+      members: members.value.map((m) => memberName(m.profile_id)),
+      wordmark: 'Gala!',
+    })
+
+    const filename = `${slugify(tripName.value)}-recap.png`
+    const file = new File([blob], filename, { type: 'image/png' })
+
+    // Prefer navigator.share when the browser supports file sharing (mostly
+    // mobile). canShare() guards: Firefox desktop returns true for share but
+    // throws on files, so we check per-platform.
+    const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean }
+    if (nav.share && nav.canShare && nav.canShare({ files: [file] })) {
+      try {
+        await nav.share({
+          files: [file],
+          title: tripName.value,
+          text: tripName.value,
+        })
+        showExportMsg(t('recap.export.success'))
+        return
+      } catch {
+        // User cancelled or share failed — fall through to download.
+      }
+    }
+    triggerDownload(blob, filename)
+    showExportMsg(t('recap.export.success'))
+  } catch {
+    showExportMsg(t('recap.export.shareError'))
   } finally {
     exporting.value = false
   }
@@ -785,6 +1072,19 @@ function triggerDownload(blob: Blob, filename: string) {
     border-color: var(--gala-tinta);
     border-width: 1.5px;
   }
+
+  // Primary share CTA — jeep red with white text, high contrast
+  &--primary {
+    background: var(--gala-jeep);
+    border-color: var(--gala-jeep);
+    color: #fff;
+  }
+}
+
+.recap-export-note {
+  font-size: 0.75rem;
+  color: var(--gala-muted);
+  margin: 2px 0 0;
 }
 
 .recap-export-msg {

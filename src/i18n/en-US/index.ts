@@ -2,6 +2,7 @@ export default {
   common: {
     close: 'Close',
     tryAgain: 'Try again',
+    formerMember: 'Former member',
   },
   offline: {
     syncing: 'Syncing {n} change | Syncing {n} changes',
@@ -219,6 +220,25 @@ export default {
     noTrips: 'No trips yet',
     noTripsHint: 'Tap + to plan your first barkada trip.',
     createTrip: 'Create a trip',
+    onThisDay: {
+      aria: 'Past trips on this day',
+      oneYear: '1 year ago today',
+      nYears: '{n} years ago today',
+    },
+  },
+  ai: {
+    hint: {
+      dismiss: 'Dismiss hint',
+    },
+    smartCat: {
+      suggested: 'Suggested: {label}. Tap a different chip to change.',
+    },
+    describeReceipt: {
+      cta: 'Describe with AI',
+      running: 'Describing…',
+      error: 'Could not describe the receipt. Try again.',
+    },
+    rateLimited: 'AI quota reached for this hour. Try again later.',
   },
   trip: {
     create: {
@@ -289,11 +309,24 @@ export default {
       regenerating: 'Regenerating…',
       regenerated: 'New invite link created',
       regenerateError: 'Could not regenerate link. Try again.',
+      qrAria: 'QR code for this trip\'s invite link',
+      qrHint: 'Scan to join this trip.',
     },
     mute: {
       title: 'Mute this trip',
       hint: 'You won\'t get push reminders from this trip.',
       error: 'Could not update. Try again.',
+    },
+    templates: {
+      pickerAria: 'Pick a trip template',
+      blank: 'Start blank',
+      blankSub: 'Build your own itinerary',
+      daysN: '{n}D',
+      startsOn: 'Start date',
+      startsOnRequired: 'Pick a start date for the itinerary.',
+      startsOnPast: 'Pick a date today or later.',
+      notFound: 'That template is gone. Pick another.',
+      startError: 'Could not start trip. Try again.',
     },
   },
   join: {
@@ -532,9 +565,16 @@ export default {
       json: 'JSON',
       csv: 'CSV',
       pdf: 'Download scrapbook PDF',
+      pdfCover: 'Download 1-page cover',
       generating: 'Generating scrapbook…',
       success: 'Export downloaded',
       pdfError: 'Could not make the PDF. Try CSV/JSON instead.',
+      ical: 'Download .ics calendar',
+      googleCal: 'Add to Google Calendar',
+      icalEmpty: 'Add arrival times to your itinerary to export a calendar.',
+      icalError: 'Could not make the calendar file. Try again.',
+      share: 'Share recap card',
+      shareError: 'Could not make the share card. Try again.',
     },
   },
   today: {
@@ -731,6 +771,23 @@ export default {
     membersTitle: 'Members',
     pastTrips: 'Past trips',
     noPastTrips: 'No trips yet. Start one to see it here.',
+    rollup: {
+      aria: 'Barkada stats this year',
+      title: '{name} · {year}',
+      trips: '{n} trip | {n} trips',
+      daysAway: 'days away',
+      totalSpent: 'total spent',
+      biggest: 'Biggest trip: {name} · {amount}',
+    },
+    awards: {
+      title: 'Awards',
+      planner: 'Biggest planner',
+      slotsN: '{n} slot | {n} slots',
+      umaabsent: 'Pambansang umaabsent',
+      checkinRate: '{pct}% check-in rate',
+      alalay: 'Alalay of the year',
+      abonosN: '{n} abono | {n} abonos',
+    },
     noDestination: 'No destination',
     leave: 'Leave',
     leaveConfirm: 'Leave this barkada? You can be re-added later.',
@@ -787,6 +844,21 @@ export default {
       permissionDenied: 'Permission denied. Enable notifications in browser settings.',
       noKey: 'Server VAPID key is missing. Ask the organizer to set it up.',
       toggleError: 'Could not change reminders. Try again.',
+    },
+    ai: {
+      title: 'AI assistance',
+      subtitle: 'Opt-in. Suggestions never commit — you always confirm.',
+      allowLabel: 'Allow AI suggestions',
+      on: 'On',
+      off: 'Off',
+      callsLeft: '{n} of 5 AI calls left this hour',
+      hint: 'Free tier. Rate-limited per device. No data leaves without your action.',
+    },
+    openWith: {
+      title: 'Open with your barkada',
+      subtitle: 'Running tabs that haven\'t been settled yet.',
+      youOwe: 'You owe {name}',
+      owesYou: '{name} owes you',
     },
     signOut: 'Sign out',
     delete: {

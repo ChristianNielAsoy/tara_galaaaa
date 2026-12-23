@@ -92,9 +92,11 @@
 <script setup lang="ts">
 import { ref, reactive, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { supabase } from '@/boot/supabase'
 import AmountInput from '@/components/AmountInput.vue'
 import type { Member } from '@/composables/useMembers'
+import { useSettlements } from '@/composables/useSettlements'
+
+const { addAbono } = useSettlements()
 
 const props = defineProps<{
   modelValue: boolean
@@ -150,26 +152,20 @@ const canSave = computed(() =>
   form.amountCentavos > 0,
 )
 
-// TODO (abono): the schema doesn't yet distinguish abono settlements from
-// computed ones. For now this just inserts a pending settlement row. A later
-// Data pass should add a `kind` or `note` column + a `useSettlements.addAbono`
-// method so PeraPage can label the row "Abono" and skip the recompute cancel.
 async function handleSave() {
   if (!canSave.value) return
   saving.value = true
   saveError.value = ''
 
-  const row = {
-    trip_id: props.tripId,
-    from_id: form.fromId,
-    to_id: form.toId,
-    amount_centavos: form.amountCentavos,
-    status: 'pending' as const,
-  }
-
-  const { error } = await supabase.from('settlements').insert(row)
+  const inserted = await addAbono(
+    props.tripId,
+    form.fromId,
+    form.toId,
+    form.amountCentavos,
+    form.note,
+  )
   saving.value = false
-  if (error) { saveError.value = t('abono.saveError'); return }
+  if (!inserted) { saveError.value = t('abono.saveError'); return }
 
   emit('update:modelValue', false)
   emit('saved')

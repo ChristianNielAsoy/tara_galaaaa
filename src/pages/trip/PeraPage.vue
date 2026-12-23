@@ -130,6 +130,26 @@
             {{ t('abono.openCta') }}
           </button>
         </div>
+
+        <!-- 6c-1: AI settlement hint (only if AI enabled + not dismissed this session) -->
+        <div
+          v-if="settlementHintText && !hintDismissed"
+          class="ai-hint-chip"
+          role="status"
+          aria-live="polite"
+        >
+          <span class="ms ms--sm ai-hint-chip__icon" aria-hidden="true">tips_and_updates</span>
+          <p class="ai-hint-chip__text">{{ settlementHintText }}</p>
+          <button
+            type="button"
+            class="ai-hint-chip__close"
+            :aria-label="t('ai.hint.dismiss')"
+            @click="hintDismissed = true"
+          >
+            <span class="ms ms--sm" aria-hidden="true">close</span>
+          </button>
+        </div>
+
         <p v-if="settlementError" role="alert" class="settle-error">{{ settlementError }}</p>
         <ul role="list" class="pera-expense-list">
           <li v-for="s in settlements" :key="s.id" class="pera-settlement-item">
@@ -245,7 +265,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, inject, nextTick } from 'vue'
+import { ref, computed, onMounted, inject, nextTick, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
@@ -253,6 +273,7 @@ import { useExpenses, type Expense } from '@/composables/useExpenses'
 import { useMembers } from '@/composables/useMembers'
 import { useSettlements } from '@/composables/useSettlements'
 import { useTrips } from '@/composables/useTrips'
+import { useAI } from '@/composables/useAI'
 import ExpenseRow from '@/components/ExpenseRow.vue'
 import SettlementRow from '@/components/SettlementRow.vue'
 import AddExpenseSheet from '@/components/AddExpenseSheet.vue'
@@ -292,6 +313,49 @@ const undoExpenseId = ref<string | null>(null)
 let undoTimer: ReturnType<typeof setTimeout> | null = null
 const settlementError = ref('')
 let settlementErrorTimer: ReturnType<typeof setTimeout> | null = null
+
+// ── 6c-1: AI settlement hints ────────────────────────────────────────────
+// Only fires when the AI toggle is on and there are pending settlements.
+// Falls back silently on any error — hints are optional polish.
+const ai = useAI()
+const settlementHintText = ref('')
+const hintDismissed = ref(false)
+let lastHintKey = ''
+
+function memberDisplay(id: string): string {
+  const name = members.value.find((m) => m.profile_id === id)?.display_name
+  return name && name !== '?' ? name : t('common.formerMember')
+}
+
+async function maybeFetchSettlementHint() {
+  if (!ai.enabled.value) { settlementHintText.value = ''; return }
+  const pending = settlements.value.filter((s) => s.status === 'pending')
+  if (pending.length === 0) { settlementHintText.value = ''; return }
+
+  // Key: dedupe calls when the pending set hasn't changed
+  const key = pending.map((s) => `${s.id}:${s.amount_centavos}`).sort().join('|')
+  if (key === lastHintKey) return
+  lastHintKey = key
+
+  const input = pending.map((s) => ({
+    from: memberDisplay(s.from_id),
+    to: memberDisplay(s.to_id),
+    amount_centavos: s.amount_centavos,
+  }))
+  const result = await ai.settlementHint(input)
+  if (result.ok) {
+    settlementHintText.value = result.value
+    hintDismissed.value = false
+  } else {
+    settlementHintText.value = ''
+  }
+}
+
+watch(
+  () => settlements.value.map((s) => s.id).join('|'),
+  () => { void maybeFetchSettlementHint() },
+)
+watch(ai.enabled, (on) => { if (on) void maybeFetchSettlementHint() })
 
 // Let TripLayout's + button open this sheet
 const registerOpenAddExpense = inject<(fn: () => void) => void>('registerOpenAddExpense')
@@ -374,9 +438,9 @@ async function onSettlementSaved() {
 }
 
 // Abono rows are inserted directly into settlements with status='pending'.
-// Reload non-forced so computed settlements aren't cancelled by the pending
-// row insert. UX note: until the schema distinguishes abono from computed
-// settlements they appear in the same list; see AbonoSheet.handleSave.
+// Reload without forceRecompute. Abono rows carry `kind='abono'` so even a
+// forceRecompute would spare them (expense-kind rows are the only ones cancelled),
+// but a plain reload is enough here — AbonoSheet.addAbono already inserted the row.
 async function onAbonoSaved() {
   await loadSettlements(tripId, expenses.value)
 }
@@ -687,6 +751,47 @@ function formatDate(date: string): string {
   justify-content: space-between;
   gap: 8px;
   margin-top: 16px;
+}
+
+// ── 6c-1: AI settlement hint chip ──────────────────────────────────────────
+.ai-hint-chip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 4px 0 8px;
+  background: rgba(42, 111, 191, 0.08);
+  border: 1px solid rgba(42, 111, 191, 0.25);
+  border-radius: 10px;
+
+  &__icon {
+    color: var(--gala-dagat);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  &__text {
+    flex: 1;
+    font-size: 0.8125rem;
+    color: var(--gala-tinta);
+    margin: 0;
+    line-height: 1.35;
+  }
+  &__close {
+    width: 44px;
+    height: 44px;
+    margin: -10px -8px -10px 0;
+    background: none;
+    border: none;
+    color: var(--gala-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+
+    &:hover { color: var(--gala-tinta); background: rgba(0, 0, 0, 0.04); }
+    &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  }
 }
 
 .abono-btn {

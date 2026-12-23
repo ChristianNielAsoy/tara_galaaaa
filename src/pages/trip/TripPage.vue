@@ -206,6 +206,18 @@
         <!-- Invite link section -->
         <h3 class="org-sheet__subheading">{{ t('trip.menu.inviteLink') }}</h3>
         <p v-if="inviteMsg" class="org-invite__msg" role="status">{{ inviteMsg }}</p>
+
+        <!-- 6e: QR card — scan to join. Shown only when a link exists. -->
+        <div v-if="currentInviteLink" class="invite-qr">
+          <div
+            class="invite-qr__frame"
+            :aria-label="t('trip.inviteLink.qrAria')"
+            role="img"
+            v-html="inviteQrSvg"
+          />
+          <p class="invite-qr__hint">{{ t('trip.inviteLink.qrHint') }}</p>
+        </div>
+
         <div class="org-invite__actions">
           <button
             v-if="currentInviteLink"
@@ -491,6 +503,27 @@ const currentInviteLink = computed(() => {
   if (!trip.value?.join_token) return null
   return `${window.location.origin}/join/${trip.value.join_token}`
 })
+
+// 6e: inline SVG QR code for the invite link. Recomputed whenever the link
+// changes (e.g., after regenerate). Empty until QRCode module loads in the
+// `watch` below.
+const inviteQrSvg = ref<string>('')
+
+watch(currentInviteLink, async (link) => {
+  if (!link) { inviteQrSvg.value = ''; return }
+  try {
+    const QRCode = (await import('qrcode')).default
+    inviteQrSvg.value = await QRCode.toString(link, {
+      type: 'svg',
+      errorCorrectionLevel: 'M',
+      margin: 1,
+      color: { dark: '#22201C', light: '#FBF7EE' },
+      width: 240,
+    })
+  } catch {
+    inviteQrSvg.value = ''
+  }
+}, { immediate: true })
 
 function memberName(id: string | null): string {
   if (!id) return '?'
@@ -1161,6 +1194,44 @@ async function doArchive() {
   align-items: center;
   gap: 6px;
   font-size: 0.875rem;
+}
+
+// 6e: invite QR card
+.invite-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  margin: 8px 0 12px;
+  background: var(--gala-papel);
+  border: 1px solid var(--gala-card-border);
+  border-radius: 12px;
+
+  &__frame {
+    width: 200px;
+    height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--gala-card-border);
+
+    :deep(svg) {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+  }
+
+  &__hint {
+    font-size: 0.75rem;
+    color: var(--gala-muted);
+    text-align: center;
+    margin: 0;
+  }
 }
 
 // Permissions toggle

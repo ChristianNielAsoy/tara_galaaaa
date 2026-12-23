@@ -2,6 +2,7 @@ export default {
   common: {
     close: 'Isara',
     tryAgain: 'Subukan ulit',
+    formerMember: 'Dating miyembro',
   },
   offline: {
     syncing: 'Sine-save ang {n} pagbabago | Sine-save ang {n} pagbabago',
@@ -219,6 +220,25 @@ export default {
     noTrips: 'Wala pang trip',
     noTripsHint: 'I-tap ang + para mag-plano ng unang barkada trip.',
     createTrip: 'Gumawa ng trip',
+    onThisDay: {
+      aria: 'Mga trip noong araw na ito',
+      oneYear: '1 taon na ang nakalipas',
+      nYears: '{n} taon na ang nakalipas',
+    },
+  },
+  ai: {
+    hint: {
+      dismiss: 'I-dismiss ang hint',
+    },
+    smartCat: {
+      suggested: 'Mungkahi: {label}. Tap ng ibang chip kung gusto mo.',
+    },
+    describeReceipt: {
+      cta: 'Ilarawan gamit ang AI',
+      running: 'Inilalarawan…',
+      error: 'Hindi mailarawan ang resibo. Subukan ulit.',
+    },
+    rateLimited: 'Nasaid na ang quota ng AI nitong oras. Subukan ulit mamaya.',
   },
   trip: {
     create: {
@@ -289,11 +309,24 @@ export default {
       regenerating: 'Ginagawa…',
       regenerated: 'Bagong invite link na',
       regenerateError: 'Hindi nagawa ang bagong link. Subukan ulit.',
+      qrAria: 'QR code para sa invite link ng trip na ito',
+      qrHint: 'I-scan para sumali sa trip.',
     },
     mute: {
       title: 'I-mute ang trip na ito',
       hint: 'Walang mga push reminder galing sa trip na ito.',
       error: 'Hindi na-update. Subukan ulit.',
+    },
+    templates: {
+      pickerAria: 'Pumili ng template ng trip',
+      blank: 'Blangkong simula',
+      blankSub: 'Gawin ang sariling itinerary',
+      daysN: '{n}A',
+      startsOn: 'Petsa ng simula',
+      startsOnRequired: 'Pumili ng petsa para sa itinerary.',
+      startsOnPast: 'Pumili ng petsa ngayon o mamaya.',
+      notFound: 'Wala na ang template na iyan. Pumili ng iba.',
+      startError: 'Hindi masimulan ang trip. Subukan ulit.',
     },
   },
   join: {
@@ -532,9 +565,16 @@ export default {
       json: 'JSON',
       csv: 'CSV',
       pdf: 'I-download ang scrapbook PDF',
+      pdfCover: 'I-download ang 1-page cover',
       generating: 'Ginagawa ang scrapbook…',
       success: 'Nai-download ang export',
       pdfError: 'Hindi magawa ang PDF. Subukan ang CSV/JSON.',
+      ical: 'I-download ang .ics calendar',
+      googleCal: 'Idagdag sa Google Calendar',
+      icalEmpty: 'Magdagdag ng oras ng dating sa itinerary para ma-export.',
+      icalError: 'Hindi nagawa ang calendar file. Subukan ulit.',
+      share: 'I-share ang recap card',
+      shareError: 'Hindi nagawa ang share card. Subukan ulit.',
     },
   },
   today: {
@@ -731,6 +771,23 @@ export default {
     membersTitle: 'Miyembro',
     pastTrips: 'Dating trips',
     noPastTrips: 'Wala pang trip. Magsimula para makita dito.',
+    rollup: {
+      aria: 'Stats ng barkada ngayong taon',
+      title: '{name} · {year}',
+      trips: '{n} trip | {n} trip',
+      daysAway: 'araw na lakad',
+      totalSpent: 'kabuuang gastos',
+      biggest: 'Pinakamalaking trip: {name} · {amount}',
+    },
+    awards: {
+      title: 'Mga parangal',
+      planner: 'Pinakamagaling mag-plano',
+      slotsN: '{n} slot | {n} mga slot',
+      umaabsent: 'Pambansang umaabsent',
+      checkinRate: '{pct}% na nag-check in',
+      alalay: 'Alalay ng taon',
+      abonosN: '{n} abono | {n} mga abono',
+    },
     noDestination: 'Walang destinasyon',
     leave: 'Umalis',
     leaveConfirm: 'Aalis sa barkada na ito? Pwede ka pang i-re-add ulit.',
@@ -787,6 +844,21 @@ export default {
       permissionDenied: 'Hindi pinayagan. Paganahin sa browser settings.',
       noKey: 'Kulang ang VAPID key sa server. Pakitingnan ng organizer.',
       toggleError: 'Hindi na-change ang reminders. Subukan ulit.',
+    },
+    ai: {
+      title: 'AI assistance',
+      subtitle: 'Opt-in. Hindi nag-co-commit ang mungkahi — ikaw ang nag-confirm.',
+      allowLabel: 'Payagan ang AI suggestions',
+      on: 'Bukas',
+      off: 'Sarado',
+      callsLeft: '{n} sa 5 AI calls na natitira ngayong oras',
+      hint: 'Free tier. May rate limit bawat device. Walang lumalabas na data kung hindi mo ini-trigger.',
+    },
+    openWith: {
+      title: 'Buksan kasama ang barkada',
+      subtitle: 'Mga hindi pa settled sa iba\'t ibang trip.',
+      youOwe: 'May utang ka kay {name}',
+      owesYou: 'May utang si {name} sa iyo',
     },
     signOut: 'Mag-sign out',
     delete: {
