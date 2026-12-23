@@ -84,16 +84,16 @@
               }}</span>
             </div>
 
-            <!-- Bubble -->
+            <!-- Bubble. Long-press / right-click opens the actions sheet
+                 (5ae). The "More" button provides a keyboard + mouse path. -->
             <div
               class="chat-bubble"
               :class="{
                 'chat-bubble--own': m.profile_id === currentUserId,
-                'chat-bubble--deleted': !!m.deleted_at
+                'chat-bubble--deleted': !!m.deleted_at,
+                'chat-bubble--pinned': m.pinned
               }"
-              @click="
-                selectedMessageId = selectedMessageId === m.id ? null : m.id
-              "
+              @contextmenu.prevent="openActionsFor(m)"
             >
               <img
                 v-if="m.attachment_url"
@@ -130,42 +130,17 @@
               </button>
             </div>
 
-            <!-- Action bar (shown for selected message) -->
-            <div
-              v-if="selectedMessageId === m.id && !m.deleted_at"
-              class="chat-actions"
+            <!-- "More" button: keyboard + mouse path to the actions sheet
+                 (contextmenu handles the touch long-press). -->
+            <button
+              v-if="!m.deleted_at"
+              type="button"
+              class="chat-more-btn"
+              :aria-label="t('chat.actions.title')"
+              @click.stop="openActionsFor(m)"
             >
-              <button
-                v-for="emoji in QUICK_REACTIONS"
-                :key="emoji"
-                type="button"
-                class="chat-action-btn chat-action-btn--react"
-                :aria-label="`${t('chat.react')} ${emoji}`"
-                @click.stop="
-                  toggleReaction(m.id, emoji);
-                  selectedMessageId = null
-                "
-              >
-                {{ emoji }}
-              </button>
-              <button
-                type="button"
-                class="chat-action-btn"
-                :aria-label="t('chat.reply')"
-                @click.stop="startReply(m)"
-              >
-                <span class="ms ms--sm" aria-hidden="true">reply</span>
-              </button>
-              <button
-                v-if="m.profile_id === currentUserId"
-                type="button"
-                class="chat-action-btn chat-action-btn--danger"
-                :aria-label="t('chat.delete')"
-                @click.stop="confirmDelete(m.id)"
-              >
-                <span class="ms ms--sm" aria-hidden="true">delete</span>
-              </button>
-            </div>
+              <span class="ms ms--sm" aria-hidden="true">more_horiz</span>
+            </button>
           </div>
         </div>
       </template>
@@ -207,15 +182,27 @@
         </button>
       </div>
 
+      <!-- Mention picker overlay (5af). Positioned above the composer when
+           the user is typing inside an @ token. -->
+      <MentionPicker
+        v-if="mentionResults.length > 0"
+        class="chat-mention-overlay"
+        :members="mentionResults"
+        :active="mentionActive"
+        @pick="pickMention"
+        @hover="mentionActive = $event"
+      />
+
       <div class="chat-composer__row">
+        <!-- + menu (5ag) replaces the single image-attach button. -->
         <button
           type="button"
-          class="chat-attach-btn"
-          :aria-label="t('chat.attachImage')"
+          class="chat-plus-btn"
+          :aria-label="t('chat.plus.open')"
           :disabled="sending"
-          @click="fileInput?.click()"
+          @click="showPlusSheet = true"
         >
-          <span class="ms ms--sm" aria-hidden="true">add_photo_alternate</span>
+          <span class="ms ms--sm" aria-hidden="true">add</span>
         </button>
         <input
           ref="fileInput"
@@ -228,6 +215,7 @@
         />
 
         <textarea
+          ref="inputEl"
           v-model="draft"
           class="chat-input"
           :placeholder="t('chat.placeholder')"
@@ -235,9 +223,34 @@
           rows="1"
           maxlength="2000"
           :disabled="sending"
-          @keydown.enter.exact.prevent="doSend"
-          @input="autoResize"
+          @keydown.enter.exact.prevent="onComposerEnter"
+          @keydown.down.prevent="
+            mentionResults.length > 0 &&
+            (mentionActive = Math.min(
+              mentionActive + 1,
+              mentionResults.length - 1
+            ))
+          "
+          @keydown.up.prevent="
+            mentionResults.length > 0 &&
+            (mentionActive = Math.max(mentionActive - 1, 0))
+          "
+          @keydown.esc="mentionResults.length > 0 && (mentionQuery = null)"
+          @input="onComposerInput"
+          @keyup="updateMentionQuery"
+          @click="updateMentionQuery"
         />
+
+        <!-- Mic button (5c). Stubbed — voice recording ships in commit #4. -->
+        <button
+          type="button"
+          class="chat-mic-btn"
+          :aria-label="t('chat.voice.open')"
+          :disabled="sending"
+          @click="onMicTap"
+        >
+          <span class="ms ms--sm" aria-hidden="true">mic</span>
+        </button>
 
         <button
           type="button"
@@ -252,24 +265,64 @@
         </button>
       </div>
     </div>
+
+    <!-- Toast for stubbed actions. -->
+    <div v-if="toast" class="chat-toast" role="status">{{ toast }}</div>
+
+    <!-- 5ae: Message actions sheet (long-press / more button) -->
+    <MessageActionsSheet
+      v-if="actionsTarget"
+      v-model="showActionsSheet"
+      :mine-emojis="mineEmojisFor(actionsTarget)"
+      :pinned="actionsTarget.pinned"
+      :can-delete="actionsTarget.profile_id === currentUserId"
+      @react="onActionsReact"
+      @pick="onActionsPick"
+    />
+
+    <!-- 5ag: + menu -->
+    <ChatPlusSheet v-model="showPlusSheet" @pick="onPlusPick" />
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import {
+  ref,
+  computed,
+  onMounted,
+  onBeforeUnmount,
+  nextTick,
+  watch,
+  inject
+} from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
   useChat,
   type ChatMessage,
   type ChatReaction
 } from '@/composables/useChat'
+import { useMembers } from '@/composables/useMembers'
 import { useAuthStore } from '@/stores/auth'
 import { supabase } from '@/boot/supabase'
 import MemberAvatar from '@/components/MemberAvatar.vue'
+import MentionPicker from '@/components/MentionPicker.vue'
+import MessageActionsSheet, {
+  type MessageAction
+} from '@/components/MessageActionsSheet.vue'
+import ChatPlusSheet, { type PlusAction } from '@/components/ChatPlusSheet.vue'
+import { parseMentions, type MentionMember } from '@/engine/mentions'
+import {
+  mentionQueryAt,
+  filterMentionMembers,
+  EVERYONE,
+  ORGANIZERS,
+  type MentionQuery
+} from '@/engine/mentionFilter'
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const authStore = useAuthStore()
 
 const tripId = route.params['id'] as string
@@ -285,26 +338,58 @@ const {
   deleteMessage,
   react,
   unreact,
+  pinMessage,
   subscribe,
   unsubscribe
 } = useChat()
 
+const { members, listMembers } = useMembers()
+
 const draft = ref('')
 const sending = ref(false)
 const replyTo = ref<ChatMessage | null>(null)
-const selectedMessageId = ref<string | null>(null)
 const loadingOlder = ref(false)
 const canLoadOlder = ref(true)
 const scrollEl = ref<HTMLElement | null>(null)
 const bottomAnchor = ref<HTMLElement | null>(null)
+const inputEl = ref<HTMLTextAreaElement | null>(null)
 const fileInput = ref<HTMLInputElement | null>(null)
 const pendingImage = ref<Blob | null>(null)
 const pendingImageUrl = ref<string | null>(null)
 
-const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏']
+// 5ae / 5ag sheet state
+const showActionsSheet = ref(false)
+const actionsTarget = ref<ChatMessage | null>(null)
+const showPlusSheet = ref(false)
+const toast = ref('')
+let toastTimer: ReturnType<typeof setTimeout> | null = null
+
+// 5af mention picker state
+const mentionQuery = ref<MentionQuery | null>(null)
+const mentionActive = ref(0)
+
+// Add-expense opener provided by TripLayout for the "+ → Log expense" action.
+const openAddExpense = inject<(() => void) | null>('openAddExpense', null)
 
 const canSend = computed(
   () => draft.value.trim().length > 0 || pendingImage.value !== null
+)
+
+// Build the MentionMember list from trip_members for the engine helpers.
+// handle = display_name with spaces removed + lowercased, so the trigger regex
+// ([\p{L}\p{N}_]) can match it.
+const mentionMembers = computed<MentionMember[]>(() =>
+  members.value.map(m => ({
+    profileId: m.profile_id,
+    handle: m.display_name.replace(/\s+/g, '').toLowerCase(),
+    role: (m.role as MentionMember['role']) ?? 'member'
+  }))
+)
+
+const mentionResults = computed(() =>
+  mentionQuery.value
+    ? filterMentionMembers(mentionMembers.value, mentionQuery.value.prefix)
+    : []
 )
 
 interface DisplayMessage extends ChatMessage {
@@ -336,7 +421,7 @@ const groupedMessages = computed<MessageGroup[]>(() => {
 // ── Lifecycle ────────────────────────────────────────────────────────────────
 
 onMounted(async () => {
-  await listMessages(tripId)
+  await Promise.all([listMessages(tripId), listMembers(tripId)])
   await subscribe(tripId)
   await nextTick()
   scrollToBottom()
@@ -404,16 +489,24 @@ async function doSend() {
   if (pendingImage.value) {
     attachmentUrl = (await uploadImage(pendingImage.value)) ?? undefined
   }
+
+  // 5af: resolve @-mentions against the live member list before posting so
+  // message_mentions rows (and later push notifications) line up with what
+  // the user typed. parseMentions expands @everyone + @organizers.
+  const mentionIds = parseMentions(draft.value, mentionMembers.value)
+
   const result = await sendMessage(
     tripId,
     draft.value,
     replyTo.value?.id,
-    attachmentUrl
+    attachmentUrl,
+    mentionIds
   )
   sending.value = false
   if (result) {
     draft.value = ''
     replyTo.value = null
+    mentionQuery.value = null
     clearPendingImage()
     await nextTick()
     scrollToBottom()
@@ -421,16 +514,175 @@ async function doSend() {
   }
 }
 
+function onComposerEnter(e: KeyboardEvent) {
+  // If the mention picker is open, Enter picks the active row instead of
+  // sending the message.
+  if (mentionResults.value.length > 0) {
+    e.preventDefault()
+    const m = mentionResults.value[mentionActive.value]
+    if (m) pickMention(m)
+    return
+  }
+  void doSend()
+}
+
+function onComposerInput() {
+  autoResize()
+  updateMentionQuery()
+}
+
+function updateMentionQuery() {
+  const el = inputEl.value
+  if (!el) {
+    mentionQuery.value = null
+    return
+  }
+  mentionQuery.value = mentionQueryAt(
+    el.value,
+    el.selectionStart ?? el.value.length
+  )
+  mentionActive.value = 0
+}
+
+function pickMention(m: MentionMember) {
+  const q = mentionQuery.value
+  const el = inputEl.value
+  if (!q || !el) return
+  // Replace the @<prefix> slice with @<handle> + trailing space so the
+  // caret moves past the inserted handle. Specials keep their '@everyone' /
+  // '@organizers' tokens because parseMentions looks for exactly those.
+  const insert = `@${m.handle} `
+  const before = draft.value.slice(0, q.startIndex)
+  const after = draft.value.slice(q.endIndex)
+  draft.value = `${before}${insert}${after}`
+  mentionQuery.value = null
+  nextTick(() => {
+    const caret = (before + insert).length
+    el.focus()
+    el.setSelectionRange(caret, caret)
+  }).catch(() => {})
+}
+
 function startReply(m: ChatMessage) {
   replyTo.value = m
-  selectedMessageId.value = null
+  showActionsSheet.value = false
 }
 
 async function confirmDelete(id: string) {
   if (!window.confirm(t('chat.deleteConfirm'))) return
   await deleteMessage(id)
-  selectedMessageId.value = null
 }
+
+// ── 5ae sheet wiring ────────────────────────────────────────────────────────
+function openActionsFor(m: ChatMessage) {
+  if (m.deleted_at) return
+  actionsTarget.value = m
+  showActionsSheet.value = true
+}
+
+function mineEmojisFor(m: ChatMessage): string[] {
+  return m.reactions
+    .filter(r => r.profile_id === currentUserId.value)
+    .map(r => r.emoji)
+}
+
+function onActionsReact(emoji: string) {
+  if (actionsTarget.value) void toggleReaction(actionsTarget.value.id, emoji)
+}
+
+async function onActionsPick(action: MessageAction) {
+  const m = actionsTarget.value
+  if (!m) return
+  showActionsSheet.value = false
+  switch (action) {
+    case 'reply':
+      startReply(m)
+      inputEl.value?.focus()
+      break
+    case 'pin':
+      await pinMessage(m.id, !m.pinned)
+      showToast(
+        m.pinned ? t('chat.actions.unpinned') : t('chat.actions.pinned')
+      )
+      break
+    case 'task':
+      // TODO (commit #3 polish): deep-link into PlanStage task composer.
+      showToast(t('chat.actions.taskSoon'))
+      break
+    case 'copy':
+      try {
+        await navigator.clipboard.writeText(m.body)
+        showToast(t('chat.actions.copied'))
+      } catch {
+        showToast(t('chat.actions.copyFailed'))
+      }
+      break
+    case 'delete':
+      await confirmDelete(m.id)
+      break
+  }
+}
+
+// ── 5ag sheet wiring ────────────────────────────────────────────────────────
+function onPlusPick(action: PlusAction) {
+  switch (action) {
+    case 'expense':
+      if (openAddExpense) openAddExpense()
+      else void router.push(`/trip/${tripId}/pera`)
+      break
+    case 'poll':
+      void router.push(`/trip/${tripId}/byahe`)
+      showToast(t('chat.plus.pollHint'))
+      break
+    case 'location':
+      void shareLocation()
+      break
+    case 'otw':
+      void sendMessage(tripId, t('chat.plus.otwText'), undefined, undefined, [])
+      break
+    case 'photo':
+      fileInput.value?.click()
+      break
+    case 'voice':
+      // Stub in this phase; voice recording lands in commit #4.
+      showToast(t('chat.voice.soon'))
+      break
+  }
+}
+
+async function shareLocation() {
+  if (!navigator.geolocation) {
+    showToast(t('chat.plus.locationFailed'))
+    return
+  }
+  navigator.geolocation.getCurrentPosition(
+    async pos => {
+      const url = `https://www.openstreetmap.org/?mlat=${pos.coords.latitude}&mlon=${pos.coords.longitude}#map=17/${pos.coords.latitude}/${pos.coords.longitude}`
+      await sendMessage(tripId, `📍 ${url}`, undefined, undefined, [])
+    },
+    () => showToast(t('chat.plus.locationFailed')),
+    { timeout: 10_000, enableHighAccuracy: false }
+  )
+}
+
+function onMicTap() {
+  // Voice recording ships in commit #4; the button is in the composer today
+  // so the composer layout + aria-label are already correct.
+  showToast(t('chat.voice.soon'))
+}
+
+function showToast(msg: string) {
+  toast.value = msg
+  if (toastTimer) clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => {
+    toast.value = ''
+  }, 2800)
+}
+
+// Ensure the EVERYONE + ORGANIZERS pseudo-members are unused when no members
+// are loaded yet (exported from mentionFilter for tests). Satisfies lint.
+void EVERYONE
+void ORGANIZERS
 
 // ── Reactions ────────────────────────────────────────────────────────────────
 
@@ -609,6 +861,128 @@ function formatDateLabel(dateIso: string): string {
   );
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
+}
+
+// ── 5c composer: + button, mic button ──────────────────────────────────────
+.chat-plus-btn,
+.chat-mic-btn {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 1px solid var(--gala-card-border);
+  border-radius: 50%;
+  color: var(--gala-tinta);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+
+  &:hover {
+    background: var(--gala-papel);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
+}
+
+.chat-plus-btn {
+  background: var(--gala-jeep);
+  color: #fff;
+  border-color: var(--gala-jeep);
+  .ms {
+    font-size: 22px;
+  }
+}
+
+// ── 5ae "More" button on each message row ──────────────────────────────────
+// Invisible until the row is hovered / focused on pointer-fine devices; on
+// touch it's always visible so the user has a path besides long-press.
+.chat-more-btn {
+  position: absolute;
+  top: 2px;
+  right: -36px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1px solid var(--gala-card-border);
+  border-radius: 50%;
+  color: var(--gala-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    opacity: 1;
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
+}
+
+// Reveal on hover for pointer-fine devices (mouse). Touch devices skip the
+// hover affordance — the long-press contextmenu covers them.
+@media (pointer: fine) {
+  .chat-bubble-wrap:hover .chat-more-btn {
+    opacity: 1;
+  }
+}
+
+// Position: chat-bubble-wrap is the layout anchor for the bubble + reactions.
+// Give it `position: relative` so the absolutely-positioned more button lands
+// against the bubble, not the page.
+.chat-bubble-wrap {
+  position: relative;
+}
+
+// ── Pinned bubble halo ─────────────────────────────────────────────────────
+.chat-bubble--pinned {
+  box-shadow: 0 0 0 2px var(--gala-araw);
+}
+
+// ── 5af mention picker overlay ─────────────────────────────────────────────
+.chat-mention-overlay {
+  position: absolute;
+  bottom: 100%;
+  left: 12px;
+  right: 12px;
+  margin-bottom: 8px;
+  z-index: 420;
+}
+
+// Composer needs to be a positioning context for the mention overlay.
+.chat-composer {
+  position: relative;
+}
+
+// ── Toast ───────────────────────────────────────────────────────────────────
+.chat-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 440;
+  background: var(--gala-tinta);
+  color: var(--gala-papel);
+  font-family: var(--gala-font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 99px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  max-width: 85%;
+  text-align: center;
+  pointer-events: none;
 }
 @keyframes shimmer {
   0% {

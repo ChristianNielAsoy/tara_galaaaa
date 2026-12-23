@@ -710,6 +710,41 @@ export default {
     empty: {
       title: 'No messages yet',
       hint: 'Say "G ka ba?" to kick things off.'
+    },
+    mentionPicker: 'Mention a member',
+    mentionEveryoneHint: 'Notify everyone',
+    mentionOrgsHint: 'Notify organizers',
+    actions: {
+      title: 'Message actions',
+      reactAria: 'React to this message',
+      reply: 'Reply in thread',
+      pin: 'Pin',
+      unpin: 'Unpin',
+      pinned: 'Pinned',
+      unpinned: 'Unpinned',
+      task: 'Make it a task',
+      taskSoon: 'Task from message — coming soon',
+      copy: 'Copy',
+      copied: 'Copied',
+      copyFailed: 'Could not copy',
+      delete: 'Delete'
+    },
+    plus: {
+      open: 'More options',
+      title: 'Share to chat',
+      expense: 'Log expense',
+      poll: 'Start a poll',
+      pollHint: 'Opens Decide — start a new poll there',
+      location: 'Share location',
+      locationFailed: 'Location not available',
+      otw: 'On my way',
+      otwText: '🏃 On my way!',
+      photo: 'Photo',
+      voice: 'Voice note'
+    },
+    voice: {
+      open: 'Record voice note',
+      soon: 'Voice notes coming soon'
     }
   },
   location: {

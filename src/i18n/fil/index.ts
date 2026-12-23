@@ -719,6 +719,41 @@ export default {
     empty: {
       title: 'Wala pang mensahe',
       hint: 'Mag-"G ka ba?" para masimulan.'
+    },
+    mentionPicker: 'I-mention ang kasama',
+    mentionEveryoneHint: 'Tawagin lahat',
+    mentionOrgsHint: 'Tawagin ang organizers',
+    actions: {
+      title: 'Mga aksyon',
+      reactAria: 'React sa mensaheng ito',
+      reply: 'Sagutin sa thread',
+      pin: 'I-pin',
+      unpin: 'I-unpin',
+      pinned: 'Naka-pin',
+      unpinned: 'Hindi na naka-pin',
+      task: 'Gawing task',
+      taskSoon: 'Task mula sa mensahe — paparating pa',
+      copy: 'I-copy',
+      copied: 'Nakopya',
+      copyFailed: 'Di makopya',
+      delete: 'Burahin'
+    },
+    plus: {
+      open: 'Mga karagdagan',
+      title: 'Ibahagi sa chat',
+      expense: 'Mag-log ng gastos',
+      poll: 'Magsimula ng poll',
+      pollHint: 'Bumukas ang Decide — magsimula ng poll doon',
+      location: 'Ibahagi ang lokasyon',
+      locationFailed: 'Walang available na lokasyon',
+      otw: 'Papunta na',
+      otwText: '🏃 Papunta na ako!',
+      photo: 'Litrato',
+      voice: 'Voice note'
+    },
+    voice: {
+      open: 'Mag-record ng voice note',
+      soon: 'Paparating na ang voice notes'
     }
   },
   location: {

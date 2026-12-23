@@ -25,6 +25,7 @@ export interface ChatMessage {
   created_at: string
   edited_at: string | null
   deleted_at: string | null
+  pinned: boolean
   reactions: ChatReaction[]
 }
 
@@ -66,7 +67,7 @@ export function useChat() {
     let query = supabase
       .from('chat_messages')
       .select(`
-        id, trip_id, profile_id, body, reply_to_id, attachment_url,
+        id, trip_id, profile_id, body, reply_to_id, attachment_url, pinned,
         created_at, edited_at, deleted_at,
         profiles(display_name, avatar_url),
         chat_reactions(message_id, profile_id, emoji, created_at)
@@ -111,13 +112,11 @@ export function useChat() {
     if (!authStore.user) return false
     const now = new Date().toISOString()
 
-    const { error: sbError } = await supabase
-      .from('chat_reads')
-      .upsert({
-        trip_id: tripId,
-        profile_id: authStore.user.id,
-        last_read_at: now
-      })
+    const { error: sbError } = await supabase.from('chat_reads').upsert({
+      trip_id: tripId,
+      profile_id: authStore.user.id,
+      last_read_at: now
+    })
 
     if (!sbError) lastReadAt.value = now
     return !sbError
@@ -129,7 +128,8 @@ export function useChat() {
     tripId: string,
     body: string,
     replyToId?: string,
-    attachmentUrl?: string
+    attachmentUrl?: string,
+    mentionedProfileIds?: string[]
   ): Promise<ChatMessage | null> {
     const authStore = useAuthStore()
     if (!authStore.user) {
@@ -174,6 +174,23 @@ export function useChat() {
       return null
     }
 
+    // Record mentions. We insert them after the message so the FK holds, and
+    // in a separate call so a mention-write failure doesn't roll back the
+    // message. Mentions bypass mute/quiet per notifyRules so the push dispatch
+    // (Edge Function, commit #5) uses this table as its source.
+    if (
+      mentionedProfileIds &&
+      mentionedProfileIds.length > 0 &&
+      !result.queued
+    ) {
+      await supabase.from('message_mentions').insert(
+        mentionedProfileIds.map(pid => ({
+          message_id: messageId,
+          mentioned_profile: pid
+        }))
+      )
+    }
+
     // Build the optimistic/realtime-echoable message.
     const msg: ChatMessage =
       result.queued || !result.data
@@ -189,6 +206,7 @@ export function useChat() {
             created_at: nowIso,
             edited_at: null,
             deleted_at: null,
+            pinned: false,
             reactions: []
           }
         : mapRow(result.data)
@@ -198,6 +216,19 @@ export function useChat() {
       messages.value.push(msg)
     }
     return msg
+  }
+
+  async function pinMessage(id: string, pinned: boolean): Promise<boolean> {
+    const { error: sbError } = await supabase
+      .from('chat_messages')
+      .update({ pinned })
+      .eq('id', id)
+
+    if (!sbError) {
+      const msg = messages.value.find(m => m.id === id)
+      if (msg) msg.pinned = pinned
+    }
+    return !sbError
   }
 
   async function editMessage(id: string, newBody: string): Promise<boolean> {
@@ -353,7 +384,7 @@ export function useChat() {
     const { data } = await supabase
       .from('chat_messages')
       .select(`
-        id, trip_id, profile_id, body, reply_to_id, attachment_url,
+        id, trip_id, profile_id, body, reply_to_id, attachment_url, pinned,
         created_at, edited_at, deleted_at,
         profiles(display_name, avatar_url),
         chat_reactions(message_id, profile_id, emoji, created_at)
@@ -371,6 +402,7 @@ export function useChat() {
     msg.body = (row.body as string) ?? msg.body
     msg.edited_at = (row.edited_at as string | null) ?? null
     msg.deleted_at = (row.deleted_at as string | null) ?? null
+    if (typeof row.pinned === 'boolean') msg.pinned = row.pinned
   }
 
   function onReactionInsert(r: ChatReaction) {
@@ -408,6 +440,7 @@ export function useChat() {
     deleteMessage,
     react,
     unreact,
+    pinMessage,
     subscribe,
     unsubscribe,
     currentTripId: () => currentTripId
@@ -431,6 +464,7 @@ function mapRow(row: any): ChatMessage {
     created_at: row.created_at,
     edited_at: row.edited_at ?? null,
     deleted_at: row.deleted_at ?? null,
+    pinned: !!row.pinned,
     reactions: (row.chat_reactions ?? []) as ChatReaction[]
   }
 }

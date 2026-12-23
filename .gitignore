@@ -30,7 +30,11 @@ yarn-error.log*
 /gala-design-export.zip
 
 # Vendor update bundles (ZIPs + extracted folders). Specs live in-tree where needed.
+# Catches gala-update-*, gala-social-*, gala-maps-*, etc. Uses an exception
+# for gala-pocket/ (which is tracked as a reference folder in-repo).
 /gala-update-*
 /gala-update-*.zip
 /gala-social-*
 /gala-social-*.zip
+/gala-maps-*
+/gala-maps-*.zip
