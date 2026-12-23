@@ -740,7 +740,7 @@ CREATE TABLE place_notes (
   category       TEXT,
   hours          JSONB,
   hours_verified BOOLEAN DEFAULT FALSE,
-  price_centavos INT CHECK (price_centavos IS NULL OR price_centavos >= 0),
+  price_centavos BIGINT CHECK (price_centavos IS NULL OR price_centavos >= 0),
   note           TEXT,
   photo_path     TEXT,
   rating         SMALLINT CHECK (rating IS NULL OR (rating BETWEEN 1 AND 5)),

@@ -90,8 +90,9 @@ CREATE POLICY "trip_members_select" ON trip_members FOR SELECT USING (public.is_
 
 DROP POLICY IF EXISTS "trip_members_insert" ON trip_members;
 CREATE POLICY "trip_members_insert" ON trip_members FOR INSERT WITH CHECK (
-  auth.uid() IS NOT NULL AND public.trip_member_role(trip_id) IN ('owner','co-organizer')
-  OR profile_id = auth.uid()  -- joining via invite token
+  -- Organizers can add anyone; everyone can join themselves (invite flow).
+  (auth.uid() IS NOT NULL AND public.trip_member_role(trip_id) IN ('owner','co-organizer'))
+  OR profile_id = auth.uid()
 );
 
 DROP POLICY IF EXISTS "trip_members_update" ON trip_members;
@@ -709,7 +710,7 @@ CREATE POLICY "activity_comments_delete" ON activity_comments FOR DELETE
     OR EXISTS (
       SELECT 1 FROM public.audit_log a
       WHERE a.id = audit_id
-        AND public.trip_member_role(a.trip_id) IN ('owner','co_organizer')
+        AND public.trip_member_role(a.trip_id) IN ('owner','co-organizer')
     )
   );
 

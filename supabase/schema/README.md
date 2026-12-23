@@ -129,6 +129,29 @@ Authentication → URL Configuration → add every hostname the app runs under
 `https://gala.yourdomain.ph`). Without this, OAuth returns the user to a
 blank error page.
 
+### Hosting env vars (Vercel / Cloudflare Pages)
+
+The app reads these at build time and via `import.meta.env`:
+
+| Variable | Where | Value |
+|---|---|---|
+| `VITE_SUPABASE_URL` | Vercel → Settings → Environment Variables | Dashboard → Project Settings → API → Project URL |
+| `VITE_SUPABASE_ANON_KEY` | same | Dashboard → Project Settings → API → `anon` `public` key (or the newer `sb_publishable_…`) |
+| `VITE_VAPID_PUBLIC_KEY` | same | `npx web-push generate-vapid-keys` → "Public Key" |
+
+Set them for **Production + Preview + Development** environments. A redeploy
+is required after adding or changing env vars — Vercel does NOT hot-reload
+them into live deployments.
+
+Server-only secrets go to Supabase Edge Function Secrets (Dashboard →
+Project Settings → Edge Functions → Secrets), never to Vercel:
+
+| Secret | Used by |
+|---|---|
+| `VAPID_PRIVATE_KEY` + `VAPID_SUBJECT` | `send_push` edge function |
+| `ORS_API_KEY` | `route_leg` edge function (maps directions) |
+| `GEMINI_API_KEY` | `ai_proxy` edge function |
+
 ## When to change the schema
 
 Edit these files directly for an evolving dev project. For a prod app that

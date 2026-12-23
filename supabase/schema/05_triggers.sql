@@ -218,6 +218,12 @@ DECLARE
   v_uuid   UUID;
   v_sender TEXT;
 BEGIN
+  -- Skip system messages (status/card/voice/photo) — mentions only apply to
+  -- real text. Also skip NULL bodies (voice/photo rows with no transcript).
+  IF COALESCE(NEW.kind, 'text') <> 'text' OR NEW.body IS NULL THEN
+    RETURN NEW;
+  END IF;
+
   SELECT display_name INTO v_sender FROM public.profiles WHERE id = NEW.profile_id;
 
   FOR v_match IN
