@@ -37,3 +37,5 @@
 \i 026_reenable_rls.sql
 \i 027_clone_trip.sql
 \i 028_export_data.sql
+\i 029_social.sql
+\i 030_maps.sql
