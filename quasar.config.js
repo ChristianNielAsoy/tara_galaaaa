@@ -183,6 +183,82 @@ export default defineConfig((/* ctx */) => {
         // Pull in the web-push handler. The file is served statically from
         // /public so Workbox can `importScripts` it at SW install time.
         cfg.importScripts = (cfg.importScripts || []).concat(['push-sw.js'])
+
+        // 7a: bump + clear old caches on every deploy so a stale SW can't
+        // serve code paths that no longer exist in the current bundle.
+        cfg.cleanupOutdatedCaches = true
+        cfg.skipWaiting = true
+        cfg.clientsClaim = true
+
+        // 7d: deep offline reads. Runtime caches for the three read paths
+        // that make trip-day without signal usable — Supabase REST, OSM
+        // tiles, and font assets. Writes still queue via stores/offline.
+        cfg.runtimeCaching = (cfg.runtimeCaching || []).concat([
+          // Supabase REST + Storage reads. NetworkFirst so an online user
+          // always sees fresh data; the 24h cache is only a fallback for the
+          // trip-day offline scenario.
+          {
+            urlPattern: ({ url }) => /\.supabase\.co\/rest\/v1\//.test(url.href) ||
+                                     /\.supabase\.co\/storage\/v1\/object\//.test(url.href),
+            handler: 'NetworkFirst',
+            method: 'GET',
+            options: {
+              cacheName: 'gala-trip-data',
+              networkTimeoutSeconds: 4,
+              expiration: {
+                maxEntries: 400,
+                maxAgeSeconds: 24 * 60 * 60, // 24h
+              },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          // OSM raster tiles. CacheFirst with a hard cap so we respect OSM's
+          // free-tier usage policy (≤250 tiles per trip bbox is handled by
+          // the Leaflet layer; the SW cap is the safety net).
+          {
+            urlPattern: /^https:\/\/[a-c]\.tile\.openstreetmap\.org\//,
+            handler: 'CacheFirst',
+            method: 'GET',
+            options: {
+              cacheName: 'gala-osm-tiles',
+              expiration: {
+                maxEntries: 500,
+                maxAgeSeconds: 7 * 24 * 60 * 60, // 1 week
+              },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          // Google Fonts stylesheets.
+          {
+            urlPattern: /^https:\/\/fonts\.googleapis\.com\//,
+            handler: 'StaleWhileRevalidate',
+            method: 'GET',
+            options: { cacheName: 'gala-google-fonts-css' },
+          },
+          // Google Fonts actual font files.
+          {
+            urlPattern: /^https:\/\/fonts\.gstatic\.com\//,
+            handler: 'CacheFirst',
+            method: 'GET',
+            options: {
+              cacheName: 'gala-google-fonts-webfonts',
+              expiration: { maxEntries: 30, maxAgeSeconds: 365 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          // Tesseract traineddata (eng + fil) — ~5 MB total, cache on first
+          // OCR run so later receipts are instant.
+          {
+            urlPattern: /^https:\/\/tessdata\.projectnaptha\.com\//,
+            handler: 'CacheFirst',
+            method: 'GET',
+            options: {
+              cacheName: 'gala-tesseract-lang',
+              expiration: { maxEntries: 10, maxAgeSeconds: 90 * 24 * 60 * 60 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ])
       },
       // extendPWAInjectManifestOptions (cfg) {},
       // extendPWASwTsConfig (tsConfig) {}

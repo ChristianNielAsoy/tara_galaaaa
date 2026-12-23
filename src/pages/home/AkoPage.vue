@@ -243,6 +243,48 @@
 
     <div class="ako-divider" />
 
+    <!-- Export my data (CLAUDE.md hard rule 6 — portable export) -->
+    <section class="ako-section">
+      <h2 class="ako-section__title">{{ t('ako.export.title') }}</h2>
+      <p class="ako-section__subtitle">{{ t('ako.export.subtitle') }}</p>
+      <button
+        type="button"
+        class="gala-btn gala-btn--outline ako-export-btn"
+        :disabled="exporting"
+        @click="handleExport"
+      >
+        <span class="ms ms--sm" aria-hidden="true">download</span>
+        {{ exporting ? t('ako.export.building') : t('ako.export.cta') }}
+      </button>
+      <p v-if="exportError" class="ako-export-err" role="alert">{{ exportError }}</p>
+    </section>
+
+    <div class="ako-divider" />
+
+    <!-- About & legal -->
+    <section class="ako-section">
+      <h2 class="ako-section__title">{{ t('ako.legal.title') }}</h2>
+      <nav class="ako-legal-links" :aria-label="t('ako.legal.title')">
+        <router-link to="/privacy" class="ako-legal-link">
+          <span class="ms ms--sm" aria-hidden="true">privacy_tip</span>
+          {{ t('ako.legal.privacy') }}
+          <span class="ms ako-legal-link__chev" aria-hidden="true">chevron_right</span>
+        </router-link>
+        <router-link to="/terms" class="ako-legal-link">
+          <span class="ms ms--sm" aria-hidden="true">description</span>
+          {{ t('ako.legal.terms') }}
+          <span class="ms ako-legal-link__chev" aria-hidden="true">chevron_right</span>
+        </router-link>
+        <a class="ako-legal-link" href="mailto:support@gala.ph">
+          <span class="ms ms--sm" aria-hidden="true">help_outline</span>
+          {{ t('ako.legal.support') }}
+          <span class="ms ako-legal-link__chev" aria-hidden="true">open_in_new</span>
+        </a>
+      </nav>
+    </section>
+
+    <div class="ako-divider" />
+
     <!-- Sign out -->
     <section class="ako-section">
       <button
@@ -289,13 +331,30 @@
           <span>{{ t('ako.delete.acknowledge') }}</span>
         </label>
 
-        <!-- Balance-open error state with trip links -->
+        <!-- Balance-open error state. Shows every trip the user has an
+             unresolved balance in, each row deep-links into that trip's
+             Pera tab so they can mark-paid or let it go. -->
         <div v-if="deleteBlocked" class="del-blocked" role="alert">
           <p class="del-blocked__title">{{ t('ako.delete.balanceOpen') }}</p>
           <p class="del-blocked__hint">
             {{ t('ako.delete.balanceOpenHint', { n: deleteBlocked.openSettlementCount ?? 0 }) }}
           </p>
-          <router-link to="/" class="del-blocked__link">
+
+          <ul v-if="blockingTrips.length > 0" class="del-blocked__trips" role="list">
+            <li v-for="row in blockingTrips" :key="`${row.trip_id}:${row.other_id}`">
+              <router-link :to="`/trip/${row.trip_id}/pera`" class="del-blocked__trip">
+                <span class="del-blocked__trip-name">{{ row.trip_name }}</span>
+                <span class="del-blocked__trip-sub">
+                  {{ row.net_centavos > 0
+                    ? t('ako.openWith.youOwe', { name: row.other_name })
+                    : t('ako.openWith.owesYou', { name: row.other_name }) }}
+                </span>
+                <span class="ms del-blocked__chev" aria-hidden="true">chevron_right</span>
+              </router-link>
+            </li>
+          </ul>
+
+          <router-link v-else to="/" class="del-blocked__link">
             {{ t('ako.delete.goHome') }}
           </router-link>
         </div>
@@ -388,7 +447,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, nextTick } from 'vue'
+import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -403,7 +462,7 @@ import { formatPHP } from '@/composables/useCurrency'
 const { t, locale } = useI18n()
 const router = useRouter()
 const authStore = useAuthStore()
-const { handles, loadingHandles, loadHandles, updateName, addHandle, deleteHandle, requestAccountDeletion } = useProfile()
+const { handles, loadingHandles, loadHandles, updateName, addHandle, deleteHandle, requestAccountDeletion, exportMyData } = useProfile()
 
 const editingName = ref(false)
 const nameValue = ref('')
@@ -421,6 +480,15 @@ const deleting = ref(false)
 const deleteGenericError = ref('')
 interface DeleteBlocked { openSettlementCount?: number }
 const deleteBlocked = ref<DeleteBlocked | null>(null)
+
+// 7b: the delete sheet's balance-open error renders a tap-to-navigate list
+// of the specific trips that are blocking. Reuse `openBalances` so there is
+// one source of truth and the list is already pre-fetched on mount.
+const blockingTrips = computed(() => openBalances.value)
+
+// ── Export my data (7b — CLAUDE.md hard rule 6) ───────────────────────
+const exporting = ref(false)
+const exportError = ref('')
 
 const newHandle = reactive<{ method: PaymentHandle['method']; number: string; isDefault: boolean }>({
   method: 'gcash',
@@ -567,6 +635,37 @@ async function saveNameEdit() {
   await updateName(nameValue.value)
   savingName.value = false
   editingName.value = false
+}
+
+// ── Export my data ────────────────────────────────────────────────────
+// Server-side RPC does the aggregation (profile + handles + every trip
+// bundle + ai_usage + push_subscriptions). We just wrap the returned
+// JSON string in a Blob + download anchor.
+async function handleExport() {
+  exporting.value = true
+  exportError.value = ''
+
+  try {
+    const json = await exportMyData()
+    if (!json) {
+      exportError.value = t('ako.export.error')
+      return
+    }
+    const blob = new Blob([json], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    const today = new Date().toISOString().slice(0, 10)
+    a.href = url
+    a.download = `gala-export-${today}.json`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  } catch (e) {
+    exportError.value = (e as Error).message || t('ako.export.error')
+  } finally {
+    exporting.value = false
+  }
 }
 
 async function handleSignOut() {
@@ -974,6 +1073,100 @@ function setLocale(lang: string) {
     min-height: 32px;
     display: inline-flex;
     align-items: center;
+  }
+
+  &__trips {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__trip {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 8px;
+    align-items: center;
+    padding: 8px 10px;
+    background: #fff;
+    border: 1px solid var(--gala-card-border);
+    border-radius: 8px;
+    min-height: 56px;
+    text-decoration: none;
+    color: var(--gala-tinta);
+
+    &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  }
+
+  &__trip-name {
+    font-weight: 700;
+    font-size: 0.875rem;
+    grid-column: 1;
+  }
+
+  &__trip-sub {
+    font-size: 0.75rem;
+    color: var(--gala-muted);
+    grid-column: 1;
+  }
+
+  &__chev {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    color: var(--gala-muted);
+    font-size: 20px !important;
+  }
+}
+
+// ── 7b: Export my data ──────────────────────────────────────────────────
+.ako-export-btn {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  .ms { color: inherit; }
+}
+
+.ako-export-err {
+  font-size: 0.8125rem;
+  color: var(--gala-danger-text);
+  margin: 0;
+}
+
+// ── 7b: About & legal ──────────────────────────────────────────────────
+.ako-legal-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ako-legal-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 2px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--gala-tinta);
+  text-decoration: none;
+  border-bottom: 1px solid var(--gala-card-border);
+  -webkit-tap-highlight-color: transparent;
+
+  &:last-child { border-bottom: none; }
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+
+  .ms { color: var(--gala-dagat); }
+
+  &__chev {
+    margin-left: auto;
+    color: var(--gala-muted);
+    font-size: 20px !important;
   }
 }
 

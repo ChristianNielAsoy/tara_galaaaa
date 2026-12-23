@@ -90,9 +90,12 @@
    For AI: get a free Gemini key at https://aistudio.google.com/apikey and
    `supabase secrets set GEMINI_API_KEY=<key>`.
 2. Run all migrations in order in Supabase SQL Editor:
-   - `000_run_all.sql` (runs 001–005 + 007–021 + 023–025 in sequence) OR run each manually
-   - `006_disable_rls_dev.sql` (dev only — disables RLS on all tables including
-     push/docs/rooms/rides/templates/ai_usage)
+   - **Prod path:** `000_run_all.sql` (runs 001–005 + 007–021 + 023–028 in order,
+     ending with `026_reenable_rls.sql` so the install lands with RLS ON).
+   - **Dev path (local Supabase only):** run `000_run_all.sql` first, then
+     `006_disable_rls_dev.sql` to drop into the anon-only workflow that
+     `boot/auth.ts` expects. To re-harden: re-run `026_reenable_rls.sql`
+     (idempotent).
    - `022_push_triggers.sql` — **OPT-IN, run last**, only after enabling the
      `pg_net` extension and setting `gala.send_push_url` + `gala.service_role_key`
      DB settings (see migration header).

@@ -178,7 +178,28 @@
 
         <p v-if="exportMsg" class="recap-export-msg" role="status">{{ exportMsg }}</p>
       </section>
+
+      <!-- 7e: Clone this trip — same members, same places, fresh dates. -->
+      <section class="recap-exports">
+        <h2 class="recap-section__heading">{{ t('clone.sectionTitle') }}</h2>
+        <p class="recap-export-note">{{ t('clone.sectionHint') }}</p>
+        <button
+          type="button"
+          class="recap-export-btn recap-export-btn--wide"
+          @click="showCloneSheet = true"
+        >
+          <span class="ms ms--sm" aria-hidden="true">content_copy</span>
+          {{ t('clone.cta') }}
+        </button>
+      </section>
     </template>
+
+    <CloneTripSheet
+      v-if="tripName"
+      v-model="showCloneSheet"
+      :source-trip-id="tripId"
+      :source-name="tripName"
+    />
   </q-page>
 </template>
 
@@ -191,6 +212,7 @@ import { useMembers } from '@/composables/useMembers'
 import { useTrips } from '@/composables/useTrips'
 import { usePlan } from '@/composables/usePlan'
 import { formatPHP } from '@/composables/useCurrency'
+import CloneTripSheet from '@/components/CloneTripSheet.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -205,6 +227,7 @@ const loading = ref(true)
 const error = ref('')
 const tripName = ref('')
 const exporting = ref(false)
+const showCloneSheet = ref(false)
 const exportMsg = ref('')
 let exportMsgTimer: ReturnType<typeof setTimeout> | null = null
 

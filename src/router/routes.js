@@ -47,6 +47,18 @@ const routes = [
     component: () => import('@/pages/JoinPage.vue'),
   },
 
+  // ─── Legal (public, no tab bar) ───────────────────────────────────────
+  // Linked from Ako "About & legal" and from the splash footer. Both pages
+  // read bundled markdown — no runtime fetch, works offline.
+  {
+    path: '/privacy',
+    component: () => import('@/pages/legal/PrivacyPage.vue'),
+  },
+  {
+    path: '/terms',
+    component: () => import('@/pages/legal/TermsPage.vue'),
+  },
+
   // ─── 404 ─────────────────────────────────────────────────────────────────
   {
     path: '/:catchAll(.*)*',

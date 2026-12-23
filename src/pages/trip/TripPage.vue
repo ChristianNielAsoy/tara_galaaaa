@@ -401,6 +401,7 @@ import { useMembers } from '@/composables/useMembers'
 import type { Member } from '@/composables/useMembers'
 import { useLocation } from '@/composables/useLocation'
 import { usePush } from '@/composables/usePush'
+import { preCacheTrip } from '@/composables/useTripPrecache'
 import { supabase } from '@/boot/supabase'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import DecideStage from '@/components/stage/DecideStage.vue'
@@ -556,6 +557,11 @@ async function doToggleMute(e: Event) {
 onMounted(async () => {
   await loadAll()
   await loadTripMute()
+  // 7d: warm the deep-offline cache for this trip in the background. Pulls
+  // places, itinerary, members, recent chat + docs — the dataset trip-day
+  // needs when signal drops. Fires once per session per trip; safe to call
+  // concurrently with the first-paint loads above.
+  void preCacheTrip(tripId)
 })
 
 // Re-sync permissions toggle when trip loads

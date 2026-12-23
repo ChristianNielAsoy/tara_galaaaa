@@ -1,22 +1,24 @@
 <template>
-  <router-view />
+  <ErrorBoundary>
+    <router-view />
+  </ErrorBoundary>
 
-  <!-- Offline queue indicator — pinned above all layouts. Shows while the
-       queue has pending writes or is actively flushing. Hidden otherwise. -->
+  <!-- Offline / sync chip — pinned above all layouts. Shows while the
+       queue has pending writes, is actively flushing, OR when we're
+       offline and reading from cache. One component, three variants. -->
   <transition name="offline-chip">
     <div
       v-if="showChip"
       class="offline-chip"
+      :class="{ 'offline-chip--cached': cachedOnly }"
       role="status"
       :aria-live="offline.flushing ? 'polite' : 'off'"
     >
       <span class="ms ms--sm offline-chip__icon" aria-hidden="true">
-        {{ offline.isOnline ? 'sync' : 'cloud_off' }}
+        {{ offline.isOnline ? 'sync' : (cachedOnly ? 'cloud_download' : 'cloud_off') }}
       </span>
       <span class="offline-chip__text">
-        {{ offline.isOnline
-          ? t('offline.syncing', { n: offline.queueLength })
-          : t('offline.offlineN', { n: offline.queueLength }) }}
+        {{ chipLabel }}
       </span>
     </div>
   </transition>
@@ -27,12 +29,31 @@ import { computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useOfflineStore } from '@/stores/offline'
+import ErrorBoundary from '@/components/ErrorBoundary.vue'
 
 const { t } = useI18n()
 const offline = useOfflineStore()
 const router = useRouter()
 
-const showChip = computed(() => offline.hasPending || offline.flushing)
+// 7d: "cached" variant fires when the app is offline but has nothing to
+// flush — the user is reading SW-cached trip data, not writing. Hide on
+// first boot (no useful cache yet) by requiring a trip-page route.
+const cachedOnly = computed(
+  () =>
+    !offline.isOnline &&
+    !offline.hasPending &&
+    router.currentRoute.value.path.startsWith('/trip/'),
+)
+
+const showChip = computed(
+  () => offline.hasPending || offline.flushing || cachedOnly.value,
+)
+
+const chipLabel = computed(() => {
+  if (offline.isOnline) return t('offline.syncing', { n: offline.queueLength })
+  if (cachedOnly.value) return t('offline.cached')
+  return t('offline.offlineN', { n: offline.queueLength })
+})
 
 // Service worker push → navigate. The push-sw.js handler forwards a
 // `push-navigate` message with the deep-link URL when a notification is
@@ -79,9 +100,20 @@ onBeforeUnmount(() => {
   max-width: calc(100% - 32px);
   pointer-events: none;
 
+  &--cached {
+    background: var(--gala-dagat);
+  }
+
   &__icon {
     color: var(--gala-araw);
     animation: offline-spin 1.8s linear infinite;
+  }
+
+  // Cached-read variant should look passive (no spin, no accent) so it
+  // doesn't shout "sync in progress" when nothing is actually syncing.
+  &--cached .offline-chip__icon {
+    color: var(--gala-papel);
+    animation: none;
   }
 
   &__text {

@@ -19,6 +19,8 @@
     "lint:check": "oxfmt --check && oxlint",
     "dev": "quasar dev",
     "build": "quasar build",
+    "bundle:check": "vite-bundle-visualizer --template treemap -o dist/bundle-stats.html",
+    "size:check": "size-limit",
     "postinstall": "quasar prepare --silent"
   },
   "dependencies": {
@@ -28,6 +30,7 @@
     "idb-keyval": "^6.3.0",
     "jspdf": "2.5.2",
     "leaflet": "1.9.4",
+    "marked": "^14.1.3",
     "pinia": "^4.1.1",
     "qrcode": "^1.5.4",
     "quasar": "^2.36.0",
@@ -38,13 +41,16 @@
   },
   "devDependencies": {
     "@quasar/app-vite": "^3.10.4",
+    "@size-limit/file": "^11.1.6",
     "@types/qrcode": "^1.5.5",
     "autoprefixer": "^10.4.27",
     "happy-dom": "^21.0.4",
     "oxfmt": "^0.x",
     "oxlint": "^1.x",
     "postcss": "^8.5.8",
+    "size-limit": "^11.1.6",
     "typescript": "^7.1.2",
+    "vite-bundle-visualizer": "^1.2.1",
     "vitest": "^5.1.2"
   },
   "engines": {

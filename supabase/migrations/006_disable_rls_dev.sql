@@ -1,5 +1,18 @@
--- DEV ONLY — disable RLS on all tables for local testing
--- Re-enable before shipping: run 003_policies.sql again (ALTER TABLE ... ENABLE ROW LEVEL SECURITY)
+-- ╔══════════════════════════════════════════════════════════════════════════╗
+-- ║  !!  DEV ONLY — DO NOT APPLY TO PRODUCTION  !!                           ║
+-- ║                                                                          ║
+-- ║  This file is DELIBERATELY excluded from 000_run_all.sql so a prod       ║
+-- ║  install never runs it by accident. Running it against a shared database ║
+-- ║  turns every trip into a public dataset — CLAUDE.md hard rule 4 breaks   ║
+-- ║  the moment a single row loses its RLS.                                  ║
+-- ║                                                                          ║
+-- ║  Use this file ONLY on your local Supabase project, when you need the    ║
+-- ║  anon-only dev workflow (`boot/auth.ts` autosigns in anonymously; no     ║
+-- ║  real auth session exists, so RLS would reject every query).             ║
+-- ║                                                                          ║
+-- ║  To re-harden dev afterwards: run 003_policies.sql + 007_fix_trigger.sql ║
+-- ║  + 026_reenable_rls.sql in that order. 026 is idempotent.                ║
+-- ╚══════════════════════════════════════════════════════════════════════════╝
 
 ALTER TABLE profiles          DISABLE ROW LEVEL SECURITY;
 ALTER TABLE barkadas          DISABLE ROW LEVEL SECURITY;

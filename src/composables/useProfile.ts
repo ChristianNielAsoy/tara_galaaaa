@@ -83,6 +83,15 @@ export function useProfile() {
     await loadHandles()
   }
 
+  // Phase 7b — server-side JSON export. UI session wraps the returned string
+  // in a Blob + download anchor. Filename convention: `gala-export-YYYY-MM-DD.json`.
+  // Rejects if not signed in; otherwise returns a stringified JSONB blob.
+  async function exportMyData(): Promise<string | null> {
+    const { data, error } = await supabase.rpc('export_my_data')
+    if (error || !data) return null
+    return JSON.stringify(data, null, 2)
+  }
+
   async function requestAccountDeletion(): Promise<AccountDeletionResult> {
     const { data, error } = await supabase.rpc('request_account_deletion')
     if (error) {
@@ -110,6 +119,7 @@ export function useProfile() {
     updateName,
     addHandle,
     deleteHandle,
+    exportMyData,
     requestAccountDeletion,
   }
 }
