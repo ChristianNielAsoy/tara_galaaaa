@@ -1,6 +1,7 @@
 # First prompt for Claude Code
 
 Setup before pasting (in your new empty repo):
+
 1. Copy `CLAUDE.md`, `TODO.md`, `UX_AUDIT.md`, `DESIGN_GAPS.md` into the repo root (`USABILITY_TEST.md` is optional, parked).
 2. Copy `quasar.variables.scss` to `src/css/` after Quasar is scaffolded (or let Claude Code do it).
 3. Put the exported design project in `design/` (the folder containing `project/`).

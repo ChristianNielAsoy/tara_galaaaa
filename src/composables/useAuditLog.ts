@@ -15,7 +15,10 @@ export function useAuditLog() {
   const loading = ref(false)
   const error = ref('')
 
-  async function listAuditLog(entityId: string, entityType = 'expense'): Promise<void> {
+  async function listAuditLog(
+    entityId: string,
+    entityType = 'expense'
+  ): Promise<void> {
     loading.value = true
     error.value = ''
 
@@ -28,15 +31,18 @@ export function useAuditLog() {
 
     loading.value = false
 
-    if (sbError) { error.value = sbError.message; return }
+    if (sbError) {
+      error.value = sbError.message
+      return
+    }
 
-    entries.value = (data ?? []).map((row) => ({
+    entries.value = (data ?? []).map(row => ({
       id: row.id as string,
       action: row.action as AuditEntry['action'],
       changedAt: row.created_at as string,
       changedBy: (row.changed_by as string | null) ?? null,
       oldValue: (row.old_value as Record<string, unknown> | null) ?? null,
-      newValue: (row.new_value as Record<string, unknown> | null) ?? null,
+      newValue: (row.new_value as Record<string, unknown> | null) ?? null
     }))
   }
 

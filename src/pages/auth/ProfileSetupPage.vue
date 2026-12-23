@@ -9,7 +9,9 @@
         <p class="auth-card__subtitle">{{ t('auth.setup.subtitle') }}</p>
 
         <div class="auth-field">
-          <label class="auth-label" for="display-name">{{ t('auth.setup.name') }}</label>
+          <label class="auth-label" for="display-name">{{
+            t('auth.setup.name')
+          }}</label>
           <input
             id="display-name"
             v-model="displayName"

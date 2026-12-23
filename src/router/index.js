@@ -3,7 +3,7 @@ import {
   createMemoryHistory,
   createRouter,
   createWebHashHistory,
-  createWebHistory,
+  createWebHistory
 } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import routes from './routes.js'
@@ -18,12 +18,12 @@ export default defineRouter(() => {
   const Router = createRouter({
     scrollBehavior: () => ({ left: 0, top: 0 }),
     routes,
-    history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE),
+    history: createHistory(import.meta.env.QUASAR_VUE_ROUTER_BASE)
   })
 
   // Auth guard: routes with meta.requiresAuth need a signed-in user.
   // Public routes (/auth/*, /join/:token, 404) pass through.
-  Router.beforeEach((to) => {
+  Router.beforeEach(to => {
     const authStore = useAuthStore()
     if (to.meta?.requiresAuth && !authStore.user) {
       return { path: '/auth/sign-in', query: { redirect: to.fullPath } }

@@ -1,5 +1,8 @@
 <template>
-  <q-dialog :model-value="modelValue" position="bottom" @update:model-value="emit('update:modelValue', $event)">
+  <q-dialog
+    :model-value="modelValue"
+    @update:model-value="emit('update:modelValue', $event)"
+  >
     <div class="mp-sheet" role="dialog" :aria-label="t('settle.partial.title')">
       <div class="mp-sheet__handle" aria-hidden="true" />
 
@@ -7,10 +10,14 @@
       <div class="mp-head">
         <MemberAvatar :name="toName" size="md" aria-hidden="true" />
         <div class="mp-head__info">
-          <p class="mp-head__title">{{ t('settle.partial.payTo', { name: toName }) }}</p>
+          <p class="mp-head__title">{{
+            t('settle.partial.payTo', { name: toName })
+          }}</p>
           <p v-if="settlement" class="mp-head__owes">
             {{ t('settle.partial.youOwe') }}
-            <span class="mp-head__amount">{{ formatPHP(settlement.amount_centavos) }}</span>
+            <span class="mp-head__amount">{{
+              formatPHP(settlement.amount_centavos)
+            }}</span>
           </p>
         </div>
       </div>
@@ -22,7 +29,11 @@
       <p class="mp-amount">{{ formatPHP(payCentavos) }}</p>
 
       <!-- Quick pick chips -->
-      <div class="mp-chips" role="group" :aria-label="t('settle.partial.quickPick')">
+      <div
+        class="mp-chips"
+        role="group"
+        :aria-label="t('settle.partial.quickPick')"
+      >
         <button
           type="button"
           class="mp-chip"
@@ -44,7 +55,9 @@
       </div>
 
       <!-- Manual input -->
-      <label class="mp-label" for="mp-amount">{{ t('settle.partial.customAmount') }}</label>
+      <label class="mp-label" for="mp-amount">{{
+        t('settle.partial.customAmount')
+      }}</label>
       <input
         id="mp-amount"
         v-model.number="payPesos"
@@ -61,11 +74,20 @@
       <!-- Progress preview -->
       <div v-if="settlement && payCentavos < fullCentavos" class="mp-preview">
         <div class="mp-preview__bar">
-          <div class="mp-preview__fill" :style="{ width: `${(payCentavos / fullCentavos) * 100}%` }" />
+          <div
+            class="mp-preview__fill"
+            :style="{ width: `${(payCentavos / fullCentavos) * 100}%` }"
+          />
         </div>
         <div class="mp-preview__labels">
-          <span>{{ t('settle.partial.nowLabel') }} <b>{{ formatPHP(payCentavos) }}</b></span>
-          <span>{{ t('settle.partial.stillOpen') }} <b>{{ formatPHP(remainingCentavos) }}</b></span>
+          <span
+            >{{ t('settle.partial.nowLabel') }}
+            <b>{{ formatPHP(payCentavos) }}</b></span
+          >
+          <span
+            >{{ t('settle.partial.stillOpen') }}
+            <b>{{ formatPHP(remainingCentavos) }}</b></span
+          >
         </div>
       </div>
 
@@ -78,7 +100,11 @@
         :disabled="!canConfirm || saving"
         @click="doConfirm"
       >
-        {{ saving ? t('pera.addExpense.saving') : t('settle.partial.confirmCta', { amount: formatPHP(payCentavos) }) }}
+        {{
+          saving
+            ? t('pera.addExpense.saving')
+            : t('settle.partial.confirmCta', { amount: formatPHP(payCentavos) })
+        }}
       </button>
       <button
         type="button"
@@ -121,14 +147,23 @@ const payError = ref('')
 
 const toName = computed(() => {
   if (!props.settlement) return '?'
-  return props.members.find((m) => m.profile_id === props.settlement!.to_id)?.display_name ?? '?'
+  return (
+    props.members.find(m => m.profile_id === props.settlement!.to_id)
+      ?.display_name ?? '?'
+  )
 })
 
 const fullCentavos = computed(() => props.settlement?.amount_centavos ?? 0)
 const halfCentavos = computed(() => Math.round(fullCentavos.value / 2))
-const payCentavos = computed(() => Math.max(0, Math.round((payPesos.value || 0) * 100)))
-const remainingCentavos = computed(() => Math.max(0, fullCentavos.value - payCentavos.value))
-const canConfirm = computed(() => payCentavos.value > 0 && payCentavos.value <= fullCentavos.value)
+const payCentavos = computed(() =>
+  Math.max(0, Math.round((payPesos.value || 0) * 100))
+)
+const remainingCentavos = computed(() =>
+  Math.max(0, fullCentavos.value - payCentavos.value)
+)
+const canConfirm = computed(
+  () => payCentavos.value > 0 && payCentavos.value <= fullCentavos.value
+)
 
 watch(
   () => [props.modelValue, props.settlement] as const,
@@ -138,7 +173,7 @@ watch(
     quickChoice.value = 'full'
     if (s) payPesos.value = Math.round(s.amount_centavos / 100)
   },
-  { immediate: true },
+  { immediate: true }
 )
 
 function setQuick(choice: 'half' | 'full') {
@@ -162,28 +197,41 @@ async function doConfirm() {
       .update({ status: 'paid', paid_at: now })
       .eq('id', props.settlement.id)
     saving.value = false
-    if (error) { payError.value = t('settle.markPaidError'); return }
+    if (error) {
+      payError.value = t('settle.markPaidError')
+      return
+    }
   } else {
     // Partial payment: original stays pending with reduced amount; insert a
     // child settlement with the paid portion so verify can run against it.
     const parentId = props.settlement.id
     const newParentAmount = fullCentavos.value - payCentavos.value
     const [childErr, parentErr] = await Promise.all([
-      supabase.from('settlements').insert({
-        trip_id: props.settlement.trip_id,
-        from_id: props.settlement.from_id,
-        to_id: props.settlement.to_id,
-        amount_centavos: payCentavos.value,
-        status: 'paid',
-        paid_at: now,
-        partial_of: parentId,
-      }).then((r) => r.error),
-      supabase.from('settlements').update({
-        amount_centavos: newParentAmount,
-      }).eq('id', parentId).then((r) => r.error),
+      supabase
+        .from('settlements')
+        .insert({
+          trip_id: props.settlement.trip_id,
+          from_id: props.settlement.from_id,
+          to_id: props.settlement.to_id,
+          amount_centavos: payCentavos.value,
+          status: 'paid',
+          paid_at: now,
+          partial_of: parentId
+        })
+        .then(r => r.error),
+      supabase
+        .from('settlements')
+        .update({
+          amount_centavos: newParentAmount
+        })
+        .eq('id', parentId)
+        .then(r => r.error)
     ])
     saving.value = false
-    if (childErr || parentErr) { payError.value = t('settle.partial.saveError'); return }
+    if (childErr || parentErr) {
+      payError.value = t('settle.partial.saveError')
+      return
+    }
   }
 
   emit('saved')
@@ -194,7 +242,7 @@ async function doConfirm() {
 <style scoped lang="scss">
 .mp-sheet {
   width: 100%;
-  border-radius: 22px 22px 0 0 !important;
+  border-radius: 22px !important;
   padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   background: var(--gala-papel);
   display: flex;
@@ -225,7 +273,10 @@ async function doConfirm() {
   box-shadow: 3px 3px 0 var(--gala-araw);
   padding: 14px;
 
-  &__info { flex: 1; min-width: 0; }
+  &__info {
+    flex: 1;
+    min-width: 0;
+  }
 
   &__title {
     font-family: var(--gala-font-ui);
@@ -300,7 +351,10 @@ async function doConfirm() {
     font-weight: 700;
   }
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 // ── Manual input ──────────────────────────────────────────────────────────
@@ -324,7 +378,11 @@ async function doConfirm() {
   background: #fff;
   box-sizing: border-box;
 
-  &:focus { outline: 2px solid var(--gala-dagat); outline-offset: -2px; border-color: transparent; }
+  &:focus {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: -2px;
+    border-color: transparent;
+  }
 }
 
 // ── Preview ───────────────────────────────────────────────────────────────
@@ -354,7 +412,11 @@ async function doConfirm() {
     font-size: 0.75rem;
     color: var(--gala-muted);
 
-    b { font-family: var(--gala-font-money); color: var(--gala-tinta); font-weight: 600; }
+    b {
+      font-family: var(--gala-font-money);
+      color: var(--gala-tinta);
+      font-weight: 600;
+    }
   }
 }
 

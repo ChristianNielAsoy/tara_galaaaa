@@ -39,7 +39,7 @@ export function useTrips() {
         `trip:trips(
           id, name, destination, currency, status, stage, created_at,
           trip_members(profile_id, profiles(display_name, avatar_url))
-        )`,
+        )`
       )
       .eq('profile_id', authStore.user.id)
       .eq('is_active', true)
@@ -52,15 +52,18 @@ export function useTrips() {
     }
 
     trips.value = (data ?? [])
-      .map((row) => row.trip as unknown as Trip)
+      .map(row => row.trip as unknown as Trip)
       .filter(Boolean)
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .sort(
+        (a, b) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      )
   }
 
   async function createTrip(
     name: string,
     destination: string,
-    currency: string,
+    currency: string
   ): Promise<Trip | null> {
     const authStore = useAuthStore()
     createError.value = ''
@@ -86,7 +89,7 @@ export function useTrips() {
         name: name.trim(),
         destination: destination.trim() || null,
         currency,
-        owner_id: authStore.user.id,
+        owner_id: authStore.user.id
       })
       .select()
       .single()
@@ -99,13 +102,16 @@ export function useTrips() {
     const { error: memberError } = await supabase.from('trip_members').insert({
       trip_id: trip.id,
       profile_id: authStore.user.id,
-      role: 'owner',
+      role: 'owner'
     })
 
     if (memberError) {
       // Trip row was created but the owner membership failed — mark it deleted
       // so it doesn't become an orphaned/inaccessible trip.
-      await supabase.from('trips').update({ status: 'deleted' }).eq('id', trip.id)
+      await supabase
+        .from('trips')
+        .update({ status: 'deleted' })
+        .eq('id', trip.id)
       createError.value = 'Could not join trip as owner. Try again.'
       return null
     }
@@ -118,7 +124,7 @@ export function useTrips() {
       .from('trips')
       .select(
         `id, name, destination, currency, status, stage, join_token, created_at,
-         trip_members(profile_id, profiles(display_name, avatar_url))`,
+         trip_members(profile_id, profiles(display_name, avatar_url))`
       )
       .eq('id', id)
       .single()
@@ -129,7 +135,7 @@ export function useTrips() {
 
   async function updateTrip(
     id: string,
-    updates: Partial<Pick<Trip, 'name' | 'destination' | 'currency' | 'stage'>>,
+    updates: Partial<Pick<Trip, 'name' | 'destination' | 'currency' | 'stage'>>
   ): Promise<boolean> {
     const { error: sbError } = await supabase
       .from('trips')
@@ -144,7 +150,7 @@ export function useTrips() {
       .update({ status: 'archived', updated_at: new Date().toISOString() })
       .eq('id', id)
     if (!sbError) {
-      trips.value = trips.value.filter((t) => t.id !== id)
+      trips.value = trips.value.filter(t => t.id !== id)
     }
     return !sbError
   }
@@ -175,10 +181,16 @@ export function useTrips() {
   // ─── OWNERSHIP HANDOVER ────────────────────────────────────────────────────
 
   // Sets trips.pending_owner_id. The new owner calls acceptHandover to finalise.
-  async function proposeHandover(id: string, newOwnerId: string): Promise<boolean> {
+  async function proposeHandover(
+    id: string,
+    newOwnerId: string
+  ): Promise<boolean> {
     const { error: sbError } = await supabase
       .from('trips')
-      .update({ pending_owner_id: newOwnerId, updated_at: new Date().toISOString() })
+      .update({
+        pending_owner_id: newOwnerId,
+        updated_at: new Date().toISOString()
+      })
       .eq('id', id)
     return !sbError
   }
@@ -195,7 +207,8 @@ export function useTrips() {
       .eq('id', id)
       .single()
 
-    if (!currentTrip || currentTrip.pending_owner_id !== authStore.user.id) return false
+    if (!currentTrip || currentTrip.pending_owner_id !== authStore.user.id)
+      return false
 
     const prevOwnerId = currentTrip.owner_id
 
@@ -203,21 +216,25 @@ export function useTrips() {
     const [tripErr, prevErr, newErr] = await Promise.all([
       supabase
         .from('trips')
-        .update({ owner_id: authStore.user.id, pending_owner_id: null, updated_at: new Date().toISOString() })
+        .update({
+          owner_id: authStore.user.id,
+          pending_owner_id: null,
+          updated_at: new Date().toISOString()
+        })
         .eq('id', id)
-        .then((r) => r.error),
+        .then(r => r.error),
       supabase
         .from('trip_members')
         .update({ role: 'co-organizer' })
         .eq('trip_id', id)
         .eq('profile_id', prevOwnerId)
-        .then((r) => r.error),
+        .then(r => r.error),
       supabase
         .from('trip_members')
         .update({ role: 'owner' })
         .eq('trip_id', id)
         .eq('profile_id', authStore.user.id)
-        .then((r) => r.error),
+        .then(r => r.error)
     ])
 
     return !tripErr && !prevErr && !newErr
@@ -246,6 +263,6 @@ export function useTrips() {
     regenerateJoinToken,
     proposeHandover,
     acceptHandover,
-    declineHandover,
+    declineHandover
   }
 }

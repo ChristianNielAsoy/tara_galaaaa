@@ -54,7 +54,11 @@ export function useRides() {
 
     loading.value = false
 
-    if (sbError) { error.value = sbError.message; rides.value = []; return }
+    if (sbError) {
+      error.value = sbError.message
+      rides.value = []
+      return
+    }
     rides.value = (data ?? []).map(mapRide)
   }
 
@@ -67,7 +71,7 @@ export function useRides() {
       departureTime?: string | null
       notes?: string | null
       sortOrder?: number
-    } = {},
+    } = {}
   ): Promise<TripRide | null> {
     const row = {
       trip_id: tripId,
@@ -76,7 +80,7 @@ export function useRides() {
       capacity: opts.capacity ?? null,
       departure_time: opts.departureTime ?? null,
       notes: opts.notes?.trim() || null,
-      sort_order: opts.sortOrder ?? 0,
+      sort_order: opts.sortOrder ?? 0
     }
 
     const { data, error: sbError } = await supabase
@@ -93,7 +97,10 @@ export function useRides() {
       `)
       .single()
 
-    if (sbError || !data) { error.value = sbError?.message ?? ''; return null }
+    if (sbError || !data) {
+      error.value = sbError?.message ?? ''
+      return null
+    }
 
     const ride = mapRide(data)
     rides.value.push(ride)
@@ -102,13 +109,25 @@ export function useRides() {
 
   async function updateRide(
     id: string,
-    updates: Partial<Pick<TripRide, 'label' | 'driver_profile_id' | 'capacity' | 'departure_time' | 'notes' | 'sort_order'>>,
+    updates: Partial<
+      Pick<
+        TripRide,
+        | 'label'
+        | 'driver_profile_id'
+        | 'capacity'
+        | 'departure_time'
+        | 'notes'
+        | 'sort_order'
+      >
+    >
   ): Promise<boolean> {
     const patch: Record<string, unknown> = {}
     if (updates.label !== undefined) patch.label = updates.label.trim()
-    if (updates.driver_profile_id !== undefined) patch.driver_profile_id = updates.driver_profile_id
+    if (updates.driver_profile_id !== undefined)
+      patch.driver_profile_id = updates.driver_profile_id
     if (updates.capacity !== undefined) patch.capacity = updates.capacity
-    if (updates.departure_time !== undefined) patch.departure_time = updates.departure_time
+    if (updates.departure_time !== undefined)
+      patch.departure_time = updates.departure_time
     if (updates.notes !== undefined) patch.notes = updates.notes?.trim() || null
     if (updates.sort_order !== undefined) patch.sort_order = updates.sort_order
 
@@ -117,9 +136,12 @@ export function useRides() {
       .update(patch)
       .eq('id', id)
 
-    if (sbError) { error.value = sbError.message; return false }
+    if (sbError) {
+      error.value = sbError.message
+      return false
+    }
 
-    const ride = rides.value.find((r) => r.id === id)
+    const ride = rides.value.find(r => r.id === id)
     if (ride) Object.assign(ride, patch)
     return true
   }
@@ -130,13 +152,16 @@ export function useRides() {
       .delete()
       .eq('id', id)
 
-    if (sbError) { error.value = sbError.message; return false }
-    rides.value = rides.value.filter((r) => r.id !== id)
+    if (sbError) {
+      error.value = sbError.message
+      return false
+    }
+    rides.value = rides.value.filter(r => r.id !== id)
     return true
   }
 
   function checkCapacity(rideId: string): CapacityCheck {
-    const ride = rides.value.find((r) => r.id === rideId)
+    const ride = rides.value.find(r => r.id === rideId)
     if (!ride || ride.capacity == null) return { ok: true }
     const passengers = ride.assignments.length
     if (passengers >= ride.capacity) {
@@ -145,31 +170,50 @@ export function useRides() {
     return { ok: true }
   }
 
-  async function assignPassenger(rideId: string, profileId: string): Promise<boolean> {
+  async function assignPassenger(
+    rideId: string,
+    profileId: string
+  ): Promise<boolean> {
     const { error: sbError } = await supabase
       .from('trip_ride_assignments')
       .insert({ ride_id: rideId, profile_id: profileId })
 
-    if (sbError) { error.value = sbError.message; return false }
+    if (sbError) {
+      error.value = sbError.message
+      return false
+    }
 
-    const ride = rides.value.find((r) => r.id === rideId)
-    if (ride && !ride.assignments.some((a) => a.profile_id === profileId)) {
-      ride.assignments.push({ profile_id: profileId, display_name: '', avatar_url: null })
+    const ride = rides.value.find(r => r.id === rideId)
+    if (ride && !ride.assignments.some(a => a.profile_id === profileId)) {
+      ride.assignments.push({
+        profile_id: profileId,
+        display_name: '',
+        avatar_url: null
+      })
     }
     return true
   }
 
-  async function unassignPassenger(rideId: string, profileId: string): Promise<boolean> {
+  async function unassignPassenger(
+    rideId: string,
+    profileId: string
+  ): Promise<boolean> {
     const { error: sbError } = await supabase
       .from('trip_ride_assignments')
       .delete()
       .eq('ride_id', rideId)
       .eq('profile_id', profileId)
 
-    if (sbError) { error.value = sbError.message; return false }
+    if (sbError) {
+      error.value = sbError.message
+      return false
+    }
 
-    const ride = rides.value.find((r) => r.id === rideId)
-    if (ride) ride.assignments = ride.assignments.filter((a) => a.profile_id !== profileId)
+    const ride = rides.value.find(r => r.id === rideId)
+    if (ride)
+      ride.assignments = ride.assignments.filter(
+        a => a.profile_id !== profileId
+      )
     return true
   }
 
@@ -178,7 +222,7 @@ export function useRides() {
     for (const r of rides.value) {
       for (const a of r.assignments) assigned.add(a.profile_id)
     }
-    return allProfileIds.filter((id) => !assigned.has(id))
+    return allProfileIds.filter(id => !assigned.has(id))
   }
 
   return {
@@ -192,7 +236,7 @@ export function useRides() {
     assignPassenger,
     unassignPassenger,
     checkCapacity,
-    unassignedMembers,
+    unassignedMembers
   }
 }
 
@@ -214,7 +258,7 @@ function mapRide(row: any): TripRide {
     assignments: (row.trip_ride_assignments ?? []).map((a: any) => ({
       profile_id: a.profile_id,
       display_name: a.profiles?.display_name ?? 'Former member',
-      avatar_url: a.profiles?.avatar_url ?? null,
-    })),
+      avatar_url: a.profiles?.avatar_url ?? null
+    }))
   }
 }

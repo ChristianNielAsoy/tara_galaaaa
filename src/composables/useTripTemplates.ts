@@ -67,31 +67,42 @@ export function useTripTemplates() {
 
     loading.value = false
 
-    if (sbError) { error.value = sbError.message; templates.value = []; return }
+    if (sbError) {
+      error.value = sbError.message
+      templates.value = []
+      return
+    }
     templates.value = (data ?? []).map(mapTemplate)
   }
 
   async function startFromTemplate(
     templateId: string,
     name: string,
-    startsOn: string, // ISO date 'YYYY-MM-DD'
+    startsOn: string // ISO date 'YYYY-MM-DD'
   ): Promise<StartFromTemplateResult> {
-    const { data, error: sbError } = await supabase.rpc('start_trip_from_template', {
-      p_template_id: templateId,
-      p_name: name.trim(),
-      p_starts_on: startsOn,
-    })
+    const { data, error: sbError } = await supabase.rpc(
+      'start_trip_from_template',
+      {
+        p_template_id: templateId,
+        p_name: name.trim(),
+        p_starts_on: startsOn
+      }
+    )
 
     if (sbError) {
       const msg = sbError.message ?? ''
       // Postgres RAISE EXCEPTION bubbles up with the message string unchanged.
-      if (/not_signed_in/.test(msg)) return { ok: false, reason: 'not_signed_in', message: msg }
-      if (/template_not_found/.test(msg)) return { ok: false, reason: 'template_not_found', message: msg }
-      if (/starts_on_in_past/.test(msg)) return { ok: false, reason: 'starts_on_in_past', message: msg }
+      if (/not_signed_in/.test(msg))
+        return { ok: false, reason: 'not_signed_in', message: msg }
+      if (/template_not_found/.test(msg))
+        return { ok: false, reason: 'template_not_found', message: msg }
+      if (/starts_on_in_past/.test(msg))
+        return { ok: false, reason: 'starts_on_in_past', message: msg }
       return { ok: false, reason: 'rpc_error', message: msg }
     }
 
-    if (!data) return { ok: false, reason: 'rpc_error', message: 'empty_response' }
+    if (!data)
+      return { ok: false, reason: 'rpc_error', message: 'empty_response' }
     return { ok: true, tripId: data as string }
   }
 
@@ -100,7 +111,7 @@ export function useTripTemplates() {
     loading,
     error,
     listOfficial,
-    startFromTemplate,
+    startFromTemplate
   }
 }
 
@@ -108,7 +119,9 @@ export function useTripTemplates() {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapTemplate(row: any): TripTemplate {
-  const slots: TemplateSlot[] = ((row.trip_template_slots ?? []) as TemplateSlot[])
+  const slots: TemplateSlot[] = (
+    (row.trip_template_slots ?? []) as TemplateSlot[]
+  )
     .slice()
     .sort((a, b) => a.day - b.day || a.sort_order - b.sort_order)
   return {
@@ -121,6 +134,6 @@ function mapTemplate(row: any): TripTemplate {
     stage_defaults: row.stage_defaults ?? {},
     sort_order: row.sort_order ?? 0,
     is_official: Boolean(row.is_official),
-    slots,
+    slots
   }
 }

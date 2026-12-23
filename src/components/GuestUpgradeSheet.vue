@@ -1,11 +1,22 @@
 <template>
-  <q-dialog :model-value="modelValue" position="bottom" @update:model-value="emit('update:modelValue', $event)">
-    <div class="upgrade-sheet" role="dialog" :aria-label="t('auth.guestUpgrade.title')">
+  <q-dialog
+    :model-value="modelValue"
+    @update:model-value="emit('update:modelValue', $event)"
+  >
+    <div
+      class="upgrade-sheet"
+      role="dialog"
+      :aria-label="t('auth.guestUpgrade.title')"
+    >
       <div class="upgrade-sheet__handle" aria-hidden="true" />
 
       <!-- Success state -->
       <template v-if="sent">
-        <span class="ms ms--lg upgrade-sheet__icon upgrade-sheet__icon--success" aria-hidden="true">mark_email_read</span>
+        <span
+          class="ms ms--lg upgrade-sheet__icon upgrade-sheet__icon--success"
+          aria-hidden="true"
+          >mark_email_read</span
+        >
         <h2 class="upgrade-sheet__heading">{{ t('auth.signUp.sentTitle') }}</h2>
         <p class="upgrade-sheet__body">{{ t('auth.signUp.sent') }}</p>
 
@@ -22,8 +33,12 @@
 
       <!-- Default state -->
       <template v-else>
-        <span class="ms ms--lg upgrade-sheet__icon" aria-hidden="true">account_circle</span>
-        <h2 class="upgrade-sheet__heading">{{ t('auth.guestUpgrade.title') }}</h2>
+        <span class="ms ms--lg upgrade-sheet__icon" aria-hidden="true"
+          >account_circle</span
+        >
+        <h2 class="upgrade-sheet__heading">{{
+          t('auth.guestUpgrade.title')
+        }}</h2>
         <p class="upgrade-sheet__body">{{ t('auth.guestUpgrade.body') }}</p>
 
         <!-- OAuth buttons -->
@@ -55,7 +70,9 @@
         </div>
 
         <!-- Email form -->
-        <label class="upgrade-sheet__label" for="upgrade-email">{{ t('auth.signIn.email') }}</label>
+        <label class="upgrade-sheet__label" for="upgrade-email">{{
+          t('auth.signIn.email')
+        }}</label>
         <input
           id="upgrade-email"
           v-model="email"
@@ -66,7 +83,9 @@
           :disabled="busy"
         />
 
-        <label class="upgrade-sheet__label" for="upgrade-pw">{{ t('auth.signIn.password') }}</label>
+        <label class="upgrade-sheet__label" for="upgrade-pw">{{
+          t('auth.signIn.password')
+        }}</label>
         <input
           id="upgrade-pw"
           v-model="password"
@@ -78,7 +97,9 @@
           minlength="6"
         />
 
-        <p v-if="error" class="upgrade-sheet__error" role="alert">{{ error }}</p>
+        <p v-if="error" class="upgrade-sheet__error" role="alert">{{
+          error
+        }}</p>
 
         <div class="upgrade-sheet__actions">
           <button
@@ -132,7 +153,7 @@ async function doOAuth(provider: 'google' | 'facebook') {
   error.value = ''
   const { error: authErr } = await supabase.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: window.location.origin },
+    options: { redirectTo: window.location.origin }
   })
   busy.value = false
   if (authErr) error.value = t('auth.signIn.error')
@@ -146,7 +167,7 @@ async function doEmailUpgrade() {
   // Supabase links the new credentials to the same user id so existing trip membership stays.
   const { error: upErr } = await supabase.auth.updateUser({
     email: email.value.trim(),
-    password: password.value,
+    password: password.value
   })
   busy.value = false
   if (upErr) {
@@ -161,7 +182,7 @@ async function doEmailUpgrade() {
 <style scoped lang="scss">
 .upgrade-sheet {
   width: 100%;
-  border-radius: 22px 22px 0 0 !important;
+  border-radius: 22px !important;
   padding: 10px 24px calc(24px + env(safe-area-inset-bottom, 0px));
   background: var(--gala-papel);
   display: flex;
@@ -186,7 +207,9 @@ async function doEmailUpgrade() {
     color: var(--gala-araw);
     margin: 4px 0 2px;
 
-    &--success { color: var(--gala-dahon-text); }
+    &--success {
+      color: var(--gala-dahon-text);
+    }
   }
 
   &__heading {
@@ -224,11 +247,23 @@ async function doEmailUpgrade() {
     padding: 10px 14px;
     -webkit-tap-highlight-color: transparent;
 
-    &--google   { border-color: var(--gala-tinta); }
-    &--facebook { background: #1877F2; color: #fff; border-color: #1877F2; }
+    &--google {
+      border-color: var(--gala-tinta);
+    }
+    &--facebook {
+      background: #1877f2;
+      color: #fff;
+      border-color: #1877f2;
+    }
 
-    &:disabled { opacity: 0.5; cursor: not-allowed; }
-    &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--gala-dagat);
+      outline-offset: 2px;
+    }
   }
 
   &__sep {
@@ -269,7 +304,11 @@ async function doEmailUpgrade() {
     background: #fff;
     box-sizing: border-box;
 
-    &:focus { outline: 2px solid var(--gala-dagat); outline-offset: -2px; border-color: transparent; }
+    &:focus {
+      outline: 2px solid var(--gala-dagat);
+      outline-offset: -2px;
+      border-color: transparent;
+    }
   }
 
   &__error {

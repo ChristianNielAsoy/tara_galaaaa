@@ -13,18 +13,31 @@
       </button>
     </div>
 
-    <p v-if="loading && rooms.length === 0" class="plan-empty">{{ t('rooms.loading') }}</p>
+    <p v-if="loading && rooms.length === 0" class="plan-empty">{{
+      t('rooms.loading')
+    }}</p>
     <p v-else-if="error" class="plan-error" role="alert">{{ error }}</p>
-    <p v-else-if="rooms.length === 0" class="plan-empty">{{ t('rooms.empty') }}</p>
+    <p v-else-if="rooms.length === 0" class="plan-empty">{{
+      t('rooms.empty')
+    }}</p>
 
     <ul v-else role="list" class="rooms-list">
       <li v-for="room in rooms" :key="room.id" class="room-card">
         <div class="room-card__head">
           <span class="room-card__label">{{ room.label }}</span>
-          <span v-if="room.capacity != null" class="room-card__cap" :class="{
-            'room-card__cap--full': room.assignments.length >= room.capacity,
-          }">
-            {{ t('rooms.occupancy', { n: room.assignments.length, cap: room.capacity }) }}
+          <span
+            v-if="room.capacity != null"
+            class="room-card__cap"
+            :class="{
+              'room-card__cap--full': room.assignments.length >= room.capacity
+            }"
+          >
+            {{
+              t('rooms.occupancy', {
+                n: room.assignments.length,
+                cap: room.capacity
+              })
+            }}
           </span>
           <span v-else class="room-card__cap">
             {{ t('rooms.nMembers', { n: room.assignments.length }) }}
@@ -42,14 +55,20 @@
         <p v-if="room.notes" class="room-card__notes">{{ room.notes }}</p>
 
         <!-- Assigned members -->
-        <ul v-if="room.assignments.length > 0" role="list" class="room-card__assigns">
+        <ul
+          v-if="room.assignments.length > 0"
+          role="list"
+          class="room-card__assigns"
+        >
           <li
             v-for="a in room.assignments"
             :key="a.profile_id"
             class="room-assign"
           >
             <MemberAvatar :name="a.display_name" size="sm" />
-            <span class="room-assign__name">{{ memberDisplay(a.profile_id, a.display_name) }}</span>
+            <span class="room-assign__name">{{
+              memberDisplay(a.profile_id, a.display_name)
+            }}</span>
             <button
               type="button"
               class="room-assign__remove"
@@ -64,7 +83,11 @@
         <!-- Add-member chip row -->
         <div v-if="availableFor(room).length > 0" class="room-card__pick">
           <span class="room-card__pick-label">{{ t('rooms.assign') }}</span>
-          <div class="room-card__pick-chips" role="group" :aria-label="t('rooms.pickAria')">
+          <div
+            class="room-card__pick-chips"
+            role="group"
+            :aria-label="t('rooms.pickAria')"
+          >
             <button
               v-for="m in availableFor(room)"
               :key="m.profile_id"
@@ -80,7 +103,10 @@
     </ul>
 
     <!-- Unassigned pool -->
-    <div v-if="unassigned.length > 0 && rooms.length > 0" class="room-unassigned">
+    <div
+      v-if="unassigned.length > 0 && rooms.length > 0"
+      class="room-unassigned"
+    >
       <span class="room-unassigned__label">
         {{ t('rooms.unassignedN', { n: unassigned.length }) }}
       </span>
@@ -92,12 +118,14 @@
     </div>
 
     <!-- Add Room dialog -->
-    <q-dialog v-model="showAdd" position="bottom">
+    <q-dialog v-model="showAdd">
       <div class="plan-sheet" role="dialog" :aria-label="t('rooms.add')">
         <div class="plan-sheet__handle" aria-hidden="true" />
         <h2 class="plan-sheet__heading">{{ t('rooms.add') }}</h2>
 
-        <label class="plan-label" for="room-label">{{ t('rooms.labelField') }}</label>
+        <label class="plan-label" for="room-label">{{
+          t('rooms.labelField')
+        }}</label>
         <input
           id="room-label"
           v-model="form.label"
@@ -107,7 +135,9 @@
           maxlength="80"
         />
 
-        <label class="plan-label" for="room-cap">{{ t('rooms.capacity') }}</label>
+        <label class="plan-label" for="room-cap">{{
+          t('rooms.capacity')
+        }}</label>
         <input
           id="room-cap"
           v-model.number="form.capacity"
@@ -119,7 +149,9 @@
           :placeholder="t('rooms.capacityPlaceholder')"
         />
 
-        <label class="plan-label" for="room-notes">{{ t('rooms.notes') }}</label>
+        <label class="plan-label" for="room-notes">{{
+          t('rooms.notes')
+        }}</label>
         <input
           id="room-notes"
           v-model="form.notes"
@@ -140,7 +172,11 @@
           >
             {{ saving ? '…' : t('rooms.add') }}
           </button>
-          <button type="button" class="gala-btn gala-btn--ghost" @click="showAdd = false">
+          <button
+            type="button"
+            class="gala-btn gala-btn--ghost"
+            @click="showAdd = false"
+          >
             {{ t('common.close') }}
           </button>
         </div>
@@ -163,7 +199,17 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { rooms, loading, error, listRooms, addRoom, deleteRoom, assignMember, unassignMember, unassignedMembers } = useRooms()
+const {
+  rooms,
+  loading,
+  error,
+  listRooms,
+  addRoom,
+  deleteRoom,
+  assignMember,
+  unassignMember,
+  unassignedMembers
+} = useRooms()
 
 const showAdd = ref(false)
 const saving = ref(false)
@@ -172,11 +218,11 @@ const saveError = ref('')
 const form = reactive({
   label: '',
   capacity: 0,
-  notes: '',
+  notes: ''
 })
 
 function nameFor(id: string): string {
-  return props.members.find((m) => m.profile_id === id)?.display_name ?? '?'
+  return props.members.find(m => m.profile_id === id)?.display_name ?? '?'
 }
 
 function memberDisplay(id: string, fallback: string): string {
@@ -186,12 +232,12 @@ function memberDisplay(id: string, fallback: string): string {
 
 // Members not yet in this room, but might be in another
 function availableFor(room: TripRoom): Member[] {
-  const inRoom = new Set(room.assignments.map((a) => a.profile_id))
-  return props.members.filter((m) => !inRoom.has(m.profile_id))
+  const inRoom = new Set(room.assignments.map(a => a.profile_id))
+  return props.members.filter(m => !inRoom.has(m.profile_id))
 }
 
 const unassigned = computed(() =>
-  unassignedMembers(props.members.map((m) => m.profile_id)),
+  unassignedMembers(props.members.map(m => m.profile_id))
 )
 
 function openAddRoom() {
@@ -211,15 +257,18 @@ async function doAdd() {
     form.label,
     form.capacity > 0 ? form.capacity : null,
     form.notes.trim() || null,
-    rooms.value.length,
+    rooms.value.length
   )
   saving.value = false
-  if (!room) { saveError.value = t('rooms.saveError'); return }
+  if (!room) {
+    saveError.value = t('rooms.saveError')
+    return
+  }
   showAdd.value = false
 }
 
 async function confirmDelete(id: string) {
-  const room = rooms.value.find((r) => r.id === id)
+  const room = rooms.value.find(r => r.id === id)
   if (!room) return
   if (!window.confirm(t('rooms.removeConfirm', { label: room.label }))) return
   await deleteRoom(id)
@@ -233,7 +282,9 @@ async function doUnassign(roomId: string, profileId: string) {
   await unassignMember(roomId, profileId)
 }
 
-onMounted(() => { void listRooms(props.tripId) })
+onMounted(() => {
+  void listRooms(props.tripId)
+})
 </script>
 
 <style scoped lang="scss">
@@ -261,7 +312,10 @@ onMounted(() => { void listRooms(props.tripId) })
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .rooms-list {
@@ -323,8 +377,14 @@ onMounted(() => { void listRooms(props.tripId) })
   align-items: center;
   justify-content: center;
 
-  &:hover { color: var(--gala-danger-text); background: var(--gala-papel); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:hover {
+    color: var(--gala-danger-text);
+    background: var(--gala-papel);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 .room-card__notes {
   font-size: 0.8125rem;
@@ -363,8 +423,14 @@ onMounted(() => { void listRooms(props.tripId) })
   color: var(--gala-muted);
   border-radius: 50%;
 
-  &:hover { color: var(--gala-danger-text); background: var(--gala-papel); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:hover {
+    color: var(--gala-danger-text);
+    background: var(--gala-papel);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .room-card__pick {
@@ -397,8 +463,14 @@ onMounted(() => { void listRooms(props.tripId) })
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:hover { border-color: var(--gala-tinta); color: var(--gala-tinta); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:hover {
+    border-color: var(--gala-tinta);
+    color: var(--gala-tinta);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .room-unassigned {

@@ -24,7 +24,16 @@ export interface TripDoc {
 
 export type UploadResult =
   | { ok: true; doc: TripDoc }
-  | { ok: false; reason: 'too_large' | 'empty_file' | 'not_signed_in' | 'storage_error' | 'db_error'; message?: string }
+  | {
+      ok: false
+      reason:
+        | 'too_large'
+        | 'empty_file'
+        | 'not_signed_in'
+        | 'storage_error'
+        | 'db_error'
+      message?: string
+    }
 
 const BUCKET = 'trip-docs'
 const MAX_BYTES = 10 * 1024 * 1024 // 10 MB — matches the CHECK constraint on trip_docs
@@ -36,7 +45,10 @@ export function useTripDocs() {
   const loading = ref(false)
   const error = ref('')
 
-  async function listDocs(tripId: string, includeDeleted = false): Promise<void> {
+  async function listDocs(
+    tripId: string,
+    includeDeleted = false
+  ): Promise<void> {
     loading.value = true
     error.value = ''
 
@@ -55,7 +67,11 @@ export function useTripDocs() {
     const { data, error: sbError } = await query
     loading.value = false
 
-    if (sbError) { error.value = sbError.message; docs.value = []; return }
+    if (sbError) {
+      error.value = sbError.message
+      docs.value = []
+      return
+    }
     docs.value = (data ?? []).map(mapRow)
   }
 
@@ -64,7 +80,7 @@ export function useTripDocs() {
     file: File,
     kind: DocKind,
     title: string,
-    note?: string,
+    note?: string
   ): Promise<UploadResult> {
     const authStore = useAuthStore()
     if (!authStore.user) return { ok: false, reason: 'not_signed_in' }
@@ -78,9 +94,10 @@ export function useTripDocs() {
       .from(BUCKET)
       .upload(path, file, {
         contentType: file.type || 'application/octet-stream',
-        upsert: false,
+        upsert: false
       })
-    if (upErr) return { ok: false, reason: 'storage_error', message: upErr.message }
+    if (upErr)
+      return { ok: false, reason: 'storage_error', message: upErr.message }
 
     const row = {
       trip_id: tripId,
@@ -90,7 +107,7 @@ export function useTripDocs() {
       file_path: path,
       mime_type: file.type || 'application/octet-stream',
       size_bytes: file.size,
-      note: note?.trim() || null,
+      note: note?.trim() || null
     }
 
     const { data, error: sbError } = await supabase
@@ -116,7 +133,10 @@ export function useTripDocs() {
 
   // Short-lived signed URL — safe to share within the group chat but expires
   // quickly so stale URLs can't leak if a trip member is later removed.
-  async function getSignedUrl(path: string, expirySeconds = 300): Promise<string | null> {
+  async function getSignedUrl(
+    path: string,
+    expirySeconds = 300
+  ): Promise<string | null> {
     const { data } = await supabase.storage
       .from(BUCKET)
       .createSignedUrl(path, expirySeconds)
@@ -132,8 +152,11 @@ export function useTripDocs() {
 
     if (sbError) return false
 
-    const doc = docs.value.find((d) => d.id === id)
-    if (doc) { doc.is_deleted = true; doc.deleted_at = now }
+    const doc = docs.value.find(d => d.id === id)
+    if (doc) {
+      doc.is_deleted = true
+      doc.deleted_at = now
+    }
     return true
   }
 
@@ -145,8 +168,11 @@ export function useTripDocs() {
 
     if (sbError) return false
 
-    const doc = docs.value.find((d) => d.id === id)
-    if (doc) { doc.is_deleted = false; doc.deleted_at = null }
+    const doc = docs.value.find(d => d.id === id)
+    if (doc) {
+      doc.is_deleted = false
+      doc.deleted_at = null
+    }
     return true
   }
 
@@ -154,9 +180,12 @@ export function useTripDocs() {
   // window has elapsed on the UI side (not enforced here).
   async function hardDeleteDoc(id: string, filePath: string): Promise<boolean> {
     await supabase.storage.from(BUCKET).remove([filePath])
-    const { error: sbError } = await supabase.from('trip_docs').delete().eq('id', id)
+    const { error: sbError } = await supabase
+      .from('trip_docs')
+      .delete()
+      .eq('id', id)
     if (sbError) return false
-    docs.value = docs.value.filter((d) => d.id !== id)
+    docs.value = docs.value.filter(d => d.id !== id)
     return true
   }
 
@@ -169,7 +198,7 @@ export function useTripDocs() {
     getSignedUrl,
     softDeleteDoc,
     restoreDoc,
-    hardDeleteDoc,
+    hardDeleteDoc
   }
 }
 
@@ -191,6 +220,6 @@ function mapRow(row: any): TripDoc {
     note: row.note ?? null,
     is_deleted: Boolean(row.is_deleted),
     deleted_at: row.deleted_at ?? null,
-    uploaded_at: row.uploaded_at,
+    uploaded_at: row.uploaded_at
   }
 }

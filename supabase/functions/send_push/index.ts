@@ -81,7 +81,7 @@ Deno.serve(async (req: Request) => {
   }
 
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE, {
-    auth: { persistSession: false },
+    auth: { persistSession: false }
   })
 
   // Skip if the user has muted this trip.
@@ -111,7 +111,7 @@ Deno.serve(async (req: Request) => {
   const notification = JSON.stringify({
     title: payload.title,
     body: payload.body,
-    deep_link: payload.deep_link ?? '/',
+    deep_link: payload.deep_link ?? '/'
   })
 
   let sent = 0
@@ -120,32 +120,39 @@ Deno.serve(async (req: Request) => {
   const staleIds: string[] = []
 
   await Promise.all(
-    subs.map(async (sub: { id: string; endpoint: string; p256dh: string; auth: string }) => {
-      try {
-        await webpush.sendNotification(
-          {
-            endpoint: sub.endpoint,
-            keys: { p256dh: sub.p256dh, auth: sub.auth },
-          },
-          notification,
-        )
-        sent++
-        // Touch last_used_at so we can later GC subs that haven't delivered in months.
-        await admin
-          .from('push_subscriptions')
-          .update({ last_used_at: new Date().toISOString() })
-          .eq('id', sub.id)
-      } catch (e) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const status = (e as any)?.statusCode
-        if (status === 404 || status === 410) {
-          staleIds.push(sub.id)
-          staleRemoved++
-        } else {
-          failed++
+    subs.map(
+      async (sub: {
+        id: string
+        endpoint: string
+        p256dh: string
+        auth: string
+      }) => {
+        try {
+          await webpush.sendNotification(
+            {
+              endpoint: sub.endpoint,
+              keys: { p256dh: sub.p256dh, auth: sub.auth }
+            },
+            notification
+          )
+          sent++
+          // Touch last_used_at so we can later GC subs that haven't delivered in months.
+          await admin
+            .from('push_subscriptions')
+            .update({ last_used_at: new Date().toISOString() })
+            .eq('id', sub.id)
+        } catch (e) {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const status = (e as any)?.statusCode
+          if (status === 404 || status === 410) {
+            staleIds.push(sub.id)
+            staleRemoved++
+          } else {
+            failed++
+          }
         }
       }
-    }),
+    )
   )
 
   if (staleIds.length > 0) {
@@ -158,6 +165,6 @@ Deno.serve(async (req: Request) => {
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' }
   })
 }

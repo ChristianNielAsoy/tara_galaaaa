@@ -1,189 +1,245 @@
 <template>
-  <q-page class="splash">
-    <!-- Brand content -->
-    <div class="splash__content">
-      <div class="splash__wordmark" aria-label="Gala">
-        <span>Gala</span><span class="splash__exclaim">!</span>
-      </div>
-
-      <p class="splash__tagline">{{ t('auth.splash.tagline') }}</p>
-
-      <p class="splash__subtitle">{{ t('auth.splash.subtitle') }}</p>
-
-      <div class="splash__badges" role="list">
-        <span class="splash__badge" role="listitem">{{ t('auth.splash.badgeNoAds') }}</span>
-        <span class="splash__badge" role="listitem">{{ t('auth.splash.badgeFree') }}</span>
-        <span class="splash__badge" role="listitem">{{ t('auth.splash.badgePesoFirst') }}</span>
-      </div>
-    </div>
-
-    <!-- Bottom action strip (gradient overlay) -->
-    <div class="splash__bottom">
-      <p v-if="oauthError" class="splash__oauth-error" role="alert">{{ oauthError }}</p>
-
-      <!-- Google OAuth — primary CTA -->
-      <!-- NOTE: Requires "Google" enabled in Supabase Dashboard → Auth → Providers -->
+  <q-page class="welcome">
+    <!-- ── Yellow banner ──────────────────────────────────────────────── -->
+    <section class="welcome-hero" :aria-label="t('auth.splash.tagline')">
+      <!-- Language toggle, top-right. Cycles through available locales. -->
       <button
         type="button"
-        class="splash-cta splash-cta--dark"
-        :disabled="loading"
-        :aria-label="t('auth.continueGoogle')"
-        @click="signInWith('google')"
+        class="lang-chip"
+        :aria-label="t('ako.language.title')"
+        @click="cycleLocale"
       >
-        <span class="ms" aria-hidden="true">login</span>
-        {{ t('auth.continueGoogle') }}
+        <span class="ms ms--sm" aria-hidden="true">translate</span>
+        {{ localeLabel }}
       </button>
 
-      <!-- Facebook OAuth — secondary CTA -->
-      <!-- NOTE: Requires "Facebook" enabled in Supabase Dashboard → Auth → Providers -->
-      <button
-        type="button"
-        class="splash-cta splash-cta--light"
-        :disabled="loading"
-        :aria-label="t('auth.continueFacebook')"
-        @click="signInWith('facebook')"
-      >
-        {{ t('auth.continueFacebook') }}
-      </button>
+      <div class="hero-text">
+        <h1 class="hero-wordmark" aria-label="Gala">
+          <span>Gala</span><span class="hero-wordmark__exclaim">!</span>
+        </h1>
+        <p class="hero-tagline">{{ t('auth.splash.tagline') }}</p>
+      </div>
+    </section>
 
-      <!-- Language switcher -->
-      <div class="splash__lang" role="group" :aria-label="t('ako.language.title')">
+    <!-- ── White form card ───────────────────────────────────────────── -->
+    <section class="welcome-card">
+      <!-- Pill tab toggle: Log in / Create account -->
+      <div
+        class="auth-tabs"
+        role="tablist"
+        :aria-label="t('auth.signIn.tabsLabel')"
+      >
         <button
           type="button"
-          :class="['splash__lang-btn', { 'splash__lang-btn--active': locale === 'en-US' }]"
-          :aria-pressed="locale === 'en-US'"
-          @click="setLocale('en-US')"
+          role="tab"
+          class="auth-tabs__btn"
+          :class="{ 'auth-tabs__btn--active': mode === 'signin' }"
+          :aria-selected="mode === 'signin'"
+          @click="switchMode('signin')"
         >
-          {{ t('ako.language.en') }}
+          {{ t('auth.signIn.tabLogin') }}
         </button>
-        <span class="splash__lang-dot" aria-hidden="true">·</span>
         <button
           type="button"
-          :class="['splash__lang-btn', { 'splash__lang-btn--active': locale === 'fil' }]"
-          :aria-pressed="locale === 'fil'"
-          @click="setLocale('fil')"
+          role="tab"
+          class="auth-tabs__btn"
+          :class="{ 'auth-tabs__btn--active': mode === 'signup' }"
+          :aria-selected="mode === 'signup'"
+          @click="switchMode('signup')"
         >
-          {{ t('ako.language.fil') }}
-        </button>
-        <span class="splash__lang-dot" aria-hidden="true">·</span>
-        <!-- TODO: add formal Filipino locale when translated strings are ready -->
-        <button
-          type="button"
-          class="splash__lang-btn"
-          disabled
-          aria-disabled="true"
-        >
-          Filipino
+          {{ t('auth.signIn.tabCreate') }}
         </button>
       </div>
 
-      <!-- Dev / fallback: email sign-in -->
-      <!-- TODO: i18n auth.splash.emailFallback -->
-      <button type="button" class="splash__email-link" @click="emailDialog = true">
-        {{ t('auth.signIn.tab') }} with email
-      </button>
-    </div>
+      <!-- Email -->
+      <div class="auth-field">
+        <label class="auth-label" for="email-input">{{
+          t('auth.signIn.email')
+        }}</label>
+        <div class="auth-input-wrap">
+          <span class="ms ms--sm auth-input-icon" aria-hidden="true">mail</span>
+          <input
+            id="email-input"
+            v-model="emailVal"
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            class="gala-input auth-input"
+            :placeholder="t('auth.signIn.emailPlaceholder')"
+            :disabled="emailLoading"
+            @keydown.enter="handleEmailSubmit"
+          />
+        </div>
+      </div>
 
-    <!-- ── Email + password fallback (dev shortcut) ───────────────────────── -->
-    <q-dialog v-model="emailDialog" position="bottom">
-      <div class="email-sheet">
-        <div class="email-sheet__handle" aria-hidden="true" />
-
-        <template v-if="emailSent">
-          <span class="ms ms--lg email-sheet__sent-icon" aria-hidden="true">mark_email_read</span>
-          <p class="email-sheet__title">{{ t('auth.signUp.sentTitle') }}</p>
-          <p class="email-sheet__hint">{{ t('auth.signUp.sent') }}</p>
-          <button type="button" class="gala-btn gala-btn--outline" @click="emailSent = false">
-            {{ t('auth.signIn.tab') }}
+      <!-- Password with forgot-password link on the right (sign-in only) -->
+      <div class="auth-field">
+        <div class="auth-label-row">
+          <label class="auth-label" for="pass-input">{{
+            t('auth.signIn.password')
+          }}</label>
+          <button
+            v-if="mode === 'signin'"
+            type="button"
+            class="auth-forgot"
+            :disabled="forgotSending"
+            @click="handleForgot"
+          >
+            {{ t('auth.signIn.forgot') }}
           </button>
-        </template>
-
-        <template v-else>
-          <!-- Sign in / Sign up tabs -->
-          <div class="email-toggle" role="tablist">
-            <button
-              role="tab"
-              :aria-selected="emailMode === 'signin'"
-              :class="['email-toggle__btn', { 'email-toggle__btn--active': emailMode === 'signin' }]"
-              @click="emailMode = 'signin'; emailError = ''"
-            >
-              {{ t('auth.signIn.tab') }}
-            </button>
-            <button
-              role="tab"
-              :aria-selected="emailMode === 'signup'"
-              :class="['email-toggle__btn', { 'email-toggle__btn--active': emailMode === 'signup' }]"
-              @click="emailMode = 'signup'; emailError = ''"
-            >
-              {{ t('auth.signUp.tab') }}
-            </button>
-          </div>
-
-          <div class="email-field">
-            <label class="email-label" for="email-input">{{ t('auth.signIn.email') }}</label>
-            <input
-              id="email-input"
-              v-model="emailVal"
-              type="email"
-              autocomplete="email"
-              inputmode="email"
-              class="gala-input"
-              :placeholder="t('auth.signIn.emailPlaceholder')"
-              :disabled="emailLoading"
-              @keydown.enter="handleEmailSubmit"
-            />
-          </div>
-
-          <div class="email-field">
-            <label class="email-label" for="pass-input">{{ t('auth.signIn.password') }}</label>
-            <input
-              id="pass-input"
-              v-model="passVal"
-              type="password"
-              :autocomplete="emailMode === 'signup' ? 'new-password' : 'current-password'"
-              class="gala-input"
-              :placeholder="t('auth.signIn.passwordPlaceholder')"
-              :disabled="emailLoading"
-              @keydown.enter="handleEmailSubmit"
-            />
-          </div>
-
-          <div v-if="emailMode === 'signup'" class="email-field">
-            <label class="email-label" for="confirm-input">{{ t('auth.signUp.confirm') }}</label>
-            <input
-              id="confirm-input"
-              v-model="confirmVal"
-              type="password"
-              autocomplete="new-password"
-              class="gala-input"
-              :placeholder="t('auth.signUp.confirmPlaceholder')"
-              :disabled="emailLoading"
-              @keydown.enter="handleEmailSubmit"
-            />
-          </div>
-
-          <p v-if="emailError" class="email-error" role="alert">{{ emailError }}</p>
-
+        </div>
+        <div class="auth-input-wrap">
+          <span class="ms ms--sm auth-input-icon" aria-hidden="true">lock</span>
+          <input
+            id="pass-input"
+            v-model="passVal"
+            :type="passShown ? 'text' : 'password'"
+            :autocomplete="
+              mode === 'signup' ? 'new-password' : 'current-password'
+            "
+            class="gala-input auth-input auth-input--has-trail"
+            :placeholder="t('auth.signIn.passwordPlaceholder')"
+            :disabled="emailLoading"
+            @keydown.enter="handleEmailSubmit"
+          />
           <button
             type="button"
-            class="gala-btn gala-btn--primary"
-            :disabled="emailLoading || !emailVal.trim() || !passVal"
-            @click="handleEmailSubmit"
+            class="auth-input-trail"
+            :aria-label="
+              passShown
+                ? t('auth.signIn.hidePassword')
+                : t('auth.signIn.showPassword')
+            "
+            :aria-pressed="passShown"
+            @click="passShown = !passShown"
           >
-            {{
-              emailLoading
-                ? (emailMode === 'signin' ? t('auth.signIn.sending') : t('auth.signUp.creating'))
-                : (emailMode === 'signin' ? t('auth.signIn.cta') : t('auth.signUp.cta'))
-            }}
+            <span class="ms ms--sm" aria-hidden="true">{{
+              passShown ? 'visibility_off' : 'visibility'
+            }}</span>
           </button>
-        </template>
+        </div>
       </div>
-    </q-dialog>
+
+      <!-- Confirm password — sign-up only -->
+      <div v-if="mode === 'signup'" class="auth-field">
+        <label class="auth-label" for="confirm-input">{{
+          t('auth.signUp.confirm')
+        }}</label>
+        <div class="auth-input-wrap">
+          <span class="ms ms--sm auth-input-icon" aria-hidden="true">lock</span>
+          <input
+            id="confirm-input"
+            v-model="confirmVal"
+            type="password"
+            autocomplete="new-password"
+            class="gala-input auth-input"
+            :placeholder="t('auth.signUp.confirmPlaceholder')"
+            :disabled="emailLoading"
+            @keydown.enter="handleEmailSubmit"
+          />
+        </div>
+      </div>
+
+      <!-- Feedback lines -->
+      <p
+        v-if="emailError"
+        class="auth-feedback auth-feedback--err"
+        role="alert"
+        >{{ emailError }}</p
+      >
+      <p
+        v-else-if="forgotMsg"
+        class="auth-feedback auth-feedback--ok"
+        role="status"
+        >{{ forgotMsg }}</p
+      >
+      <p
+        v-else-if="emailSent"
+        class="auth-feedback auth-feedback--ok"
+        role="status"
+        >{{ t('auth.signUp.sent') }}</p
+      >
+
+      <!-- Primary submit -->
+      <button
+        type="button"
+        class="auth-submit"
+        :disabled="emailLoading || !emailVal.trim() || !passVal"
+        @click="handleEmailSubmit"
+      >
+        {{
+          emailLoading
+            ? mode === 'signin'
+              ? t('auth.signIn.sending')
+              : t('auth.signUp.creating')
+            : mode === 'signin'
+              ? t('auth.signIn.tabLogin')
+              : t('auth.signUp.cta')
+        }}
+      </button>
+
+      <!-- OR divider -->
+      <div class="auth-or" role="separator" aria-hidden="true">
+        <span class="auth-or__line" />
+        <span class="auth-or__text">{{ t('auth.signIn.orContinueWith') }}</span>
+        <span class="auth-or__line" />
+      </div>
+
+      <!-- OAuth row -->
+      <div class="auth-oauth">
+        <button
+          type="button"
+          class="oauth-btn"
+          :disabled="loading"
+          :aria-label="t('auth.continueGoogle')"
+          @click="signInWith('google')"
+        >
+          <span class="oauth-btn__badge oauth-btn__badge--g" aria-hidden="true"
+            >G</span
+          >
+          Google
+        </button>
+        <button
+          type="button"
+          class="oauth-btn"
+          :disabled="loading"
+          :aria-label="t('auth.continueFacebook')"
+          @click="signInWith('facebook')"
+        >
+          <span class="oauth-btn__badge oauth-btn__badge--f" aria-hidden="true"
+            >f</span
+          >
+          Facebook
+        </button>
+      </div>
+      <p
+        v-if="oauthError"
+        class="auth-feedback auth-feedback--err"
+        role="alert"
+        >{{ oauthError }}</p
+      >
+
+      <!-- Legal footer -->
+      <p class="auth-agree">
+        <i18n-t keypath="auth.signIn.agreement" tag="span">
+          <template #terms>
+            <router-link to="/terms" class="auth-agree__link">{{
+              t('legal.termsTitle')
+            }}</router-link>
+          </template>
+          <template #privacy>
+            <router-link to="/privacy" class="auth-agree__link">{{
+              t('legal.privacyTitle')
+            }}</router-link>
+          </template>
+        </i18n-t>
+      </p>
+    </section>
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { supabase } from '@/boot/supabase'
@@ -193,32 +249,56 @@ const { t, locale } = useI18n()
 const router = useRouter()
 const authStore = useAuthStore()
 
-// OAuth
-const loading = ref(false)
-const oauthError = ref('')
+// ── Locale cycling ───────────────────────────────────────────────────────
+// Design shows a single pill chip that flips through the available languages.
+// We cycle through en-US ↔ fil for now; Taglish is a reserved slot until the
+// code-switched string set lands.
+const LOCALES = ['en-US', 'fil'] as const
+const LOCALE_LABELS: Record<string, string> = {
+  'en-US': 'English',
+  fil: 'Filipino'
+}
+const localeLabel = computed(() => LOCALE_LABELS[locale.value] ?? 'English')
 
-// Email bottom sheet
-const emailDialog = ref(false)
-const emailMode = ref<'signin' | 'signup'>('signin')
+function cycleLocale() {
+  const idx = LOCALES.indexOf(locale.value as (typeof LOCALES)[number])
+  const next = LOCALES[(idx + 1) % LOCALES.length]
+  locale.value = next
+  localStorage.setItem('locale', next)
+}
+
+// ── Form state ───────────────────────────────────────────────────────────
+const mode = ref<'signin' | 'signup'>('signin')
 const emailVal = ref('')
 const passVal = ref('')
 const confirmVal = ref('')
+const passShown = ref(false)
 const emailLoading = ref(false)
 const emailError = ref('')
 const emailSent = ref(false)
 
-// Redirect if already signed in (normal flow after OAuth redirect returns)
+// Forgot-password
+const forgotSending = ref(false)
+const forgotMsg = ref('')
+
+// OAuth
+const loading = ref(false)
+const oauthError = ref('')
+
+// Redirect if already signed in (e.g. OAuth popup returns)
 watch(
   () => authStore.user,
-  (user) => {
+  user => {
     if (user) void router.replace(authStore.needsSetup ? '/auth/setup' : '/')
   },
-  { immediate: true },
+  { immediate: true }
 )
 
-function setLocale(lang: string) {
-  locale.value = lang
-  localStorage.setItem('locale', lang)
+function switchMode(next: 'signin' | 'signup') {
+  mode.value = next
+  emailError.value = ''
+  emailSent.value = false
+  forgotMsg.value = ''
 }
 
 async function signInWith(provider: 'google' | 'facebook') {
@@ -226,11 +306,30 @@ async function signInWith(provider: 'google' | 'facebook') {
   loading.value = true
   const { error } = await supabase.auth.signInWithOAuth({
     provider,
-    options: { redirectTo: window.location.origin + '/' },
+    options: { redirectTo: window.location.origin + '/' }
   })
   loading.value = false
-  // On success the browser navigates away; we only reach here on error.
   if (error) oauthError.value = error.message
+}
+
+async function handleForgot() {
+  const e = emailVal.value.trim()
+  forgotMsg.value = ''
+  emailError.value = ''
+  if (!e) {
+    emailError.value = t('auth.signIn.forgotNeedEmail')
+    return
+  }
+  forgotSending.value = true
+  const { error } = await supabase.auth.resetPasswordForEmail(e, {
+    redirectTo: window.location.origin + '/auth/sign-in'
+  })
+  forgotSending.value = false
+  if (error) {
+    emailError.value = t('auth.signIn.forgotError')
+    return
+  }
+  forgotMsg.value = t('auth.signIn.forgotSent')
 }
 
 async function handleEmailSubmit() {
@@ -238,34 +337,52 @@ async function handleEmailSubmit() {
   const p = passVal.value
   if (!e || !p) return
   emailError.value = ''
+  emailSent.value = false
+  forgotMsg.value = ''
 
-  if (emailMode.value === 'signup') {
-    if (p.length < 6) { emailError.value = t('auth.signUp.passwordTooShort'); return }
-    if (p !== confirmVal.value) { emailError.value = t('auth.signUp.passwordMismatch'); return }
+  if (mode.value === 'signup') {
+    if (p.length < 6) {
+      emailError.value = t('auth.signUp.passwordTooShort')
+      return
+    }
+    if (p !== confirmVal.value) {
+      emailError.value = t('auth.signUp.passwordMismatch')
+      return
+    }
   }
 
   emailLoading.value = true
 
-  if (emailMode.value === 'signin') {
-    const { data, error: sbError } = await supabase.auth.signInWithPassword({ email: e, password: p })
+  if (mode.value === 'signin') {
+    const { data, error: sbError } = await supabase.auth.signInWithPassword({
+      email: e,
+      password: p
+    })
     emailLoading.value = false
-    if (sbError) { emailError.value = t('auth.signIn.error'); return }
+    if (sbError) {
+      emailError.value = t('auth.signIn.error')
+      return
+    }
     if (data.session) {
       authStore.session = data.session
       authStore.user = data.user
       await authStore.loadProfile()
     }
-    emailDialog.value = false
     void router.replace(authStore.needsSetup ? '/auth/setup' : '/')
   } else {
-    const { data, error: sbError } = await supabase.auth.signUp({ email: e, password: p })
+    const { data, error: sbError } = await supabase.auth.signUp({
+      email: e,
+      password: p
+    })
     emailLoading.value = false
-    if (sbError) { emailError.value = t('auth.signUp.error'); return }
+    if (sbError) {
+      emailError.value = t('auth.signUp.error')
+      return
+    }
     if (data.session) {
       authStore.session = data.session
       authStore.user = data.user
       await authStore.loadProfile()
-      emailDialog.value = false
       void router.replace('/auth/setup')
     } else {
       emailSent.value = true
@@ -275,273 +392,380 @@ async function handleEmailSubmit() {
 </script>
 
 <style scoped lang="scss">
-// ── Page ─────────────────────────────────────────────────────────────────────
-
-.splash {
-  position: relative;
+// ── Page shell ──────────────────────────────────────────────────────────
+.welcome {
   min-height: 100dvh;
-  background: var(--gala-araw); // yellow — overrides app.scss .q-page default
-  overflow: hidden;
-}
-
-// ── Brand content ─────────────────────────────────────────────────────────────
-
-.splash__content {
-  // Extra padding-bottom reserves space so the badges show above the bottom strip
-  padding: calc(env(safe-area-inset-top, 0px) + 60px) 28px 220px;
+  background: var(--gala-araw);
   display: flex;
   flex-direction: column;
-  gap: 18px;
 }
 
-.splash__wordmark {
-  font-family: var(--gala-font-title);
-  font-size: clamp(5.5rem, 20vw, 6.875rem); // 110px at 16px base; shrinks on tiny screens
-  font-weight: 800;
-  line-height: 0.8;
-  letter-spacing: -0.05em;
-  color: var(--gala-tinta);
+// ── Yellow hero ─────────────────────────────────────────────────────────
+.welcome-hero {
+  position: relative;
+  background: var(--gala-araw);
+  padding: calc(env(safe-area-inset-top, 0px) + 20px) 24px 28px;
 }
 
-.splash__exclaim {
-  color: var(--gala-jeep);
-}
-
-.splash__tagline {
-  font-family: var(--gala-font-title);
-  font-size: 1.625rem; // 26px
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  max-width: 16.25rem; // 260px
-  color: var(--gala-tinta);
-  margin: 0;
-}
-
-.splash__subtitle {
-  font-size: 0.875rem; // 14px
-  font-weight: 500;
-  line-height: 1.5;
-  max-width: 16.875rem; // 270px
-  color: var(--gala-tinta);
-  margin: 0;
-}
-
-.splash__badges {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.splash__badge {
-  font-family: var(--gala-font-ui);
-  font-size: 0.75rem; // 12px
-  font-weight: 700;
-  padding: 6px 10px;
-  border-radius: 999px;
-  border: 1.5px solid var(--gala-tinta);
-  color: var(--gala-tinta);
-  line-height: 1.2;
-}
-
-// ── Bottom strip ──────────────────────────────────────────────────────────────
-
-.splash__bottom {
+.lang-chip {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 12px 20px calc(22px + env(safe-area-inset-bottom, 0px));
-  background: linear-gradient(transparent, var(--gala-papel) 22%);
+  top: calc(env(safe-area-inset-top, 0px) + 18px);
+  right: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  background: transparent;
+  border: 1.5px solid var(--gala-tinta);
+  border-radius: 999px;
+  color: var(--gala-tinta);
+  font-family: var(--gala-font-ui);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 2px solid var(--gala-tinta);
+    outline-offset: 2px;
+  }
+
+  .ms {
+    font-size: 16px !important;
+  }
+}
+
+.hero-text {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  padding-top: 36px;
 }
 
-.splash__oauth-error {
-  font-size: 0.8125rem;
-  color: var(--gala-danger-text);
+.hero-wordmark {
+  font-family: var(--gala-font-title);
+  font-size: clamp(3.75rem, 16vw, 5.5rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.85;
+  color: var(--gala-tinta);
   margin: 0;
-  text-align: center;
+
+  &__exclaim {
+    color: var(--gala-jeep);
+  }
 }
 
-.splash-cta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-family: var(--gala-font-ui);
-  font-size: 0.9375rem; // 15px
+.hero-tagline {
+  font-family: var(--gala-font-title);
+  font-size: 1.375rem;
   font-weight: 700;
-  padding: 15px 0;
-  border-radius: 14px;
-  border: none;
-  cursor: pointer;
-  min-height: 44px;
-  transition: opacity 0.15s;
-
-  &:disabled { opacity: 0.6; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 3px; }
-
-  .ms { font-size: 20px; }
-
-  &--dark {
-    background: var(--gala-tinta);
-    color: var(--gala-papel);
-  }
-
-  &--light {
-    background: #fff;
-    color: var(--gala-tinta);
-    border: 1px solid var(--gala-card-border);
-  }
-}
-
-.splash__lang {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  margin-top: 4px;
-}
-
-.splash__lang-dot {
-  font-family: var(--gala-font-ui);
-  font-size: 0.75rem;
-  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
   color: var(--gala-tinta);
-  padding: 0 2px;
-  user-select: none;
+  max-width: 20rem;
+  margin: 0;
 }
 
-.splash__lang-btn {
-  font-family: var(--gala-font-ui);
-  font-size: 0.75rem; // 12px
-  font-weight: 600;
-  color: var(--gala-tinta);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 10px 8px;
-  min-height: 44px;
-  opacity: 0.55;
-  transition: opacity 0.15s;
-  -webkit-tap-highlight-color: transparent;
-
-  &--active {
-    font-weight: 800;
-    opacity: 1;
-  }
-
-  &:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-  }
-}
-
-.splash__email-link {
-  align-self: center;
-  font-family: var(--gala-font-ui);
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--gala-tinta);
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 10px 12px;
-  min-height: 44px;
-  opacity: 0.55;
-  -webkit-tap-highlight-color: transparent;
-  transition: opacity 0.15s;
-
-  &:hover, &:focus-visible { opacity: 1; }
-}
-
-// ── Email bottom sheet ────────────────────────────────────────────────────────
-
-.email-sheet {
-  width: 100%;
-  border-radius: 22px 22px 0 0 !important;
-  padding: 10px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+// ── White card ──────────────────────────────────────────────────────────
+.welcome-card {
+  flex: 1;
   background: var(--gala-papel);
+  border-radius: 28px 28px 0 0;
+  padding: 22px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   gap: 16px;
-
-  &__handle {
-    width: 36px;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--gala-card-border);
-    align-self: center;
-    margin-bottom: 2px;
-  }
-
-  &__sent-icon {
-    color: var(--gala-dahon);
-    align-self: center;
-  }
-
-  &__title {
-    font-family: var(--gala-font-title);
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--gala-tinta);
-    margin: 0;
-  }
-
-  &__hint {
-    font-size: 0.9375rem;
-    color: var(--gala-muted);
-    margin: 0;
-    line-height: 1.5;
-  }
+  margin-top: -6px; // small overlap for the curve
 }
 
-.email-toggle {
+// Pill tab toggle
+.auth-tabs {
   display: flex;
-  background: var(--gala-tinta);
+  background: #fffdf8;
   border-radius: 999px;
-  padding: 3px;
+  padding: 4px;
   gap: 2px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 
   &__btn {
     flex: 1;
+    min-height: 44px;
     border: none;
     background: transparent;
-    color: rgba(255, 255, 255, 0.55);
+    color: var(--gala-muted);
     font-family: var(--gala-font-ui);
-    font-size: 0.875rem;
-    font-weight: 600;
-    padding: 8px 20px;
+    font-size: 0.9375rem;
+    font-weight: 700;
     border-radius: 999px;
     cursor: pointer;
-    min-height: 44px;
-    transition: background 0.15s, color 0.15s;
+    transition:
+      background 0.15s,
+      color 0.15s;
+    -webkit-tap-highlight-color: transparent;
 
     &--active {
-      background: #fff;
-      color: var(--gala-tinta);
+      background: var(--gala-tinta);
+      color: var(--gala-papel);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--gala-dagat);
+      outline-offset: 2px;
     }
   }
 }
 
-.email-field {
+// Field blocks
+.auth-field {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.email-label {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--gala-tinta);
-  letter-spacing: 0.01em;
+.auth-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8px;
 }
 
-.email-error {
-  font-size: 0.875rem;
-  color: var(--gala-danger-text);
-  margin: 0;
+.auth-label {
+  font-family: var(--gala-font-ui);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--gala-tinta);
+}
+
+.auth-forgot {
+  background: none;
+  border: none;
+  color: var(--gala-tinta);
+  font-family: var(--gala-font-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 6px 2px;
+  min-height: 32px;
+  -webkit-tap-highlight-color: transparent;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+// Icon + input combo
+.auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-input-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--gala-muted);
+  pointer-events: none;
+}
+
+.auth-input {
+  width: 100%;
+  min-height: 52px;
+  padding-left: 42px !important;
+  padding-right: 16px !important;
+  background: #fff;
+  border: 1px solid var(--gala-card-border);
+  border-radius: 12px;
+  font-family: var(--gala-font-ui);
+  font-size: 0.9375rem;
+  color: var(--gala-tinta);
+
+  &--has-trail {
+    padding-right: 46px !important;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--gala-dagat);
+    box-shadow: 0 0 0 3px rgba(42, 111, 191, 0.15);
+  }
+  &:disabled {
+    background: var(--gala-canvas);
+    color: var(--gala-muted);
+  }
+}
+
+.auth-input-trail {
+  position: absolute;
+  right: 6px;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--gala-muted);
+  cursor: pointer;
+  border-radius: 8px;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
+}
+
+// Feedback lines (one place for success, one for errors)
+.auth-feedback {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  margin: -4px 0 0;
+  line-height: 1.4;
+
+  &--err {
+    color: var(--gala-danger-text);
+  }
+  &--ok {
+    color: var(--gala-dahon-text);
+  }
+}
+
+// Primary submit — big black pill
+.auth-submit {
+  min-height: 54px;
+  background: var(--gala-tinta);
+  color: var(--gala-papel);
+  border: none;
+  border-radius: 14px;
+  font-family: var(--gala-font-ui);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  -webkit-tap-highlight-color: transparent;
+  margin-top: 4px;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 3px;
+  }
+}
+
+// Divider
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0;
+
+  &__line {
+    flex: 1;
+    height: 1px;
+    background: var(--gala-card-border);
+  }
+
+  &__text {
+    font-family: var(--gala-font-ui);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--gala-muted);
+    text-transform: lowercase;
+  }
+}
+
+// OAuth row
+.auth-oauth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.oauth-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 14px;
+  background: #fff;
+  border: 1px solid var(--gala-card-border);
+  border-radius: 14px;
+  font-family: var(--gala-font-ui);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--gala-tinta);
+  cursor: pointer;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover {
+    background: var(--gala-papel);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 3px;
+  }
+
+  &__badge {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--gala-tinta);
+    font-family: var(--gala-font-title);
+    font-size: 0.8125rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--gala-tinta);
+    background: #fff;
+
+    &--f {
+      font-family: Georgia, serif;
+      font-style: italic;
+    }
+  }
+}
+
+// Agreement line
+.auth-agree {
+  font-size: 0.75rem;
+  color: var(--gala-muted);
+  text-align: center;
+  line-height: 1.5;
+  margin: 2px 0 0;
+
+  &__link {
+    color: var(--gala-tinta);
+    text-decoration: underline;
+    font-weight: 600;
+  }
+}
+
+// ── prefers-reduced-motion ─────────────────────────────────────────────
+@media (prefers-reduced-motion: reduce) {
+  .auth-tabs__btn,
+  .auth-submit,
+  .oauth-btn {
+    transition: none;
+  }
 }
 </style>

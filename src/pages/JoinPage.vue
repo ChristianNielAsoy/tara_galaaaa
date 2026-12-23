@@ -9,7 +9,9 @@
 
       <!-- Error / not found / expired -->
       <div v-else-if="state === 'error'" class="join-state">
-        <span class="ms ms--lg join-state__icon--warn" aria-hidden="true">link_off</span>
+        <span class="ms ms--lg join-state__icon--warn" aria-hidden="true"
+          >link_off</span
+        >
         <p class="join-state__label">{{ errorMsg }}</p>
         <router-link to="/" class="gala-btn gala-btn--outline join-state__btn">
           Go to Home
@@ -18,9 +20,14 @@
 
       <!-- Already a member -->
       <div v-else-if="state === 'already'" class="join-state">
-        <span class="ms ms--lg join-state__icon--ok" aria-hidden="true">check_circle</span>
+        <span class="ms ms--lg join-state__icon--ok" aria-hidden="true"
+          >check_circle</span
+        >
         <p class="join-state__label">{{ t('join.alreadyMember') }}</p>
-        <router-link :to="`/trip/${preview!.trip_id}/byahe`" class="gala-btn gala-btn--primary join-state__btn">
+        <router-link
+          :to="`/trip/${preview!.trip_id}/byahe`"
+          class="gala-btn gala-btn--primary join-state__btn"
+        >
           {{ t('join.goToTrip') }}
         </router-link>
       </div>
@@ -29,7 +36,8 @@
       <template v-else>
         <!-- Wordmark -->
         <div class="join-wordmark" aria-label="Gala">
-          <span class="join-wordmark__text">Gala</span><span class="join-wordmark__exclaim">!</span>
+          <span class="join-wordmark__text">Gala</span
+          ><span class="join-wordmark__exclaim">!</span>
         </div>
 
         <div class="join-card">
@@ -40,15 +48,26 @@
               {{ preview!.destination }}
             </p>
             <p class="join-trip-info__members">
-              {{ t('join.members', { n: preview!.member_count }, Number(preview!.member_count)) }}
+              {{
+                t(
+                  'join.members',
+                  { n: preview!.member_count },
+                  Number(preview!.member_count)
+                )
+              }}
             </p>
           </div>
 
           <!-- Authenticated user: show name + join -->
           <template v-if="authStore.session && !authStore.needsSetup">
             <div class="join-user-row">
-              <MemberAvatar :name="authStore.profile?.display_name ?? '?'" size="md" />
-              <span class="join-user-name">{{ authStore.profile?.display_name }}</span>
+              <MemberAvatar
+                :name="authStore.profile?.display_name ?? '?'"
+                size="md"
+              />
+              <span class="join-user-name">{{
+                authStore.profile?.display_name
+              }}</span>
             </div>
             <button
               type="button"
@@ -63,7 +82,9 @@
           <!-- Anonymous: name input + join -->
           <template v-else-if="guestMode">
             <div class="join-field">
-              <label class="join-label" for="guest-name">{{ t('join.yourName') }}</label>
+              <label class="join-label" for="guest-name">{{
+                t('join.yourName')
+              }}</label>
               <input
                 id="guest-name"
                 ref="nameInputRef"
@@ -75,7 +96,9 @@
                 maxlength="40"
                 @keydown.enter="handleGuestJoin"
               />
-              <p v-if="guestNameError" class="join-error" role="alert">{{ guestNameError }}</p>
+              <p v-if="guestNameError" class="join-error" role="alert">{{
+                guestNameError
+              }}</p>
             </div>
             <button
               type="button"
@@ -102,7 +125,9 @@
             </router-link>
           </template>
 
-          <p v-if="joinError" class="join-error" role="alert">{{ joinError }}</p>
+          <p v-if="joinError" class="join-error" role="alert">{{
+            joinError
+          }}</p>
         </div>
       </template>
     </div>
@@ -143,7 +168,9 @@ const joinError = ref('')
 const nameInputRef = ref<HTMLInputElement | null>(null)
 
 onMounted(async () => {
-  const { data, error } = await supabase.rpc('get_trip_preview', { p_token: token })
+  const { data, error } = await supabase.rpc('get_trip_preview', {
+    p_token: token
+  })
 
   if (error || !data || (Array.isArray(data) && data.length === 0)) {
     state.value = 'error'
@@ -202,7 +229,7 @@ async function handleJoin() {
   const { error } = await supabase.from('trip_members').insert({
     trip_id: preview.value.trip_id,
     profile_id: authStore.user.id,
-    role: 'member',
+    role: 'member'
   })
 
   joining.value = false
@@ -226,14 +253,17 @@ async function handleGuestJoin() {
   joinError.value = ''
 
   // Save display name
-  await supabase.from('profiles').update({ display_name: name }).eq('id', authStore.user.id)
+  await supabase
+    .from('profiles')
+    .update({ display_name: name })
+    .eq('id', authStore.user.id)
   await authStore.loadProfile()
 
   // Join as guest
   const { error } = await supabase.from('trip_members').insert({
     trip_id: preview.value.trip_id,
     profile_id: authStore.user.id,
-    role: 'guest',
+    role: 'guest'
   })
 
   joining.value = false
@@ -272,8 +302,12 @@ async function handleGuestJoin() {
   line-height: 1;
   letter-spacing: -0.03em;
 
-  &__text { color: var(--gala-tinta); }
-  &__exclaim { color: var(--gala-jeep); }
+  &__text {
+    color: var(--gala-tinta);
+  }
+  &__exclaim {
+    color: var(--gala-jeep);
+  }
 }
 
 .join-state {
@@ -284,11 +318,17 @@ async function handleGuestJoin() {
   text-align: center;
   color: var(--gala-muted);
 
-  .ms { font-size: 48px !important; }
+  .ms {
+    font-size: 48px !important;
+  }
 }
 
-.join-state__icon--warn { color: var(--gala-danger-text); }
-.join-state__icon--ok   { color: var(--gala-dahon-text); }
+.join-state__icon--warn {
+  color: var(--gala-danger-text);
+}
+.join-state__icon--ok {
+  color: var(--gala-dahon-text);
+}
 
 .join-state__label {
   font-size: 1rem;
@@ -335,7 +375,9 @@ async function handleGuestJoin() {
   align-items: center;
   gap: 2px;
 
-  .ms { font-size: 14px !important; }
+  .ms {
+    font-size: 14px !important;
+  }
 }
 
 .join-trip-info__members {

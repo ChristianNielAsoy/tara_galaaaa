@@ -1,38 +1,720 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="./support.js"></script>
-</head>
-<body>
-<x-dc>
-<helmet data-dc-atomics>
-<meta name="design_doc_mode" content="canvas">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,400,0..1&display=swap" rel="stylesheet">
-<style>body{margin:0;background:#ECE6D8;font-family:'Figtree',system-ui,sans-serif;color:#22201C}a{color:#2A6FBF}a:hover{color:#174A85}.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;vertical-align:middle}</style>
-</helmet>
-<div style="position:sticky;top:0;z-index:5;background:#22201C;padding:10px 44px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font:800 18px 'Bricolage Grotesque';color:#FBF7EE;margin-right:10px">Gala<span style="color:#C8402F">!</span></span><a href="./Gala%20Overview.dc.html" style="font:800 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;background:#F2B21B;color:#22201C">Overview</a><a href="./Gala%200%20-%20First%20Run.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">0 · First Run</a><a href="./Gala%201%20-%20Home%20-%20Join.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">1 · Home & Join</a><a href="./Gala%202%20-%20Decide.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">2 · Decide</a><a href="./Gala%203%20-%20Plan.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">3 · Plan</a><a href="./Gala%204%20-%20Collect.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">4 · Collect</a><a href="./Gala%205%20-%20Go.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">5 · Go</a><a href="./Gala%206%20-%20Money.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">6 · Money</a><a href="./Gala%207%20-%20Settle%20-%20Recap.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">7 · Settle & Recap</a><a href="./Gala%208%20-%20Ako.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">8 · Ako</a><a href="./Gala%209%20-%20Desktop.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">9 · Desktop</a></div>
-<section id="system" style="padding:56px 44px 44px;background:#FBF7EE;border-bottom:2px solid #22201C">
-<div style="display:flex;gap:48px;flex-wrap:wrap;align-items:flex-start;max-width:1600px">
-<div style="display:flex;flex-direction:column;gap:12px;min-width:260px"><div style="font:800 96px/0.85 'Bricolage Grotesque';letter-spacing:-.04em">Gala<span style="color:#C8402F">!</span></div><div style="font:600 12px 'IBM Plex Mono';letter-spacing:.08em;color:#6B6458">FULL DESIGN · DIRECTION 3a</div><div style="font:500 15px/1.5 'Figtree';max-width:280px;color:#3a342a">Jeepney energy for the trip. Receipt-calm for the money.</div></div>
-<div style="flex:1;min-width:320px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:28px">
-<div style="display:flex;flex-direction:column;gap:8px"><div style="font:800 13px 'Figtree';letter-spacing:.06em;text-transform:uppercase">Structure</div><div style="font:500 14px/1.55 'Figtree';color:#3a342a;text-wrap:pretty">Two levels. <b>Home</b> holds your barkadas, trips and overall balance. Inside a trip, four tabs (<b>Trip · Pera · Chat · Mapa</b>) surround a central <b>+</b> that logs anything. The Trip tab changes with the stage: <b>Decide → Plan → Collect → Go (Today) → Settle → Recap</b>. The 43 features become about 6 visible things at any moment.</div></div>
-<div style="display:flex;flex-direction:column;gap:8px"><div style="font:800 13px 'Figtree';letter-spacing:.06em;text-transform:uppercase">Two users, one screen</div><div style="font:500 14px/1.55 'Figtree';color:#3a342a;text-wrap:pretty">Every stage’s trip home leads with <b>Your part</b>: one amount and one action for the passive member. Below it, <b>Kailangan ka</b> lists only what needs you. Organizers get the same layout plus their queue (verify, assign, lock), with no separate admin app. Their tools (hub, members, rules, history, archive) sit behind the ⋯ Trip menu at the top right.</div></div>
-<div style="display:flex;flex-direction:column;gap:8px"><div style="font:800 13px 'Figtree';letter-spacing:.06em;text-transform:uppercase">Money stays calm</div><div style="font:500 14px/1.55 'Figtree';color:#3a342a;text-wrap:pretty">Amounts use mono numerals and receipt layouts. Any peso amount opens <b>Bakit?</b>, showing the math and the edit history. Gala sends every reminder in its own voice. Pay screens check the name on the QR. Peso first throughout.</div></div>
-<div style="display:flex;flex-direction:column;gap:8px"><div style="font:800 13px 'Figtree';letter-spacing:.06em;text-transform:uppercase">Build notes</div><div style="font:500 14px/1.55 'Figtree';color:#3a342a;text-wrap:pretty">Standard Quasar: q-footer + q-tabs, q-card, q-list/q-item, q-chip, q-btn-toggle (segments), q-linear-progress, q-stepper (stage route), bottom-sheet q-dialog (+ and map sheet). Icons are Material Symbols Rounded. The map uses Leaflet on OSM tiles.</div></div>
-</div></div>
-<div style="display:flex;gap:40px;flex-wrap:wrap;margin-top:40px;align-items:flex-start;max-width:1600px">
-<div style="display:flex;flex-direction:column;gap:10px"><div style="font:600 12px 'IBM Plex Mono';letter-spacing:.08em;color:#6B6458">COLOR</div><div style="display:flex;gap:10px;flex-wrap:wrap"><div style="display:flex;flex-direction:column;gap:6px;width:104px"><div style="height:56px;border-radius:12px;background:#F2B21B;border:1px solid rgba(0,0,0,.12)"></div><div style="font:700 12px 'Figtree'">Araw</div><div style="font:500 12px 'IBM Plex Mono';color:#6B6458">#F2B21B · accent, current</div></div><div style="display:flex;flex-direction:column;gap:6px;width:104px"><div style="height:56px;border-radius:12px;background:#C8402F;border:1px solid rgba(0,0,0,.12)"></div><div style="font:700 12px 'Figtree'">Jeep</div><div style="font:500 12px 'IBM Plex Mono';color:#6B6458">#C8402F · primary, owe</div></div><div style="display:flex;flex-direction:column;gap:6px;width:104px"><div style="height:56px;border-radius:12px;background:#2E8B57;border:1px solid rgba(0,0,0,.12)"></div><div style="font:700 12px 'Figtree'">Dahon</div><div style="font:500 12px 'IBM Plex Mono';color:#6B6458">#2E8B57 · paid, verified. Use #1F6B43 for small text</div></div><div style="display:flex;flex-direction:column;gap:6px;width:104px"><div style="height:56px;border-radius:12px;background:#2A6FBF;border:1px solid rgba(0,0,0,.12)"></div><div style="font:700 12px 'Figtree'">Dagat</div><div style="font:500 12px 'IBM Plex Mono';color:#6B6458">#2A6FBF · info, links</div></div><div style="display:flex;flex-direction:column;gap:6px;width:104px"><div style="height:56px;border-radius:12px;background:#22201C;border:1px solid rgba(0,0,0,.12)"></div><div style="font:700 12px 'Figtree'">Tinta</div><div style="font:500 12px 'IBM Plex Mono';color:#6B6458">#22201C · text, dark btn</div></div><div style="display:flex;flex-direction:column;gap:6px;width:104px"><div style="height:56px;border-radius:12px;background:#FBF7EE;border:1px solid rgba(0,0,0,.12)"></div><div style="font:700 12px 'Figtree'">Papel</div><div style="font:500 12px 'IBM Plex Mono';color:#6B6458">#FBF7EE · background</div></div></div></div>
-<div style="display:flex;flex-direction:column;gap:10px"><div style="font:600 12px 'IBM Plex Mono';letter-spacing:.08em;color:#6B6458">TYPE</div><div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end"><div><div style="font:800 40px/1 'Bricolage Grotesque';letter-spacing:-.03em">SIARGAO</div><div style="font:500 12px 'IBM Plex Mono';color:#6B6458">Bricolage Grotesque 800 · trip titles</div></div><div><div style="font:600 18px 'Figtree'">Kailangan ka</div><div style="font:500 12px 'IBM Plex Mono';color:#6B6458">Figtree · UI</div></div><div><div style="font:600 18px 'IBM Plex Mono'">₱1,240.00</div><div style="font:500 12px 'IBM Plex Mono';color:#6B6458">Plex Mono · money</div></div></div></div>
-</div>
-<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:32px;max-width:1600px">
-<div style="background:#fff;border:1px solid #EAE2D2;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:220px;flex:1"><div style="font:800 15px 'Bricolage Grotesque'">Home (root)</div><div style="display:flex;gap:8px;font:500 12px/1.4 'Figtree';color:#4A453D"><b style="color:#22201C;min-width:62px">Home</b><span>balance across barkadas, trips</span></div><div style="display:flex;gap:8px;font:500 12px/1.4 'Figtree';color:#4A453D"><b style="color:#22201C;min-width:62px">Barkada</b><span>groups, quick everyday splits</span></div><div style="display:flex;gap:8px;font:500 12px/1.4 'Figtree';color:#4A453D"><b style="color:#22201C;min-width:62px">＋</b><span>new trip, split, expense</span></div><div style="display:flex;gap:8px;font:500 12px/1.4 'Figtree';color:#4A453D"><b style="color:#22201C;min-width:62px">Inbox</b><span>notifications, invites</span></div><div style="display:flex;gap:8px;font:500 12px/1.4 'Figtree';color:#4A453D"><b style="color:#22201C;min-width:62px">Ako</b><span>pay handles, prefs, language</span></div></div>
-<div style="background:#fff;border:1px solid #EAE2D2;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:220px;flex:1"><div style="font:800 15px 'Bricolage Grotesque'">Inside a trip</div><div style="display:flex;gap:8px;font:500 12px/1.4 'Figtree';color:#4A453D"><b style="color:#22201C;min-width:62px">Trip</b><span>stage-aware home → Today on the trip</span></div><div style="display:flex;gap:8px;font:500 12px/1.4 'Figtree';color:#4A453D"><b style="color:#22201C;min-width:62px">Pera</b><span>balances, gastos, ambagan, budget</span></div><div style="display:flex;gap:8px;font:500 12px/1.4 'Figtree';color:#4A453D"><b style="color:#22201C;min-width:62px">＋</b><span>scan · sabihin · type</span></div><div style="display:flex;gap:8px;font:500 12px/1.4 'Figtree';color:#4A453D"><b style="color:#22201C;min-width:62px">Chat</b><span>threads, cards, what did I miss</span></div><div style="display:flex;gap:8px;font:500 12px/1.4 'Figtree';color:#4A453D"><b style="color:#22201C;min-width:62px">Mapa</b><span>barkada · route · explore · SOS</span></div></div>
-<div style="background:#fff;border:1px solid #EAE2D2;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:220px;flex:1"><div style="font:800 15px 'Bricolage Grotesque'">Reached from Trip home</div><div style="display:flex;gap:8px;font:500 12px/1.4 'Figtree';color:#4A453D"><b style="color:#22201C;min-width:62px">Decide</b><span>polls, shortlists, estimator, budget check</span></div><div style="display:flex;gap:8px;font:500 12px/1.4 'Figtree';color:#4A453D"><b style="color:#22201C;min-width:62px">Plan</b><span>itinerary, tasks, docs, rooms, rides</span></div><div style="display:flex;gap:8px;font:500 12px/1.4 'Figtree';color:#4A453D"><b style="color:#22201C;min-width:62px">Go</b><span>menu, lists, photos, journal</span></div><div style="display:flex;gap:8px;font:500 12px/1.4 'Figtree';color:#4A453D"><b style="color:#22201C;min-width:62px">Settle</b><span>closing steps, disputes</span></div><div style="display:flex;gap:8px;font:500 12px/1.4 'Figtree';color:#4A453D"><b style="color:#22201C;min-width:62px">Recap</b><span>story, scrapbook PDF</span></div></div>
-</div>
-<div style="margin-top:24px;font:500 13px 'Figtree';color:#6B6458">Sections: <a href="./Gala%200%20-%20First%20Run.dc.html" style="margin-right:12px">0 · First Run</a><a href="./Gala%201%20-%20Home%20-%20Join.dc.html" style="margin-right:12px">1 · Home & Join</a><a href="./Gala%202%20-%20Decide.dc.html" style="margin-right:12px">2 · Decide</a><a href="./Gala%203%20-%20Plan.dc.html" style="margin-right:12px">3 · Plan</a><a href="./Gala%204%20-%20Collect.dc.html" style="margin-right:12px">4 · Collect</a><a href="./Gala%205%20-%20Go.dc.html" style="margin-right:12px">5 · Go</a><a href="./Gala%206%20-%20Money.dc.html" style="margin-right:12px">6 · Money</a><a href="./Gala%207%20-%20Settle%20-%20Recap.dc.html" style="margin-right:12px">7 · Settle & Recap</a><a href="./Gala%208%20-%20Ako.dc.html" style="margin-right:12px">8 · Ako</a><a href="./Gala%209%20-%20Desktop.dc.html" style="margin-right:12px">9 · Desktop</a></div></section>
-</x-dc>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <meta name="design_doc_mode" content="canvas" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,400,0..1&display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          body {
+            margin: 0;
+            background: #ece6d8;
+            font-family: 'Figtree', system-ui, sans-serif;
+            color: #22201c;
+          }
+          a {
+            color: #2a6fbf;
+          }
+          a:hover {
+            color: #174a85;
+          }
+          .ms {
+            font-family: 'Material Symbols Rounded';
+            font-weight: 400;
+            font-style: normal;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            white-space: nowrap;
+            font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+            vertical-align: middle;
+          }
+        </style>
+      </helmet>
+      <div
+        style="
+          position: sticky;
+          top: 0;
+          z-index: 5;
+          background: #22201c;
+          padding: 10px 44px;
+          display: flex;
+          gap: 6px;
+          flex-wrap: wrap;
+          align-items: center;
+        "
+        ><span
+          style="
+            font: 800 18px 'Bricolage Grotesque';
+            color: #fbf7ee;
+            margin-right: 10px;
+          "
+          >Gala<span style="color: #c8402f">!</span></span
+        ><a
+          href="./Gala%20Overview.dc.html"
+          style="
+            font: 800 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            background: #f2b21b;
+            color: #22201c;
+          "
+          >Overview</a
+        ><a
+          href="./Gala%200%20-%20First%20Run.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >0 · First Run</a
+        ><a
+          href="./Gala%201%20-%20Home%20-%20Join.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >1 · Home & Join</a
+        ><a
+          href="./Gala%202%20-%20Decide.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >2 · Decide</a
+        ><a
+          href="./Gala%203%20-%20Plan.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >3 · Plan</a
+        ><a
+          href="./Gala%204%20-%20Collect.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >4 · Collect</a
+        ><a
+          href="./Gala%205%20-%20Go.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >5 · Go</a
+        ><a
+          href="./Gala%206%20-%20Money.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >6 · Money</a
+        ><a
+          href="./Gala%207%20-%20Settle%20-%20Recap.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >7 · Settle & Recap</a
+        ><a
+          href="./Gala%208%20-%20Ako.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >8 · Ako</a
+        ><a
+          href="./Gala%209%20-%20Desktop.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >9 · Desktop</a
+        ></div
+      >
+      <section
+        id="system"
+        style="
+          padding: 56px 44px 44px;
+          background: #fbf7ee;
+          border-bottom: 2px solid #22201c;
+        "
+      >
+        <div
+          style="
+            display: flex;
+            gap: 48px;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            max-width: 1600px;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 12px;
+              min-width: 260px;
+            "
+            ><div
+              style="
+                font: 800 96px/0.85 'Bricolage Grotesque';
+                letter-spacing: -0.04em;
+              "
+              >Gala<span style="color: #c8402f">!</span></div
+            ><div
+              style="
+                font: 600 12px 'IBM Plex Mono';
+                letter-spacing: 0.08em;
+                color: #6b6458;
+              "
+              >FULL DESIGN · DIRECTION 3a</div
+            ><div
+              style="
+                font: 500 15px/1.5 'Figtree';
+                max-width: 280px;
+                color: #3a342a;
+              "
+              >Jeepney energy for the trip. Receipt-calm for the money.</div
+            ></div
+          >
+          <div
+            style="
+              flex: 1;
+              min-width: 320px;
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+              gap: 28px;
+            "
+          >
+            <div style="display: flex; flex-direction: column; gap: 8px"
+              ><div
+                style="
+                  font: 800 13px 'Figtree';
+                  letter-spacing: 0.06em;
+                  text-transform: uppercase;
+                "
+                >Structure</div
+              ><div
+                style="
+                  font: 500 14px/1.55 'Figtree';
+                  color: #3a342a;
+                  text-wrap: pretty;
+                "
+                >Two levels. <b>Home</b> holds your barkadas, trips and overall
+                balance. Inside a trip, four tabs (<b
+                  >Trip · Pera · Chat · Mapa</b
+                >) surround a central <b>+</b> that logs anything. The Trip tab
+                changes with the stage:
+                <b>Decide → Plan → Collect → Go (Today) → Settle → Recap</b>.
+                The 43 features become about 6 visible things at any
+                moment.</div
+              ></div
+            >
+            <div style="display: flex; flex-direction: column; gap: 8px"
+              ><div
+                style="
+                  font: 800 13px 'Figtree';
+                  letter-spacing: 0.06em;
+                  text-transform: uppercase;
+                "
+                >Two users, one screen</div
+              ><div
+                style="
+                  font: 500 14px/1.55 'Figtree';
+                  color: #3a342a;
+                  text-wrap: pretty;
+                "
+                >Every stage’s trip home leads with <b>Your part</b>: one amount
+                and one action for the passive member. Below it,
+                <b>Kailangan ka</b> lists only what needs you. Organizers get
+                the same layout plus their queue (verify, assign, lock), with no
+                separate admin app. Their tools (hub, members, rules, history,
+                archive) sit behind the ⋯ Trip menu at the top right.</div
+              ></div
+            >
+            <div style="display: flex; flex-direction: column; gap: 8px"
+              ><div
+                style="
+                  font: 800 13px 'Figtree';
+                  letter-spacing: 0.06em;
+                  text-transform: uppercase;
+                "
+                >Money stays calm</div
+              ><div
+                style="
+                  font: 500 14px/1.55 'Figtree';
+                  color: #3a342a;
+                  text-wrap: pretty;
+                "
+                >Amounts use mono numerals and receipt layouts. Any peso amount
+                opens <b>Bakit?</b>, showing the math and the edit history. Gala
+                sends every reminder in its own voice. Pay screens check the
+                name on the QR. Peso first throughout.</div
+              ></div
+            >
+            <div style="display: flex; flex-direction: column; gap: 8px"
+              ><div
+                style="
+                  font: 800 13px 'Figtree';
+                  letter-spacing: 0.06em;
+                  text-transform: uppercase;
+                "
+                >Build notes</div
+              ><div
+                style="
+                  font: 500 14px/1.55 'Figtree';
+                  color: #3a342a;
+                  text-wrap: pretty;
+                "
+                >Standard Quasar: q-footer + q-tabs, q-card, q-list/q-item,
+                q-chip, q-btn-toggle (segments), q-linear-progress, q-stepper
+                (stage route), bottom-sheet q-dialog (+ and map sheet). Icons
+                are Material Symbols Rounded. The map uses Leaflet on OSM
+                tiles.</div
+              ></div
+            >
+          </div></div
+        >
+        <div
+          style="
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            margin-top: 40px;
+            align-items: flex-start;
+            max-width: 1600px;
+          "
+        >
+          <div style="display: flex; flex-direction: column; gap: 10px"
+            ><div
+              style="
+                font: 600 12px 'IBM Plex Mono';
+                letter-spacing: 0.08em;
+                color: #6b6458;
+              "
+              >COLOR</div
+            ><div style="display: flex; gap: 10px; flex-wrap: wrap"
+              ><div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 6px;
+                  width: 104px;
+                "
+                ><div
+                  style="
+                    height: 56px;
+                    border-radius: 12px;
+                    background: #f2b21b;
+                    border: 1px solid rgba(0, 0, 0, 0.12);
+                  "
+                ></div
+                ><div style="font: 700 12px 'Figtree'">Araw</div
+                ><div style="font: 500 12px 'IBM Plex Mono'; color: #6b6458"
+                  >#F2B21B · accent, current</div
+                ></div
+              ><div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 6px;
+                  width: 104px;
+                "
+                ><div
+                  style="
+                    height: 56px;
+                    border-radius: 12px;
+                    background: #c8402f;
+                    border: 1px solid rgba(0, 0, 0, 0.12);
+                  "
+                ></div
+                ><div style="font: 700 12px 'Figtree'">Jeep</div
+                ><div style="font: 500 12px 'IBM Plex Mono'; color: #6b6458"
+                  >#C8402F · primary, owe</div
+                ></div
+              ><div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 6px;
+                  width: 104px;
+                "
+                ><div
+                  style="
+                    height: 56px;
+                    border-radius: 12px;
+                    background: #2e8b57;
+                    border: 1px solid rgba(0, 0, 0, 0.12);
+                  "
+                ></div
+                ><div style="font: 700 12px 'Figtree'">Dahon</div
+                ><div style="font: 500 12px 'IBM Plex Mono'; color: #6b6458"
+                  >#2E8B57 · paid, verified. Use #1F6B43 for small text</div
+                ></div
+              ><div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 6px;
+                  width: 104px;
+                "
+                ><div
+                  style="
+                    height: 56px;
+                    border-radius: 12px;
+                    background: #2a6fbf;
+                    border: 1px solid rgba(0, 0, 0, 0.12);
+                  "
+                ></div
+                ><div style="font: 700 12px 'Figtree'">Dagat</div
+                ><div style="font: 500 12px 'IBM Plex Mono'; color: #6b6458"
+                  >#2A6FBF · info, links</div
+                ></div
+              ><div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 6px;
+                  width: 104px;
+                "
+                ><div
+                  style="
+                    height: 56px;
+                    border-radius: 12px;
+                    background: #22201c;
+                    border: 1px solid rgba(0, 0, 0, 0.12);
+                  "
+                ></div
+                ><div style="font: 700 12px 'Figtree'">Tinta</div
+                ><div style="font: 500 12px 'IBM Plex Mono'; color: #6b6458"
+                  >#22201C · text, dark btn</div
+                ></div
+              ><div
+                style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 6px;
+                  width: 104px;
+                "
+                ><div
+                  style="
+                    height: 56px;
+                    border-radius: 12px;
+                    background: #fbf7ee;
+                    border: 1px solid rgba(0, 0, 0, 0.12);
+                  "
+                ></div
+                ><div style="font: 700 12px 'Figtree'">Papel</div
+                ><div style="font: 500 12px 'IBM Plex Mono'; color: #6b6458"
+                  >#FBF7EE · background</div
+                ></div
+              ></div
+            ></div
+          >
+          <div style="display: flex; flex-direction: column; gap: 10px"
+            ><div
+              style="
+                font: 600 12px 'IBM Plex Mono';
+                letter-spacing: 0.08em;
+                color: #6b6458;
+              "
+              >TYPE</div
+            ><div
+              style="
+                display: flex;
+                gap: 24px;
+                flex-wrap: wrap;
+                align-items: flex-end;
+              "
+              ><div
+                ><div
+                  style="
+                    font: 800 40px/1 'Bricolage Grotesque';
+                    letter-spacing: -0.03em;
+                  "
+                  >SIARGAO</div
+                ><div style="font: 500 12px 'IBM Plex Mono'; color: #6b6458"
+                  >Bricolage Grotesque 800 · trip titles</div
+                ></div
+              ><div
+                ><div style="font: 600 18px 'Figtree'">Kailangan ka</div
+                ><div style="font: 500 12px 'IBM Plex Mono'; color: #6b6458"
+                  >Figtree · UI</div
+                ></div
+              ><div
+                ><div style="font: 600 18px 'IBM Plex Mono'">₱1,240.00</div
+                ><div style="font: 500 12px 'IBM Plex Mono'; color: #6b6458"
+                  >Plex Mono · money</div
+                ></div
+              ></div
+            ></div
+          >
+        </div>
+        <div
+          style="
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 32px;
+            max-width: 1600px;
+          "
+        >
+          <div
+            style="
+              background: #fff;
+              border: 1px solid #eae2d2;
+              border-radius: 14px;
+              padding: 14px;
+              display: flex;
+              flex-direction: column;
+              gap: 8px;
+              min-width: 220px;
+              flex: 1;
+            "
+            ><div style="font: 800 15px 'Bricolage Grotesque'">Home (root)</div
+            ><div
+              style="
+                display: flex;
+                gap: 8px;
+                font: 500 12px/1.4 'Figtree';
+                color: #4a453d;
+              "
+              ><b style="color: #22201c; min-width: 62px">Home</b
+              ><span>balance across barkadas, trips</span></div
+            ><div
+              style="
+                display: flex;
+                gap: 8px;
+                font: 500 12px/1.4 'Figtree';
+                color: #4a453d;
+              "
+              ><b style="color: #22201c; min-width: 62px">Barkada</b
+              ><span>groups, quick everyday splits</span></div
+            ><div
+              style="
+                display: flex;
+                gap: 8px;
+                font: 500 12px/1.4 'Figtree';
+                color: #4a453d;
+              "
+              ><b style="color: #22201c; min-width: 62px">＋</b
+              ><span>new trip, split, expense</span></div
+            ><div
+              style="
+                display: flex;
+                gap: 8px;
+                font: 500 12px/1.4 'Figtree';
+                color: #4a453d;
+              "
+              ><b style="color: #22201c; min-width: 62px">Inbox</b
+              ><span>notifications, invites</span></div
+            ><div
+              style="
+                display: flex;
+                gap: 8px;
+                font: 500 12px/1.4 'Figtree';
+                color: #4a453d;
+              "
+              ><b style="color: #22201c; min-width: 62px">Ako</b
+              ><span>pay handles, prefs, language</span></div
+            ></div
+          >
+          <div
+            style="
+              background: #fff;
+              border: 1px solid #eae2d2;
+              border-radius: 14px;
+              padding: 14px;
+              display: flex;
+              flex-direction: column;
+              gap: 8px;
+              min-width: 220px;
+              flex: 1;
+            "
+            ><div style="font: 800 15px 'Bricolage Grotesque'"
+              >Inside a trip</div
+            ><div
+              style="
+                display: flex;
+                gap: 8px;
+                font: 500 12px/1.4 'Figtree';
+                color: #4a453d;
+              "
+              ><b style="color: #22201c; min-width: 62px">Trip</b
+              ><span>stage-aware home → Today on the trip</span></div
+            ><div
+              style="
+                display: flex;
+                gap: 8px;
+                font: 500 12px/1.4 'Figtree';
+                color: #4a453d;
+              "
+              ><b style="color: #22201c; min-width: 62px">Pera</b
+              ><span>balances, gastos, ambagan, budget</span></div
+            ><div
+              style="
+                display: flex;
+                gap: 8px;
+                font: 500 12px/1.4 'Figtree';
+                color: #4a453d;
+              "
+              ><b style="color: #22201c; min-width: 62px">＋</b
+              ><span>scan · sabihin · type</span></div
+            ><div
+              style="
+                display: flex;
+                gap: 8px;
+                font: 500 12px/1.4 'Figtree';
+                color: #4a453d;
+              "
+              ><b style="color: #22201c; min-width: 62px">Chat</b
+              ><span>threads, cards, what did I miss</span></div
+            ><div
+              style="
+                display: flex;
+                gap: 8px;
+                font: 500 12px/1.4 'Figtree';
+                color: #4a453d;
+              "
+              ><b style="color: #22201c; min-width: 62px">Mapa</b
+              ><span>barkada · route · explore · SOS</span></div
+            ></div
+          >
+          <div
+            style="
+              background: #fff;
+              border: 1px solid #eae2d2;
+              border-radius: 14px;
+              padding: 14px;
+              display: flex;
+              flex-direction: column;
+              gap: 8px;
+              min-width: 220px;
+              flex: 1;
+            "
+            ><div style="font: 800 15px 'Bricolage Grotesque'"
+              >Reached from Trip home</div
+            ><div
+              style="
+                display: flex;
+                gap: 8px;
+                font: 500 12px/1.4 'Figtree';
+                color: #4a453d;
+              "
+              ><b style="color: #22201c; min-width: 62px">Decide</b
+              ><span>polls, shortlists, estimator, budget check</span></div
+            ><div
+              style="
+                display: flex;
+                gap: 8px;
+                font: 500 12px/1.4 'Figtree';
+                color: #4a453d;
+              "
+              ><b style="color: #22201c; min-width: 62px">Plan</b
+              ><span>itinerary, tasks, docs, rooms, rides</span></div
+            ><div
+              style="
+                display: flex;
+                gap: 8px;
+                font: 500 12px/1.4 'Figtree';
+                color: #4a453d;
+              "
+              ><b style="color: #22201c; min-width: 62px">Go</b
+              ><span>menu, lists, photos, journal</span></div
+            ><div
+              style="
+                display: flex;
+                gap: 8px;
+                font: 500 12px/1.4 'Figtree';
+                color: #4a453d;
+              "
+              ><b style="color: #22201c; min-width: 62px">Settle</b
+              ><span>closing steps, disputes</span></div
+            ><div
+              style="
+                display: flex;
+                gap: 8px;
+                font: 500 12px/1.4 'Figtree';
+                color: #4a453d;
+              "
+              ><b style="color: #22201c; min-width: 62px">Recap</b
+              ><span>story, scrapbook PDF</span></div
+            ></div
+          >
+        </div>
+        <div style="margin-top: 24px; font: 500 13px 'Figtree'; color: #6b6458"
+          >Sections:
+          <a
+            href="./Gala%200%20-%20First%20Run.dc.html"
+            style="margin-right: 12px"
+            >0 · First Run</a
+          ><a
+            href="./Gala%201%20-%20Home%20-%20Join.dc.html"
+            style="margin-right: 12px"
+            >1 · Home & Join</a
+          ><a href="./Gala%202%20-%20Decide.dc.html" style="margin-right: 12px"
+            >2 · Decide</a
+          ><a href="./Gala%203%20-%20Plan.dc.html" style="margin-right: 12px"
+            >3 · Plan</a
+          ><a href="./Gala%204%20-%20Collect.dc.html" style="margin-right: 12px"
+            >4 · Collect</a
+          ><a href="./Gala%205%20-%20Go.dc.html" style="margin-right: 12px"
+            >5 · Go</a
+          ><a href="./Gala%206%20-%20Money.dc.html" style="margin-right: 12px"
+            >6 · Money</a
+          ><a
+            href="./Gala%207%20-%20Settle%20-%20Recap.dc.html"
+            style="margin-right: 12px"
+            >7 · Settle & Recap</a
+          ><a href="./Gala%208%20-%20Ako.dc.html" style="margin-right: 12px"
+            >8 · Ako</a
+          ><a href="./Gala%209%20-%20Desktop.dc.html" style="margin-right: 12px"
+            >9 · Desktop</a
+          ></div
+        ></section
+      >
+    </x-dc>
+  </body>
 </html>

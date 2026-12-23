@@ -169,7 +169,7 @@ export default defineConfig((/* ctx */) => {
       workboxMode: 'GenerateSW', // 'GenerateSW' or 'InjectManifest'
       // swFilename: 'sw.js',
       // manifestFilename: 'manifest.json',
-      extendPWAManifestJson (json) {
+      extendPWAManifestJson(json) {
         json.name = 'Gala'
         json.short_name = 'Gala'
         json.description = 'Plan trips. Split fairly. No drama.'
@@ -179,7 +179,7 @@ export default defineConfig((/* ctx */) => {
       // useCredentialsForManifestTag: true,
       // injectPWAMetaTags: false,
       // extendPWACustomSWConf (rolldownConf) {},
-      extendPWAGenerateSWOptions (cfg) {
+      extendPWAGenerateSWOptions(cfg) {
         // Pull in the web-push handler. The file is served statically from
         // /public so Workbox can `importScripts` it at SW install time.
         cfg.importScripts = (cfg.importScripts || []).concat(['push-sw.js'])
@@ -198,8 +198,9 @@ export default defineConfig((/* ctx */) => {
           // always sees fresh data; the 24h cache is only a fallback for the
           // trip-day offline scenario.
           {
-            urlPattern: ({ url }) => /\.supabase\.co\/rest\/v1\//.test(url.href) ||
-                                     /\.supabase\.co\/storage\/v1\/object\//.test(url.href),
+            urlPattern: ({ url }) =>
+              /\.supabase\.co\/rest\/v1\//.test(url.href) ||
+              /\.supabase\.co\/storage\/v1\/object\//.test(url.href),
             handler: 'NetworkFirst',
             method: 'GET',
             options: {
@@ -207,10 +208,10 @@ export default defineConfig((/* ctx */) => {
               networkTimeoutSeconds: 4,
               expiration: {
                 maxEntries: 400,
-                maxAgeSeconds: 24 * 60 * 60, // 24h
+                maxAgeSeconds: 24 * 60 * 60 // 24h
               },
-              cacheableResponse: { statuses: [0, 200] },
-            },
+              cacheableResponse: { statuses: [0, 200] }
+            }
           },
           // OSM raster tiles. CacheFirst with a hard cap so we respect OSM's
           // free-tier usage policy (≤250 tiles per trip bbox is handled by
@@ -223,17 +224,17 @@ export default defineConfig((/* ctx */) => {
               cacheName: 'gala-osm-tiles',
               expiration: {
                 maxEntries: 500,
-                maxAgeSeconds: 7 * 24 * 60 * 60, // 1 week
+                maxAgeSeconds: 7 * 24 * 60 * 60 // 1 week
               },
-              cacheableResponse: { statuses: [0, 200] },
-            },
+              cacheableResponse: { statuses: [0, 200] }
+            }
           },
           // Google Fonts stylesheets.
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\//,
             handler: 'StaleWhileRevalidate',
             method: 'GET',
-            options: { cacheName: 'gala-google-fonts-css' },
+            options: { cacheName: 'gala-google-fonts-css' }
           },
           // Google Fonts actual font files.
           {
@@ -243,8 +244,8 @@ export default defineConfig((/* ctx */) => {
             options: {
               cacheName: 'gala-google-fonts-webfonts',
               expiration: { maxEntries: 30, maxAgeSeconds: 365 * 24 * 60 * 60 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
+              cacheableResponse: { statuses: [0, 200] }
+            }
           },
           // Tesseract traineddata (eng + fil) — ~5 MB total, cache on first
           // OCR run so later receipts are instant.
@@ -255,11 +256,11 @@ export default defineConfig((/* ctx */) => {
             options: {
               cacheName: 'gala-tesseract-lang',
               expiration: { maxEntries: 10, maxAgeSeconds: 90 * 24 * 60 * 60 },
-              cacheableResponse: { statuses: [0, 200] },
-            },
-          },
+              cacheableResponse: { statuses: [0, 200] }
+            }
+          }
         ])
-      },
+      }
       // extendPWAInjectManifestOptions (cfg) {},
       // extendPWASwTsConfig (tsConfig) {}
     },

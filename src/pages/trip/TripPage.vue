@@ -9,29 +9,35 @@
     <div v-else-if="tripError" class="trip-state trip-state--center">
       <span class="ms ms--lg" aria-hidden="true">error_outline</span>
       <p>{{ tripError }}</p>
-      <button class="gala-btn gala-btn--outline" @click="loadAll">{{ t('common.tryAgain') }}</button>
+      <button class="gala-btn gala-btn--outline" @click="loadAll">{{
+        t('common.tryAgain')
+      }}</button>
     </div>
 
     <!-- Content -->
     <template v-else-if="trip">
-      <!-- Header -->
-      <header class="trip-header">
-        <div class="trip-header__info">
-          <h1 class="trip-header__name">{{ trip.name }}</h1>
-          <span v-if="trip.destination" class="trip-header__dest">{{ trip.destination }}</span>
+      <!-- Shared header: back · bell · ⋯. Replaces the old absolutely-
+           positioned trip-menu button that covered text on narrow widths. -->
+      <TripHeader
+        :name="trip.name"
+        back-to="/"
+        @open-notifications="goToInbox"
+        @open-menu="showOrgSheet = true"
+      />
+
+      <!-- Trip identity row — destination + stage chip sit below the header
+           so they don't fight the action buttons for space. -->
+      <div class="trip-identity">
+        <h1 class="trip-identity__name" tabindex="-1">{{ trip.name }}</h1>
+        <div class="trip-identity__sub">
+          <span v-if="trip.destination" class="trip-identity__dest">{{
+            trip.destination
+          }}</span>
+          <span class="trip-stage-chip">{{
+            t(`trip.stage.${trip.stage}`)
+          }}</span>
         </div>
-        <div class="trip-header__right">
-          <span class="trip-stage-chip">{{ t(`trip.stage.${trip.stage}`) }}</span>
-          <button
-            type="button"
-            class="trip-menu-btn"
-            :aria-label="t('trip.menu.members')"
-            @click="showOrgSheet = true"
-          >
-            <span class="ms" aria-hidden="true">more_horiz</span>
-          </button>
-        </div>
-      </header>
+      </div>
 
       <!-- Members preview row -->
       <section class="trip-members-row" :aria-label="t('trip.members.title')">
@@ -63,7 +69,9 @@
         <span class="ms ms--sm" aria-hidden="true">swap_horiz</span>
         <div class="handover-banner__text">
           <!-- TODO: i18n trip.handover.pendingForYou -->
-          <p class="handover-banner__title">You've been offered trip ownership</p>
+          <p class="handover-banner__title"
+            >You've been offered trip ownership</p
+          >
           <p class="handover-banner__body">Accept to take over as owner.</p>
         </div>
         <div class="handover-banner__actions">
@@ -110,7 +118,10 @@
         <span class="ms ms--lg" aria-hidden="true">explore</span>
         <p class="trip-go-cta__title">{{ t('trip.stage.go') }}</p>
         <p class="trip-go-cta__hint">{{ t('today.openHint') }}</p>
-        <router-link :to="`/trip/${tripId}/ngayon`" class="gala-btn gala-btn--primary trip-go-cta__btn">
+        <router-link
+          :to="`/trip/${tripId}/ngayon`"
+          class="gala-btn gala-btn--primary trip-go-cta__btn"
+        >
           <span class="ms ms--sm" aria-hidden="true">arrow_forward</span>
           {{ t('today.open') }}
         </router-link>
@@ -123,24 +134,68 @@
     </template>
 
     <!-- ── Organizer sheet ──────────────────────────────────────────────── -->
-    <q-dialog v-model="showOrgSheet" position="bottom">
+    <q-dialog v-model="showOrgSheet">
       <div class="org-sheet" role="dialog" :aria-label="t('trip.menu.members')">
         <div class="org-sheet__handle" aria-hidden="true" />
+
+        <!-- Shared navigation group (every role sees these). The spec's
+             first row: tap-to-Home so no one is ever trapped inside a trip. -->
+        <nav class="org-sheet__nav" :aria-label="t('trip.menu.members')">
+          <router-link
+            to="/"
+            class="org-sheet__nav-row"
+            :aria-label="t('trip.menu.backToHome')"
+            @click="showOrgSheet = false"
+          >
+            <span class="ms org-sheet__nav-icon" aria-hidden="true">home</span>
+            <div class="org-sheet__nav-text">
+              <span class="org-sheet__nav-title">{{
+                t('trip.menu.allTrips')
+              }}</span>
+              <span class="org-sheet__nav-hint">{{
+                t('trip.menu.backToHome')
+              }}</span>
+            </div>
+            <span class="ms org-sheet__nav-chev" aria-hidden="true"
+              >chevron_right</span
+            >
+          </router-link>
+
+          <a
+            :href="`mailto:support@gala.ph?subject=${encodeURIComponent('Gala — ' + (trip?.name ?? ''))}`"
+            class="org-sheet__nav-row"
+            :aria-label="t('ako.legal.support')"
+          >
+            <span class="ms org-sheet__nav-icon" aria-hidden="true"
+              >help_outline</span
+            >
+            <div class="org-sheet__nav-text">
+              <span class="org-sheet__nav-title">{{
+                t('ako.legal.support')
+              }}</span>
+            </div>
+            <span class="ms org-sheet__nav-chev" aria-hidden="true"
+              >open_in_new</span
+            >
+          </a>
+        </nav>
 
         <!-- Member list -->
         <h2 class="org-sheet__heading">{{ t('trip.members.title') }}</h2>
 
-        <p v-if="removeError" class="org-error" role="alert">{{ removeError }}</p>
+        <p v-if="removeError" class="org-error" role="alert">{{
+          removeError
+        }}</p>
 
         <ul class="org-member-list" role="list">
-          <li
-            v-for="m in members"
-            :key="m.profile_id"
-            class="org-member-row"
-          >
+          <li v-for="m in members" :key="m.profile_id" class="org-member-row">
             <MemberAvatar :name="m.display_name" size="sm" aria-hidden="true" />
             <span class="org-member-name">
-              {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+              {{
+                m.profile_id === currentUserId
+                  ? `${m.display_name} (${t('expense.you')})`
+                  : m.display_name
+              }}
             </span>
             <span class="org-role-badge" :class="`org-role-badge--${m.role}`">
               {{ t(`trip.members.role.${m.role}`) }}
@@ -172,16 +227,14 @@
 
         <!-- Join requests -->
         <template v-if="isOwnerOrCo">
-          <h3 class="org-sheet__subheading">{{ t('trip.members.joinRequests') }}</h3>
+          <h3 class="org-sheet__subheading">{{
+            t('trip.members.joinRequests')
+          }}</h3>
           <p v-if="joinRequests.length === 0" class="org-sheet__muted">
             {{ t('trip.members.noRequests') }}
           </p>
           <ul v-else class="org-join-list" role="list">
-            <li
-              v-for="req in joinRequests"
-              :key="req.id"
-              class="org-join-row"
-            >
+            <li v-for="req in joinRequests" :key="req.id" class="org-join-row">
               <span class="org-join-name">{{ req.display_name ?? '?' }}</span>
               <button
                 type="button"
@@ -205,7 +258,9 @@
 
         <!-- Invite link section -->
         <h3 class="org-sheet__subheading">{{ t('trip.menu.inviteLink') }}</h3>
-        <p v-if="inviteMsg" class="org-invite__msg" role="status">{{ inviteMsg }}</p>
+        <p v-if="inviteMsg" class="org-invite__msg" role="status">{{
+          inviteMsg
+        }}</p>
 
         <!-- 6e: QR card — scan to join. Shown only when a link exists. -->
         <div v-if="currentInviteLink" class="invite-qr">
@@ -235,7 +290,11 @@
             @click="doRegenLink"
           >
             <span class="ms ms--sm" aria-hidden="true">refresh</span>
-            {{ regenerating ? t('trip.inviteLink.regenerating') : t('trip.menu.regenerateLink') }}
+            {{
+              regenerating
+                ? t('trip.inviteLink.regenerating')
+                : t('trip.menu.regenerateLink')
+            }}
           </button>
         </div>
 
@@ -245,12 +304,20 @@
           <label class="org-toggle-row">
             <div class="org-toggle-copy">
               <span class="org-toggle-label">
-                {{ mySession ? t('location.sharingTitle') : t('location.offTitle') }}
+                {{
+                  mySession
+                    ? t('location.sharingTitle')
+                    : t('location.offTitle')
+                }}
               </span>
               <span class="org-toggle-hint">
-                {{ mySession
-                  ? t('location.autoStop', { time: formatExpiry(mySession.expires_at) })
-                  : t('location.hint') }}
+                {{
+                  mySession
+                    ? t('location.autoStop', {
+                        time: formatExpiry(mySession.expires_at)
+                      })
+                    : t('location.hint')
+                }}
               </span>
             </div>
             <input
@@ -264,7 +331,11 @@
           </label>
 
           <!-- Active sharers (other members) -->
-          <ul v-if="otherActiveSessions.length > 0" class="org-active-list" role="list">
+          <ul
+            v-if="otherActiveSessions.length > 0"
+            class="org-active-list"
+            role="list"
+          >
             <li
               v-for="s in otherActiveSessions"
               :key="s.id"
@@ -272,7 +343,9 @@
             >
               <span class="org-active-dot" aria-hidden="true" />
               <span class="org-active-name">{{ s.display_name }}</span>
-              <span class="org-active-expiry">{{ formatExpiry(s.expires_at) }}</span>
+              <span class="org-active-expiry">{{
+                formatExpiry(s.expires_at)
+              }}</span>
             </li>
           </ul>
         </div>
@@ -283,12 +356,16 @@
           :to="`/trip/${tripId}/docs`"
           :aria-label="t('docs.openCta')"
         >
-          <span class="org-docs-link__icon ms" aria-hidden="true">folder_shared</span>
+          <span class="org-docs-link__icon ms" aria-hidden="true"
+            >folder_shared</span
+          >
           <div class="org-docs-link__text">
             <span class="org-docs-link__title">{{ t('docs.heading') }}</span>
             <span class="org-docs-link__hint">{{ t('docs.menuHint') }}</span>
           </div>
-          <span class="ms org-docs-link__chev" aria-hidden="true">chevron_right</span>
+          <span class="ms org-docs-link__chev" aria-hidden="true"
+            >chevron_right</span
+          >
         </router-link>
 
         <!-- Per-trip mute (any member) -->
@@ -306,7 +383,9 @@
             @change="doToggleMute"
           />
         </label>
-        <p v-if="muteError" class="org-mute-error" role="alert">{{ muteError }}</p>
+        <p v-if="muteError" class="org-mute-error" role="alert">{{
+          muteError
+        }}</p>
 
         <!-- Settings (owner/co-organizer only) -->
         <template v-if="isOwnerOrCo">
@@ -316,8 +395,12 @@
           <label class="org-toggle-row">
             <!-- TODO: i18n trip.settings.onlyOrganizersEdit -->
             <div class="org-toggle-copy">
-              <span class="org-toggle-label">Only organizers edit expenses</span>
-              <span class="org-toggle-hint">Members can still add their own expenses.</span>
+              <span class="org-toggle-label"
+                >Only organizers edit expenses</span
+              >
+              <span class="org-toggle-hint"
+                >Members can still add their own expenses.</span
+              >
             </div>
             <input
               v-model="onlyOrganizersEdit"
@@ -346,7 +429,11 @@
               </button>
             </p>
             <div v-else class="org-handover-row">
-              <select v-model="handoverTargetId" class="org-select" aria-label="Choose new owner">
+              <select
+                v-model="handoverTargetId"
+                class="org-select"
+                aria-label="Choose new owner"
+              >
                 <option value="" disabled>Choose member…</option>
                 <option
                   v-for="m in handoverCandidates"
@@ -380,10 +467,16 @@
             {{ archiving ? t('trip.settings.saving') : t('trip.menu.archive') }}
           </button>
 
-          <p v-if="settingsMsg" class="org-settings-msg" role="status">{{ settingsMsg }}</p>
+          <p v-if="settingsMsg" class="org-settings-msg" role="status">{{
+            settingsMsg
+          }}</p>
         </template>
 
-        <button type="button" class="org-sheet__close" @click="showOrgSheet = false">
+        <button
+          type="button"
+          class="org-sheet__close"
+          @click="showOrgSheet = false"
+        >
           {{ t('common.close') }}
         </button>
       </div>
@@ -407,6 +500,7 @@ import MemberAvatar from '@/components/MemberAvatar.vue'
 import DecideStage from '@/components/stage/DecideStage.vue'
 import PlanStage from '@/components/stage/PlanStage.vue'
 import CollectStage from '@/components/stage/CollectStage.vue'
+import TripHeader from '@/components/TripHeader.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -416,23 +510,43 @@ const authStore = useAuthStore()
 const tripId = route.params['id'] as string
 const currentUserId = computed(() => authStore.user?.id ?? '')
 
+// Spec: the bell routes to the global Inbox. Named here so the shared
+// TripHeader keeps the "no inline navigation" rule from CLAUDE.md.
+function goToInbox() {
+  void router.push('/inbox')
+}
+
 const {
-  getTrip, regenerateJoinToken, archiveTrip,
-  proposeHandover, acceptHandover, declineHandover,
+  getTrip,
+  regenerateJoinToken,
+  archiveTrip,
+  proposeHandover,
+  acceptHandover,
+  declineHandover
 } = useTrips()
 const {
-  members, loading: membersLoading, listMembers, removeMember, setRole,
-  joinRequests, listJoinRequests, resolveJoinRequest,
+  members,
+  loading: membersLoading,
+  listMembers,
+  removeMember,
+  setRole,
+  joinRequests,
+  listJoinRequests,
+  resolveJoinRequest
 } = useMembers()
 
 const {
-  activeSessions, mySession, loadActiveSessions, startSession, stopSession,
+  activeSessions,
+  mySession,
+  loadActiveSessions,
+  startSession,
+  stopSession
 } = useLocation()
 
 const locationBusy = ref(false)
 
 const otherActiveSessions = computed(() =>
-  activeSessions.value.filter((s) => s.profile_id !== currentUserId.value),
+  activeSessions.value.filter(s => s.profile_id !== currentUserId.value)
 )
 
 function formatExpiry(iso: string): string {
@@ -491,13 +605,22 @@ const handoverTargetId = ref('')
 const handoverBusy = ref(false)
 
 // ── Derived ──
-const myRole = computed(() => members.value.find((m) => m.profile_id === currentUserId.value)?.role ?? '')
+const myRole = computed(
+  () =>
+    members.value.find(m => m.profile_id === currentUserId.value)?.role ?? ''
+)
 const isOwner = computed(() => myRole.value === 'owner')
-const isOwnerOrCo = computed(() => myRole.value === 'owner' || myRole.value === 'co-organizer')
-const isPendingOwner = computed(() => trip.value?.pending_owner_id === currentUserId.value)
+const isOwnerOrCo = computed(
+  () => myRole.value === 'owner' || myRole.value === 'co-organizer'
+)
+const isPendingOwner = computed(
+  () => trip.value?.pending_owner_id === currentUserId.value
+)
 
 const handoverCandidates = computed(() =>
-  members.value.filter((m) => m.profile_id !== currentUserId.value && m.role !== 'guest'),
+  members.value.filter(
+    m => m.profile_id !== currentUserId.value && m.role !== 'guest'
+  )
 )
 
 const currentInviteLink = computed(() => {
@@ -510,25 +633,32 @@ const currentInviteLink = computed(() => {
 // `watch` below.
 const inviteQrSvg = ref<string>('')
 
-watch(currentInviteLink, async (link) => {
-  if (!link) { inviteQrSvg.value = ''; return }
-  try {
-    const QRCode = (await import('qrcode')).default
-    inviteQrSvg.value = await QRCode.toString(link, {
-      type: 'svg',
-      errorCorrectionLevel: 'M',
-      margin: 1,
-      color: { dark: '#22201C', light: '#FBF7EE' },
-      width: 240,
-    })
-  } catch {
-    inviteQrSvg.value = ''
-  }
-}, { immediate: true })
+watch(
+  currentInviteLink,
+  async link => {
+    if (!link) {
+      inviteQrSvg.value = ''
+      return
+    }
+    try {
+      const QRCode = (await import('qrcode')).default
+      inviteQrSvg.value = await QRCode.toString(link, {
+        type: 'svg',
+        errorCorrectionLevel: 'M',
+        margin: 1,
+        color: { dark: '#22201C', light: '#FBF7EE' },
+        width: 240
+      })
+    } catch {
+      inviteQrSvg.value = ''
+    }
+  },
+  { immediate: true }
+)
 
 function memberName(id: string | null): string {
   if (!id) return '?'
-  return members.value.find((m) => m.profile_id === id)?.display_name ?? '?'
+  return members.value.find(m => m.profile_id === id)?.display_name ?? '?'
 }
 
 const push = usePush()
@@ -565,19 +695,19 @@ onMounted(async () => {
 })
 
 // Re-sync permissions toggle when trip loads
-watch(trip, (t2) => {
+watch(trip, t2 => {
   if (t2) onlyOrganizersEdit.value = t2.allow_member_edit === false
 })
 
 async function loadAll() {
   tripLoading.value = true
   tripError.value = ''
-  const [t2] = await Promise.all([
-    getTripExtended(),
-    listMembers(tripId),
-  ])
+  const [t2] = await Promise.all([getTripExtended(), listMembers(tripId)])
   tripLoading.value = false
-  if (!t2) { tripError.value = 'Could not load trip.'; return }
+  if (!t2) {
+    tripError.value = 'Could not load trip.'
+    return
+  }
   trip.value = t2
   // Load join requests if organizer
   if (isOwnerOrCo.value) void listJoinRequests(tripId)
@@ -592,7 +722,7 @@ async function getTripExtended() {
     .select(
       `id, name, destination, currency, status, stage, join_token, created_at,
        pending_owner_id, allow_member_edit,
-       trip_members(profile_id, profiles(display_name, avatar_url))`,
+       trip_members(profile_id, profiles(display_name, avatar_url))`
     )
     .eq('id', tripId)
     .single()
@@ -655,13 +785,17 @@ async function copyInviteLink() {
 function showInviteMsg(msg: string) {
   inviteMsg.value = msg
   if (inviteMsgTimer) clearTimeout(inviteMsgTimer)
-  inviteMsgTimer = setTimeout(() => { inviteMsg.value = '' }, 4000)
+  inviteMsgTimer = setTimeout(() => {
+    inviteMsg.value = ''
+  }, 4000)
 }
 
 function showSettingsMsg(msg: string) {
   settingsMsg.value = msg
   if (settingsMsgTimer) clearTimeout(settingsMsgTimer)
-  settingsMsgTimer = setTimeout(() => { settingsMsg.value = '' }, 4000)
+  settingsMsgTimer = setTimeout(() => {
+    settingsMsg.value = ''
+  }, 4000)
 }
 
 // ── Settings: permissions toggle ──
@@ -687,8 +821,12 @@ async function doProposeHandover() {
   handoverBusy.value = true
   const ok = await proposeHandover(tripId, handoverTargetId.value)
   handoverBusy.value = false
-  if (!ok) { showSettingsMsg('Could not propose handover.'); return } // TODO: i18n
-  if (trip.value) trip.value = { ...trip.value, pending_owner_id: handoverTargetId.value }
+  if (!ok) {
+    showSettingsMsg('Could not propose handover.')
+    return
+  } // TODO: i18n
+  if (trip.value)
+    trip.value = { ...trip.value, pending_owner_id: handoverTargetId.value }
   handoverTargetId.value = ''
 }
 
@@ -696,7 +834,10 @@ async function doAcceptHandover() {
   handoverBusy.value = true
   const ok = await acceptHandover(tripId)
   handoverBusy.value = false
-  if (!ok) { showSettingsMsg('Could not accept handover.'); return } // TODO: i18n
+  if (!ok) {
+    showSettingsMsg('Could not accept handover.')
+    return
+  } // TODO: i18n
   await loadAll()
 }
 
@@ -714,7 +855,10 @@ async function doArchive() {
   archiving.value = true
   const ok = await archiveTrip(tripId)
   archiving.value = false
-  if (!ok) { showSettingsMsg('Could not archive trip.'); return } // TODO: i18n
+  if (!ok) {
+    showSettingsMsg('Could not archive trip.')
+    return
+  } // TODO: i18n
   // Navigate back to home — the trip is read-only now and routes should handle it
   await router.push('/')
 }
@@ -742,45 +886,54 @@ async function doArchive() {
   flex: 1;
   text-align: center;
   color: var(--gala-muted);
-  .ms { font-size: 48px !important; }
+  .ms {
+    font-size: 48px !important;
+  }
 }
 
 .trip-skeleton {
   height: 60px;
   border-radius: 12px;
-  background: linear-gradient(90deg, var(--gala-card-border) 25%, var(--gala-papel) 50%, var(--gala-card-border) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--gala-card-border) 25%,
+    var(--gala-papel) 50%,
+    var(--gala-card-border) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }
 
 @keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .trip-skeleton { animation: none; background: var(--gala-card-border); }
+  .trip-skeleton {
+    animation: none;
+    background: var(--gala-card-border);
+  }
 }
 
-// ── Header ────────────────────────────────────────────────────────────────────
+// ── Trip identity row ──────────────────────────────────────────────────
+// Lives below the shared TripHeader. Big title + optional destination +
+// stage chip. Kept out of the header row so the stage chip and ⋯ button
+// never collide at small widths.
 
-.trip-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 20px 20px 12px;
-  gap: 12px;
-}
-
-.trip-header__info {
+.trip-identity {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  flex: 1;
+  gap: 6px;
+  padding: 4px 20px 12px;
   min-width: 0;
 }
 
-.trip-header__name {
+.trip-identity__name {
   font-family: var(--gala-font-title);
   font-size: 1.75rem;
   font-weight: 800;
@@ -793,16 +946,16 @@ async function doArchive() {
   white-space: nowrap;
 }
 
-.trip-header__dest {
-  font-size: 0.8125rem;
-  color: var(--gala-muted);
-}
-
-.trip-header__right {
+.trip-identity__sub {
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.trip-identity__dest {
+  font-size: 0.8125rem;
+  color: var(--gala-muted);
 }
 
 .trip-stage-chip {
@@ -828,8 +981,13 @@ async function doArchive() {
   border-radius: 50%;
   -webkit-tap-highlight-color: transparent;
 
-  .ms { font-size: 22px; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  .ms {
+    font-size: 22px;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 // ── Members preview row ───────────────────────────────────────────────────────
@@ -845,7 +1003,9 @@ async function doArchive() {
   display: flex;
   align-items: center;
 
-  > * + * { margin-left: -8px; }
+  > * + * {
+    margin-left: -8px;
+  }
 }
 
 .trip-members-row__more {
@@ -880,7 +1040,11 @@ async function doArchive() {
   min-height: 44px;
   padding: 0 4px;
   -webkit-tap-highlight-color: transparent;
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 // ── Pending handover banner ──────────────────────────────────────────────────
@@ -896,11 +1060,25 @@ async function doArchive() {
   border-radius: 12px;
   color: var(--gala-tinta);
 
-  .ms { color: var(--gala-dagat); flex-shrink: 0; }
+  .ms {
+    color: var(--gala-dagat);
+    flex-shrink: 0;
+  }
 
-  &__text { flex: 1; min-width: 0; }
-  &__title { font-size: 0.875rem; font-weight: 700; margin: 0; }
-  &__body  { font-size: 0.75rem; color: var(--gala-muted); margin: 2px 0 0; }
+  &__text {
+    flex: 1;
+    min-width: 0;
+  }
+  &__title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    margin: 0;
+  }
+  &__body {
+    font-size: 0.75rem;
+    color: var(--gala-muted);
+    margin: 2px 0 0;
+  }
 
   &__actions {
     display: flex;
@@ -921,7 +1099,11 @@ async function doArchive() {
   text-align: center;
   color: var(--gala-muted);
 
-  .ms { font-size: 48px !important; color: var(--gala-araw); opacity: 1; }
+  .ms {
+    font-size: 48px !important;
+    color: var(--gala-araw);
+    opacity: 1;
+  }
 
   &__title {
     font-family: var(--gala-font-title);
@@ -959,15 +1141,19 @@ async function doArchive() {
   color: var(--gala-muted);
   opacity: 0.4;
 
-  .ms { font-size: 48px !important; }
-  p { font-size: 0.875rem; }
+  .ms {
+    font-size: 48px !important;
+  }
+  p {
+    font-size: 0.875rem;
+  }
 }
 
 // ── Organizer sheet ───────────────────────────────────────────────────────────
 
 .org-sheet {
   width: 100%;
-  border-radius: 22px 22px 0 0 !important;
+  border-radius: 22px !important;
   padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   background: var(--gala-papel);
   display: flex;
@@ -984,6 +1170,62 @@ async function doArchive() {
     align-self: center;
     margin-bottom: 2px;
     flex-shrink: 0;
+  }
+
+  // Shared nav rows at top of the trip menu: All trips + Help.
+  &__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 4px 0 8px;
+    border-bottom: 1px solid var(--gala-card-border);
+  }
+
+  &__nav-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 2px;
+    text-decoration: none;
+    color: var(--gala-tinta);
+    border-radius: 10px;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible {
+      outline: 2px solid var(--gala-dagat);
+      outline-offset: 2px;
+    }
+  }
+
+  &__nav-icon {
+    color: var(--gala-tinta);
+    font-size: 22px !important;
+    flex-shrink: 0;
+  }
+
+  &__nav-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__nav-title {
+    font-family: var(--gala-font-ui);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--gala-tinta);
+  }
+
+  &__nav-hint {
+    font-size: 0.75rem;
+    color: var(--gala-muted);
+  }
+
+  &__nav-chev {
+    color: var(--gala-muted);
+    font-size: 20px !important;
   }
 
   &__heading {
@@ -1031,7 +1273,10 @@ async function doArchive() {
     min-height: 44px;
     -webkit-tap-highlight-color: transparent;
     flex-shrink: 0;
-    &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 3px; }
+    &:focus-visible {
+      outline: 2px solid var(--gala-dagat);
+      outline-offset: 3px;
+    }
   }
 }
 
@@ -1064,7 +1309,9 @@ async function doArchive() {
   border-bottom: 1px solid var(--gala-card-border);
   min-height: 52px;
 
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 }
 
 .org-member-name {
@@ -1085,10 +1332,22 @@ async function doArchive() {
   border-radius: 99px;
   flex-shrink: 0;
 
-  &--owner        { background: rgba(242, 178, 27, 0.2); color: #7a5500; }
-  &--co-organizer { background: rgba(42, 111, 191, 0.12); color: var(--gala-dagat); }
-  &--member       { background: var(--gala-card-border); color: var(--gala-muted); }
-  &--guest        { background: var(--gala-card-border); color: var(--gala-muted); }
+  &--owner {
+    background: rgba(242, 178, 27, 0.2);
+    color: #7a5500;
+  }
+  &--co-organizer {
+    background: rgba(42, 111, 191, 0.12);
+    color: var(--gala-dagat);
+  }
+  &--member {
+    background: var(--gala-card-border);
+    color: var(--gala-muted);
+  }
+  &--guest {
+    background: var(--gala-card-border);
+    color: var(--gala-muted);
+  }
 }
 
 .org-inline-btn {
@@ -1105,8 +1364,14 @@ async function doArchive() {
   -webkit-tap-highlight-color: transparent;
   border-radius: 50%;
 
-  &:disabled { opacity: 0.3; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .org-remove-btn {
@@ -1124,8 +1389,14 @@ async function doArchive() {
   -webkit-tap-highlight-color: transparent;
   border-radius: 50%;
 
-  &:disabled { opacity: 0.3; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 // Join requests
@@ -1147,7 +1418,9 @@ async function doArchive() {
   min-height: 52px;
   border-bottom: 1px solid var(--gala-card-border);
 
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 }
 
 .org-join-name {
@@ -1172,11 +1445,25 @@ async function doArchive() {
   -webkit-tap-highlight-color: transparent;
   border: 1px solid transparent;
 
-  &:disabled { opacity: 0.4; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 
-  &--approve { background: rgba(46, 139, 87, 0.12); color: var(--gala-dahon-text); border-color: rgba(46, 139, 87, 0.3); }
-  &--reject  { background: none; color: var(--gala-muted); border-color: var(--gala-card-border); }
+  &--approve {
+    background: rgba(46, 139, 87, 0.12);
+    color: var(--gala-dahon-text);
+    border-color: rgba(46, 139, 87, 0.3);
+  }
+  &--reject {
+    background: none;
+    color: var(--gala-muted);
+    border-color: var(--gala-card-border);
+  }
 }
 
 // Invite link
@@ -1299,8 +1586,13 @@ async function doArchive() {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:hover { background: var(--gala-papel); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:hover {
+    background: var(--gala-papel);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 
   &__icon {
     color: var(--gala-dagat);
@@ -1321,7 +1613,9 @@ async function doArchive() {
     font-size: 0.75rem;
     color: var(--gala-muted);
   }
-  &__chev { color: var(--gala-muted); }
+  &__chev {
+    color: var(--gala-muted);
+  }
 }
 
 // Live location
@@ -1350,7 +1644,9 @@ async function doArchive() {
   border-bottom: 1px solid var(--gala-card-border);
   font-size: 0.8125rem;
 
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 }
 
 .org-active-dot {
@@ -1362,11 +1658,18 @@ async function doArchive() {
   animation: pulse 2s infinite;
 }
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50%      { opacity: 0.5; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .org-active-dot { animation: none; }
+  .org-active-dot {
+    animation: none;
+  }
 }
 
 .org-active-name {
@@ -1400,7 +1703,11 @@ async function doArchive() {
   background: #fff;
   appearance: none;
 
-  &:focus { outline: 2px solid var(--gala-dagat); outline-offset: -2px; border-color: transparent; }
+  &:focus {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: -2px;
+    border-color: transparent;
+  }
 }
 
 .org-link-btn {
@@ -1435,8 +1742,14 @@ async function doArchive() {
   min-height: 44px;
   -webkit-tap-highlight-color: transparent;
 
-  &:disabled { opacity: 0.4; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .org-settings-msg {

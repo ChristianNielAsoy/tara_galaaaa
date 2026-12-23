@@ -1,11 +1,7 @@
 <template>
   <q-page class="legal-page">
     <header class="legal-header">
-      <router-link
-        to="/ako"
-        class="legal-back"
-        :aria-label="t('common.back')"
-      >
+      <router-link to="/ako" class="legal-back" :aria-label="t('common.back')">
         <span class="ms" aria-hidden="true">arrow_back</span>
       </router-link>
     </header>
@@ -13,7 +9,9 @@
     <article
       class="legal-body"
       :aria-busy="loading"
-      :aria-label="kind === 'privacy' ? t('legal.privacyTitle') : t('legal.termsTitle')"
+      :aria-label="
+        kind === 'privacy' ? t('legal.privacyTitle') : t('legal.termsTitle')
+      "
     >
       <!-- Loading skeleton so first paint isn't a blank screen while
            `marked` parses the source. -->
@@ -33,7 +31,11 @@
     </article>
 
     <footer class="legal-footer">
-      <router-link v-if="kind === 'privacy'" to="/terms" class="legal-footer__link">
+      <router-link
+        v-if="kind === 'privacy'"
+        to="/terms"
+        class="legal-footer__link"
+      >
         {{ t('legal.termsTitle') }}
       </router-link>
       <router-link v-else to="/privacy" class="legal-footer__link">
@@ -103,7 +105,10 @@ watch(() => [locale.value, props.kind], render, { immediate: true })
   text-decoration: none;
   border-radius: 10px;
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .legal-body {
@@ -124,8 +129,13 @@ watch(() => [locale.value, props.kind], render, { immediate: true })
   border-radius: 4px;
   background: var(--gala-card-border);
 
-  &--h { height: 28px; width: 60%; }
-  &--short { width: 40%; }
+  &--h {
+    height: 28px;
+    width: 60%;
+  }
+  &--short {
+    width: 40%;
+  }
 }
 
 // Markdown output styling. Scoped to `.legal-md` so headings/paragraphs
@@ -153,14 +163,18 @@ watch(() => [locale.value, props.kind], render, { immediate: true })
     line-height: 1.3;
   }
 
-  :deep(p) { margin: 0 0 12px; }
+  :deep(p) {
+    margin: 0 0 12px;
+  }
 
   :deep(ul) {
     padding-left: 22px;
     margin: 0 0 14px;
   }
 
-  :deep(li) { margin: 4px 0; }
+  :deep(li) {
+    margin: 4px 0;
+  }
 
   :deep(a) {
     color: var(--gala-dagat);
@@ -168,7 +182,10 @@ watch(() => [locale.value, props.kind], render, { immediate: true })
     min-height: 44px;
   }
 
-  :deep(strong) { font-weight: 700; color: var(--gala-tinta); }
+  :deep(strong) {
+    font-weight: 700;
+    color: var(--gala-tinta);
+  }
 
   :deep(code) {
     font-family: var(--gala-font-money);
@@ -197,6 +214,10 @@ watch(() => [locale.value, props.kind], render, { immediate: true })
   font-size: 0.875rem;
   text-decoration: underline;
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 </style>

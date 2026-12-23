@@ -11,14 +11,14 @@ export interface ParsedIcsEvent {
   summary: string
   location: string | null
   description: string | null
-  startIso: string      // ISO datetime, UTC if source was Z
+  startIso: string // ISO datetime, UTC if source was Z
   endIso: string | null
-  dateOnly: boolean     // true if DTSTART was VALUE=DATE (whole-day)
+  dateOnly: boolean // true if DTSTART was VALUE=DATE (whole-day)
 }
 
 export interface ParseIcsResult {
   events: ParsedIcsEvent[]
-  errors: string[]      // per-event parse errors; bad events are skipped
+  errors: string[] // per-event parse errors; bad events are skipped
 }
 
 // ── Line unfolding ─────────────────────────────────────────────────────
@@ -52,7 +52,10 @@ function unescape(text: string): string {
 //   DTSTART;TZID=Asia/Manila:20261223T093000
 //                                     → floating; treat as local
 //   DTSTART;VALUE=DATE:20261223       → whole-day
-function parseDateField(params: Record<string, string>, raw: string): { iso: string; dateOnly: boolean } | null {
+function parseDateField(
+  params: Record<string, string>,
+  raw: string
+): { iso: string; dateOnly: boolean } | null {
   const isDateOnly = params['VALUE'] === 'DATE' || /^\d{8}$/.test(raw)
 
   if (isDateOnly) {
@@ -80,7 +83,10 @@ export function parseIcs(src: string): ParseIcsResult {
   for (const line of lines) {
     if (!line) continue
 
-    if (line === 'BEGIN:VEVENT') { current = {}; continue }
+    if (line === 'BEGIN:VEVENT') {
+      current = {}
+      continue
+    }
     if (line === 'END:VEVENT') {
       if (current && current.summary && current.startIso) {
         events.push({
@@ -89,7 +95,7 @@ export function parseIcs(src: string): ParseIcsResult {
           description: current.description ?? null,
           startIso: current.startIso,
           endIso: current.endIso ?? null,
-          dateOnly: current.dateOnly ?? false,
+          dateOnly: current.dateOnly ?? false
         })
       } else if (current) {
         errors.push('Skipped event: missing SUMMARY or DTSTART')

@@ -1,4 +1,9 @@
-import type { Centavo, PocketEnvelope, PocketSummary, WhatIfOption } from './types'
+import type {
+  Centavo,
+  PocketEnvelope,
+  PocketSummary,
+  WhatIfOption
+} from './types'
 
 // ─── pocketSummary ───────────────────────────────────────────────────────────
 // Three-bucket view: spent + reserved + free = total.
@@ -8,12 +13,12 @@ import type { Centavo, PocketEnvelope, PocketSummary, WhatIfOption } from './typ
 export function pocketSummary(
   totalCentavos: Centavo,
   spentCentavos: Centavo,
-  reservedCentavos: Centavo,
+  reservedCentavos: Centavo
 ): PocketSummary {
   return {
     spentCentavos,
     reservedCentavos,
-    freeCentavos: totalCentavos - spentCentavos - reservedCentavos,
+    freeCentavos: totalCentavos - spentCentavos - reservedCentavos
   }
 }
 
@@ -21,11 +26,18 @@ export function pocketSummary(
 // Daily budget from daily envelopes only. set_aside envelopes excluded.
 // dailyEnvelopes: envelopes with kind='daily', each with their remaining balance
 // (plannedCentavos - spentCentavos - reservedCentavos).
-export function safeToSpend(dailyEnvelopes: PocketEnvelope[], daysLeft: number): Centavo {
+export function safeToSpend(
+  dailyEnvelopes: PocketEnvelope[],
+  daysLeft: number
+): Centavo {
   if (daysLeft <= 0) return 0
   const totalDailyLeft = dailyEnvelopes
-    .filter((e) => e.kind === 'daily')
-    .reduce((sum, e) => sum + e.plannedCentavos - e.spentCentavos - e.reservedCentavos, 0)
+    .filter(e => e.kind === 'daily')
+    .reduce(
+      (sum, e) =>
+        sum + e.plannedCentavos - e.spentCentavos - e.reservedCentavos,
+      0
+    )
   return Math.trunc(totalDailyLeft / daysLeft)
 }
 
@@ -37,12 +49,14 @@ export function moveMoney(
   fromId: string,
   toId: string,
   amount: Centavo,
-  daysLeft: number,
+  daysLeft: number
 ): { newEnvelopes: PocketEnvelope[]; safeToSpendDelta: Centavo } {
   const before = safeToSpend(envelopes, daysLeft)
-  const newEnvelopes = envelopes.map((e) => {
-    if (e.id === fromId) return { ...e, plannedCentavos: e.plannedCentavos - amount }
-    if (e.id === toId) return { ...e, plannedCentavos: e.plannedCentavos + amount }
+  const newEnvelopes = envelopes.map(e => {
+    if (e.id === fromId)
+      return { ...e, plannedCentavos: e.plannedCentavos - amount }
+    if (e.id === toId)
+      return { ...e, plannedCentavos: e.plannedCentavos + amount }
     return e
   })
   const after = safeToSpend(newEnvelopes, daysLeft)
@@ -61,7 +75,7 @@ export function promoteToGroup(
   solo: { amountCentavos: Centavo },
   participants: number,
   groupTotalCentavos: Centavo,
-  isPayerForGroup: boolean,
+  isPayerForGroup: boolean
 ): {
   newReserveCentavos: Centavo
   freedCentavos: Centavo
@@ -76,7 +90,7 @@ export function promoteToGroup(
     newReserveCentavos: perHead,
     freedCentavos: freed,
     cashOutCentavos: cashOut,
-    refundsExpectedCentavos: refundsExpected,
+    refundsExpectedCentavos: refundsExpected
   }
 }
 
@@ -87,7 +101,7 @@ export function promoteToGroup(
 export function reserveFromBudgetLine(
   envelopes: PocketEnvelope[],
   amount: Centavo,
-  daysLeft: number,
+  daysLeft: number
 ): {
   sources: Array<{ envelopeId: string; taken: Centavo }>
   gap: Centavo
@@ -96,17 +110,18 @@ export function reserveFromBudgetLine(
 } {
   const before = safeToSpend(envelopes, daysLeft)
   const ordered = [
-    ...envelopes.filter((e) => e.kind === 'daily'),
-    ...envelopes.filter((e) => e.kind === 'set_aside'),
+    ...envelopes.filter(e => e.kind === 'daily'),
+    ...envelopes.filter(e => e.kind === 'set_aside')
   ]
 
   let remaining = amount
   const sources: Array<{ envelopeId: string; taken: Centavo }> = []
-  const updatedMap = new Map(envelopes.map((e) => [e.id, { ...e }]))
+  const updatedMap = new Map(envelopes.map(e => [e.id, { ...e }]))
 
   for (const env of ordered) {
     if (remaining <= 0) break
-    const available = env.plannedCentavos - env.spentCentavos - env.reservedCentavos
+    const available =
+      env.plannedCentavos - env.spentCentavos - env.reservedCentavos
     if (available <= 0) continue
     const taken = Math.min(available, remaining)
     sources.push({ envelopeId: env.id, taken })
@@ -114,9 +129,14 @@ export function reserveFromBudgetLine(
     remaining -= taken
   }
 
-  const newEnvelopes = envelopes.map((e) => updatedMap.get(e.id)!)
+  const newEnvelopes = envelopes.map(e => updatedMap.get(e.id)!)
   const after = safeToSpend(newEnvelopes, daysLeft)
-  return { sources, gap: remaining, newEnvelopes, safeToSpendDelta: after - before }
+  return {
+    sources,
+    gap: remaining,
+    newEnvelopes,
+    safeToSpendDelta: after - before
+  }
 }
 
 // ─── onBudgetLineChange ──────────────────────────────────────────────────────
@@ -126,7 +146,7 @@ export function onBudgetLineChange(
   oldReserveCentavos: Centavo,
   newAmountCentavos: Centavo,
   envelopes: PocketEnvelope[],
-  currentEnvelopeId: string,
+  currentEnvelopeId: string
 ): {
   freedCentavos?: Centavo
   missingCentavos?: Centavo
@@ -142,16 +162,18 @@ export function onBudgetLineChange(
   // Reserve increased — missing money; suggest the envelope with most slack
   const missing = -diff
   const best = envelopes
-    .filter((e) => e.id !== currentEnvelopeId)
+    .filter(e => e.id !== currentEnvelopeId)
     .reduce<PocketEnvelope | null>((prev, e) => {
       const slack = e.plannedCentavos - e.spentCentavos - e.reservedCentavos
-      const prevSlack = prev ? prev.plannedCentavos - prev.spentCentavos - prev.reservedCentavos : -1
+      const prevSlack = prev
+        ? prev.plannedCentavos - prev.spentCentavos - prev.reservedCentavos
+        : -1
       return slack > prevSlack ? e : prev
     }, null)
 
   return {
     missingCentavos: missing,
-    defaultEnvelopeId: best?.id ?? currentEnvelopeId,
+    defaultEnvelopeId: best?.id ?? currentEnvelopeId
   }
 }
 
@@ -164,18 +186,23 @@ export function whatIf(
   amountCentavos: Centavo,
   envelopes: PocketEnvelope[],
   daysLeft: number,
-  groupSize: number = 4,
+  groupSize: number = 4
 ): WhatIfOption[] {
   const dailyNow = safeToSpend(envelopes, daysLeft)
   const over = amountCentavos - dailyNow * daysLeft // how much over total budget
 
   // Option 1: spread over amount across remaining days
-  const dailyAfterSpread = daysLeft > 0 ? Math.trunc((dailyNow * daysLeft - amountCentavos) / daysLeft) : 0
+  const dailyAfterSpread =
+    daysLeft > 0
+      ? Math.trunc((dailyNow * daysLeft - amountCentavos) / daysLeft)
+      : 0
 
   // Option 2: cover from envelope with most slack
   const bestEnv = envelopes.reduce<PocketEnvelope | null>((prev, e) => {
     const slack = e.plannedCentavos - e.spentCentavos - e.reservedCentavos
-    const prevSlack = prev ? prev.plannedCentavos - prev.spentCentavos - prev.reservedCentavos : -1
+    const prevSlack = prev
+      ? prev.plannedCentavos - prev.spentCentavos - prev.reservedCentavos
+      : -1
     return slack > prevSlack ? e : prev
   }, null)
   const overSpend = Math.max(0, amountCentavos - dailyNow)
@@ -187,18 +214,18 @@ export function whatIf(
     {
       label: 'spread',
       centavosPerDay: Math.max(0, dailyAfterSpread),
-      overCentavos: Math.max(0, over),
+      overCentavos: Math.max(0, over)
     },
     {
       label: 'cover',
       coverEnvelopeId: bestEnv?.id,
       centavosPerDay: dailyNow,
-      overCentavos: overSpend,
+      overCentavos: overSpend
     },
     {
       label: 'split',
-      centavosEach: perHead,
-    },
+      centavosEach: perHead
+    }
   ]
 }
 
@@ -208,10 +235,10 @@ export function whatIf(
 export function coverOverspend(
   envelopes: PocketEnvelope[],
   overId: string,
-  _overAmount: Centavo,
+  _overAmount: Centavo
 ): { sourceEnvelopeId: string; available: Centavo } | null {
   const best = envelopes
-    .filter((e) => e.id !== overId)
+    .filter(e => e.id !== overId)
     .reduce<{ env: PocketEnvelope; slack: Centavo } | null>((prev, e) => {
       const slack = e.plannedCentavos - e.spentCentavos - e.reservedCentavos
       return !prev || slack > prev.slack ? { env: e, slack } : prev

@@ -2,7 +2,12 @@
   <div class="expense-row">
     <div class="expense-row__icon" :aria-hidden="true">
       <!-- TODO: data session needs receipt_url in Expense type + listExpenses select -->
-      <img v-if="receiptUrl" :src="receiptUrl" class="expense-row__receipt-thumb" alt="" />
+      <img
+        v-if="receiptUrl"
+        :src="receiptUrl"
+        class="expense-row__receipt-thumb"
+        alt=""
+      />
       <span v-else class="ms">{{ categoryIcon }}</span>
     </div>
     <div class="expense-row__body">
@@ -44,14 +49,16 @@ const CATEGORY_ICONS: Record<string, string> = {
   transport: 'directions_bus',
   stay: 'hotel',
   activities: 'attractions',
-  other: 'more_horiz',
+  other: 'more_horiz'
 }
 
-const categoryIcon = computed(() => CATEGORY_ICONS[props.expense.category ?? ''] ?? 'receipt')
+const categoryIcon = computed(
+  () => CATEGORY_ICONS[props.expense.category ?? ''] ?? 'receipt'
+)
 
 const payerLabel = computed(() => {
   if (props.expense.paid_by === props.currentUserId) return t('expense.you')
-  const member = props.members.find((m) => m.profile_id === props.expense.paid_by)
+  const member = props.members.find(m => m.profile_id === props.expense.paid_by)
   return member?.display_name ?? '?'
 })
 
@@ -126,9 +133,14 @@ const formatAmount = formatPHP
   text-underline-offset: 2px;
   transition: text-decoration-color 0.15s;
 
-  &:hover, &:focus-visible {
+  &:hover,
+  &:focus-visible {
     text-decoration-color: var(--gala-muted);
   }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 </style>

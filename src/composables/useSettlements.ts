@@ -25,7 +25,7 @@ export function useSettlements() {
   async function loadSettlements(
     tripId: string,
     expenses: Expense[],
-    forceRecompute = false,
+    forceRecompute = false
   ) {
     if (expenses.length === 0) {
       settlements.value = []
@@ -69,13 +69,13 @@ export function useSettlements() {
     const transfers = minTransfers(balances)
 
     if (transfers.length > 0) {
-      const rows = transfers.map((t) => ({
+      const rows = transfers.map(t => ({
         trip_id: tripId,
         from_id: t.fromId,
         to_id: t.toId,
         amount_centavos: t.amountCentavos,
         status: 'pending',
-        kind: 'expense',
+        kind: 'expense'
       }))
       await supabase.from('settlements').insert(rows)
     }
@@ -95,12 +95,16 @@ export function useSettlements() {
     const values = { status: 'paid', paid_at: new Date().toISOString() }
     const result = await offline.wrapWrite(
       () => supabase.from('settlements').update(values).eq('id', id).select(),
-      { operation: 'update', table: 'settlements', payload: { match: { id }, values } },
-      { idempotencyKey: `settlement:${id}:paid` },
+      {
+        operation: 'update',
+        table: 'settlements',
+        payload: { match: { id }, values }
+      },
+      { idempotencyKey: `settlement:${id}:paid` }
     )
 
     // Optimistic update either way — the row is already visible in the list.
-    const row = settlements.value.find((s) => s.id === id)
+    const row = settlements.value.find(s => s.id === id)
     if (row && (result.queued || !result.error)) {
       row.status = 'paid'
       row.paid_at = values.paid_at
@@ -113,11 +117,15 @@ export function useSettlements() {
     const values = { status: 'verified', verified_at: new Date().toISOString() }
     const result = await offline.wrapWrite(
       () => supabase.from('settlements').update(values).eq('id', id).select(),
-      { operation: 'update', table: 'settlements', payload: { match: { id }, values } },
-      { idempotencyKey: `settlement:${id}:verified` },
+      {
+        operation: 'update',
+        table: 'settlements',
+        payload: { match: { id }, values }
+      },
+      { idempotencyKey: `settlement:${id}:verified` }
     )
 
-    const row = settlements.value.find((s) => s.id === id)
+    const row = settlements.value.find(s => s.id === id)
     if (row && (result.queued || !result.error)) {
       row.status = 'verified'
       row.verified_at = values.verified_at
@@ -132,7 +140,7 @@ export function useSettlements() {
     fromId: string,
     toId: string,
     amountCentavos: number,
-    note?: string,
+    note?: string
   ): Promise<DbSettlement | null> {
     const row = {
       trip_id: tripId,
@@ -141,7 +149,7 @@ export function useSettlements() {
       amount_centavos: amountCentavos,
       status: 'pending' as const,
       kind: 'abono' as const,
-      note: note?.trim() || null,
+      note: note?.trim() || null
     }
     const { data, error } = await supabase
       .from('settlements')
@@ -154,7 +162,13 @@ export function useSettlements() {
     return inserted
   }
 
-  return { settlements, loadSettlements, markSettlementPaid, verifySettlement, addAbono }
+  return {
+    settlements,
+    loadSettlements,
+    markSettlementPaid,
+    verifySettlement,
+    addAbono
+  }
 }
 
 function buildPersonShares(expenses: Expense[]): PersonShare[] {
@@ -164,16 +178,17 @@ function buildPersonShares(expenses: Expense[]): PersonShare[] {
   for (const exp of expenses) {
     paidMap[exp.paid_by] = (paidMap[exp.paid_by] ?? 0) + exp.amount_centavos
     for (const share of exp.expense_shares) {
-      owedMap[share.profile_id] = (owedMap[share.profile_id] ?? 0) + share.final_centavos
+      owedMap[share.profile_id] =
+        (owedMap[share.profile_id] ?? 0) + share.final_centavos
     }
   }
 
   const allIds = new Set([...Object.keys(paidMap), ...Object.keys(owedMap)])
-  return Array.from(allIds).map((id) => ({
+  return Array.from(allIds).map(id => ({
     profileId: id,
     paidCentavos: paidMap[id] ?? 0,
     shareCentavos: owedMap[id] ?? 0,
     netCentavos: (paidMap[id] ?? 0) - (owedMap[id] ?? 0),
-    bakit: '',
+    bakit: ''
   }))
 }

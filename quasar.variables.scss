@@ -1,14 +1,14 @@
 // Gala design tokens (Direction 3a). Taken from "Gala Overview"; confirm against the pages while building.
 // Place at src/css/quasar.variables.scss
 
-$primary   : #C8402F; // Jeep: primary, "you owe"
-$secondary : #F2B21B; // Araw: accent, "current"
-$accent    : #2A6FBF; // Dagat: info, links
-$dark      : #22201C; // Tinta: text, dark buttons
-$positive  : #2E8B57; // Dahon: paid, verified (fills, large shapes). Small text: #1F6B43. White text on green: #267A4C
-$negative  : #C8402F;
-$info      : #2A6FBF;
-$warning   : #F2B21B;
+$primary: #c8402f; // Jeep: primary, "you owe"
+$secondary: #f2b21b; // Araw: accent, "current"
+$accent: #2a6fbf; // Dagat: info, links
+$dark: #22201c; // Tinta: text, dark buttons
+$positive: #2e8b57; // Dahon: paid, verified (fills, large shapes). Small text: #1F6B43. White text on green: #267A4C
+$negative: #c8402f;
+$info: #2a6fbf;
+$warning: #f2b21b;
 
 // Extra tokens (use as CSS vars in app.scss)
 // :root {

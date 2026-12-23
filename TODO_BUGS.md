@@ -2,33 +2,58 @@
 
 > Read alongside `TODO.md`. For sessions fixing issues or doing dev setup.
 
+## Dev decisions
+
+### Breakpoint source of truth (Phase 8a, 2026-12-23)
+
+We use plain SCSS `@media (min-width: $gala-bp-*)` in component styles, **not**
+Quasar's `$q.screen.{xs,sm,md}` helpers.
+
+- **Why:** SCSS vars + CSS custom properties are resolved at build time, so the
+  first paint of any SSR / SW-rendered page matches the final layout (no
+  flicker). `$q.screen` reads `window.innerWidth`, which is undefined on the
+  server and has a one-tick race on client hydration.
+- **Where the tokens live:** `src/css/quasar.variables.scss` (SCSS, authoring) +
+  `src/css/app.scss :root` (CSS custom props, JS-readable).
+- **Exception:** layouts that need JS-side conditional rendering (NavRail show/
+  hide at ≥1024px) use `window.matchMedia('(min-width: 1024px)')` directly, not
+  the composable, to avoid a composable just for a one-line probe.
+- **Values:** phone ≤599 · tablet 600–1023 · desktop 1024–1439 · wide ≥1440.
+  Content-reading cap is 720px (`--gala-bp-content-max`).
+
 ## Open bugs
 
 ### ✅ Composable typing: `wrapWrite` callback return type — fixed
+
 - Widened `wrapWrite`'s `run` param to `() => PromiseLike<…>` in `stores/offline.ts`
   so PostgrestBuilder (thenable but not a `Promise`) is accepted directly.
   Resolves 6 TS errors in useChat/useExpenses/useSettlements. `vue-tsc` is clean.
 
 ### ⚠️ UI: `MarkPaidSheet` partial-pay still inline supabase
+
 - `src/components/MarkPaidSheet.vue:160-184` runs the partial-settlement insert/update inline.
 - A follow-up `useSettlements.markPartialPaid(parentId, payCentavos)` would consolidate it — not yet added.
 - Not blocking: `partial_of` FK + child row pattern works today.
 
 ### ✅ Touch targets under 44px (WCAG 2.2 AA) — fixed
+
 - `.chat-action-btn` → `min-width: 44px; min-height: 44px`.
 - `.chat-reaction-chip` → kept visually compact (28px) with a 44px transparent `::before` hit shim so the touch target meets ISO 9241-11 without inflating the chip.
 - `.mapa-chip` → `min-height: 44px`.
 - Barkada `.bkd-leave-btn` upgraded from 32px to 44px while adding the creator-kick button.
 
 ### ✅ UI: PeraPage inline supabase for lock — fixed
+
 - `doLastCall` now calls `useTrips.lockTrip(tripId)`. The `supabase` import is still used by `loadTripMeta` (a read, not a write) which is fine.
 
 ### ✅ listTrips returns empty on first load after cold anon sign-in
+
 - **Fixed in (UI):** `src/pages/home/HomePage.vue` — changed `onMounted(listTrips)` to
   `watch(authStore.user, { immediate: true })` so trips re-fetch whenever the user
   becomes available (handles the anon sign-in race condition after mount).
 
 ### ✅ settlements: stale when expenses are edited
+
 - **UI fix:** `PeraPage.reload()` awaits `nextTick()` between `listExpenses` and `loadSettlements`
 - **Data fix:** `useSettlements.loadSettlements` now accepts `forceRecompute = false` as a
   third argument. When `true`, it cancels all `pending` settlements and reinserts from the
@@ -38,45 +63,54 @@
 ## Fixed bugs (2026-12-23 — audit session)
 
 ### ✅ `useAuditLog.ts` queried non-existent columns
+
 - Was: `.select('id, changed_at, changed_by, field, old_value, new_value').eq('row_id', rowId)`
 - Schema has `entity_id`, `created_at`, `action`, `old_value`/`new_value` (JSONB snapshots) — no `row_id`, `changed_at`, or `field`
 - Fixed: query matches schema; `AuditEntry` now exposes `action` + JSONB `oldValue`/`newValue`; `listAuditLog(entityId, entityType='expense')`
 
 ### ✅ `BakitSheet.vue` history rendered non-existent `item.field`
+
 - Replaced `{{ item.field }}: {{ oldValue }} → {{ newValue }}` with `t('bakit.action.<action>') + describeChange(item)`
 - `describeChange()` diffs JSONB snapshots to show changed description/amount/category for `update` entries
 - `memberName()` now handles `null` (system/trigger-issued rows) → `t('bakit.systemAction')`
 
 ### ✅ No audit trigger on `expenses` — history panel always empty
+
 - `004_triggers.sql` only had a trigger for `budget_lines`
 - Added `009_expense_audit.sql`: `log_expense_change()` trigger function + `expense_audit` trigger on INSERT/UPDATE
 - Maps soft-delete (`is_deleted` flip) → `'delete'` action; un-delete → `'restore'`
 
 ### ✅ Orphaned expense if `expense_shares` insert failed
+
 - `useExpenses.addExpense` inserted `expenses` row, then inserted `expense_shares` without checking the error
 - A share-insert failure left the expense row with no shares and no rollback
 - Fixed: if share insert fails, expense is soft-deleted (`is_deleted = true`) and `null` returned
 
 ### ✅ Duplicate `AuditEntry` type + `fetchAuditLog` in `useExpenses.ts`
+
 - Removed both; consolidated into `useAuditLog`
 
 ## Fixed bugs (this session — 2026-12-21)
 
 ### ✅ Create trip silently fails if anon profile not yet created
+
 - **Fixed in:** `stores/auth.ts` (listener guard), `composables/useTrips.ts`
   (defensive `loadProfile` check before insert, `createError` ref exposed),
   `supabase/migrations/007_fix_trigger.sql` (`handle_new_user` now uses
   `ON CONFLICT (id) DO NOTHING` so re-runs never blow up)
 
 ### ✅ No error shown when trip create fails
+
 - **Fixed in:** `composables/useTrips.ts` — `createError` ref is now exposed.
   UI session: read `createError` in `HomeLayout.vue handleCreate()` and show it.
 
 ### ✅ Double onAuthStateChange listener (memory / double-fire)
+
 - **Fixed in:** `stores/auth.ts` — `listenerRegistered` ref guards registration
   so calling `init()` more than once (dev anon sign-in flow does this) is safe.
 
 ### ✅ trip_members insert failure left orphaned trip
+
 - **Fixed in:** `composables/useTrips.ts` — if the `trip_members` insert fails,
   `createTrip` now marks the trips row as `status='deleted'` and returns null.
 
@@ -115,6 +149,7 @@
    `fil.traineddata` (~5MB) into `public/tessdata/` for Filipino receipt OCR.
 
 ## Migration notes
+
 - `007_fix_trigger.sql` is safe to re-run (idempotent `CREATE OR REPLACE`)
 - `008_decide_plan.sql` adds: `polls`, `poll_options`, `poll_votes`, `itinerary_days`,
   `itinerary_slots`, `trip_tasks`, `ambagan`, `ambagan_contributions` tables;
@@ -144,6 +179,7 @@
   `ALTER PUBLICATION supabase_realtime ADD TABLE chat_messages, chat_reactions;`
 
 ## Things to clean up before shipping
+
 - [x] Re-enable router guard (`src/router/index.js`) — restored `beforeEach` with `meta.requiresAuth` check
 - [ ] Re-enable RLS (run `003_policies.sql`)
 - [x] Remove anon auto-sign-in block from `src/boot/auth.ts` — now just `authStore.init()`

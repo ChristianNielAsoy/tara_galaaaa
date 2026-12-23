@@ -2,7 +2,11 @@
   <q-page class="bkd-page">
     <!-- Header -->
     <header class="bkd-header">
-      <router-link to="/barkada" class="bkd-back" :aria-label="t('common.close')">
+      <router-link
+        to="/barkada"
+        class="bkd-back"
+        :aria-label="t('common.close')"
+      >
         <span class="ms ms--sm" aria-hidden="true">arrow_back</span>
       </router-link>
       <h1 class="bkd-header__title">{{ barkada?.name ?? '…' }}</h1>
@@ -24,22 +28,36 @@
 
     <template v-else>
       <!-- 6d: Yearly rollup — summary of this barkada's activity this year -->
-      <section v-if="rollup && rollup.trip_count > 0" class="bkd-rollup" :aria-label="t('barkada.rollup.aria')">
+      <section
+        v-if="rollup && rollup.trip_count > 0"
+        class="bkd-rollup"
+        :aria-label="t('barkada.rollup.aria')"
+      >
         <span class="bkd-rollup__eyebrow">
-          {{ t('barkada.rollup.title', { name: barkada.name, year: rollup.year }) }}
+          {{
+            t('barkada.rollup.title', { name: barkada.name, year: rollup.year })
+          }}
         </span>
         <div class="bkd-rollup__grid">
           <div class="bkd-rollup__stat">
             <span class="bkd-rollup__num">{{ rollup.trip_count }}</span>
-            <span class="bkd-rollup__label">{{ t('barkada.rollup.trips', { n: rollup.trip_count }) }}</span>
+            <span class="bkd-rollup__label">{{
+              t('barkada.rollup.trips', { n: rollup.trip_count })
+            }}</span>
           </div>
           <div class="bkd-rollup__stat">
             <span class="bkd-rollup__num">{{ rollup.days_away }}</span>
-            <span class="bkd-rollup__label">{{ t('barkada.rollup.daysAway') }}</span>
+            <span class="bkd-rollup__label">{{
+              t('barkada.rollup.daysAway')
+            }}</span>
           </div>
           <div class="bkd-rollup__stat">
-            <span class="bkd-rollup__num bkd-rollup__num--money">{{ formatPHP(rollup.total_centavos) }}</span>
-            <span class="bkd-rollup__label">{{ t('barkada.rollup.totalSpent') }}</span>
+            <span class="bkd-rollup__num bkd-rollup__num--money">{{
+              formatPHP(rollup.total_centavos)
+            }}</span>
+            <span class="bkd-rollup__label">{{
+              t('barkada.rollup.totalSpent')
+            }}</span>
           </div>
         </div>
         <router-link
@@ -48,48 +66,80 @@
           class="bkd-rollup__biggest"
         >
           <span class="ms ms--sm" aria-hidden="true">star</span>
-          {{ t('barkada.rollup.biggest', {
-            name: rollup.biggest_trip.name,
-            amount: formatPHP(rollup.biggest_trip.total_centavos),
-          }) }}
+          {{
+            t('barkada.rollup.biggest', {
+              name: rollup.biggest_trip.name,
+              amount: formatPHP(rollup.biggest_trip.total_centavos)
+            })
+          }}
         </router-link>
       </section>
 
       <!-- 6d: Awards — barkada-wide bests across past trips -->
       <section
-        v-if="awards && pastTripIds.length > 0 && (awards.biggest_planner || awards.umaabsent || awards.alalay)"
+        v-if="
+          awards &&
+          pastTripIds.length > 0 &&
+          (awards.biggest_planner || awards.umaabsent || awards.alalay)
+        "
         class="bkd-awards"
         :aria-label="t('barkada.awards.title')"
       >
         <h2 class="bkd-section-heading">{{ t('barkada.awards.title') }}</h2>
         <ul role="list" class="bkd-award-list">
           <li v-if="awards.biggest_planner" class="bkd-award">
-            <span class="ms bkd-award__icon" aria-hidden="true">event_note</span>
+            <span class="ms bkd-award__icon" aria-hidden="true"
+              >event_note</span
+            >
             <div class="bkd-award__text">
-              <span class="bkd-award__title">{{ t('barkada.awards.planner') }}</span>
+              <span class="bkd-award__title">{{
+                t('barkada.awards.planner')
+              }}</span>
               <span class="bkd-award__detail">
                 {{ awards.biggest_planner.display_name }} ·
-                {{ t('barkada.awards.slotsN', { n: awards.biggest_planner.slot_count }) }}
+                {{
+                  t('barkada.awards.slotsN', {
+                    n: awards.biggest_planner.slot_count
+                  })
+                }}
               </span>
             </div>
           </li>
           <li v-if="awards.umaabsent" class="bkd-award">
-            <span class="ms bkd-award__icon bkd-award__icon--warn" aria-hidden="true">schedule</span>
+            <span
+              class="ms bkd-award__icon bkd-award__icon--warn"
+              aria-hidden="true"
+              >schedule</span
+            >
             <div class="bkd-award__text">
-              <span class="bkd-award__title">{{ t('barkada.awards.umaabsent') }}</span>
+              <span class="bkd-award__title">{{
+                t('barkada.awards.umaabsent')
+              }}</span>
               <span class="bkd-award__detail">
                 {{ awards.umaabsent.display_name }} ·
-                {{ t('barkada.awards.checkinRate', { pct: Math.round(awards.umaabsent.checkin_rate * 100) }) }}
+                {{
+                  t('barkada.awards.checkinRate', {
+                    pct: Math.round(awards.umaabsent.checkin_rate * 100)
+                  })
+                }}
               </span>
             </div>
           </li>
           <li v-if="awards.alalay" class="bkd-award">
-            <span class="ms bkd-award__icon bkd-award__icon--ok" aria-hidden="true">volunteer_activism</span>
+            <span
+              class="ms bkd-award__icon bkd-award__icon--ok"
+              aria-hidden="true"
+              >volunteer_activism</span
+            >
             <div class="bkd-award__text">
-              <span class="bkd-award__title">{{ t('barkada.awards.alalay') }}</span>
+              <span class="bkd-award__title">{{
+                t('barkada.awards.alalay')
+              }}</span>
               <span class="bkd-award__detail">
                 {{ awards.alalay.display_name }} ·
-                {{ t('barkada.awards.abonosN', { n: awards.alalay.abono_count }) }}
+                {{
+                  t('barkada.awards.abonosN', { n: awards.alalay.abono_count })
+                }}
               </span>
             </div>
           </li>
@@ -97,7 +147,10 @@
       </section>
 
       <!-- Members section -->
-      <section class="bkd-section" :aria-label="t('barkada.members', { n: barkada.member_count })">
+      <section
+        class="bkd-section"
+        :aria-label="t('barkada.members', { n: barkada.member_count })"
+      >
         <div class="bkd-section-head">
           <h2 class="bkd-section-heading">{{ t('barkada.membersTitle') }}</h2>
           <span class="bkd-count">{{ barkada.member_count }}</span>
@@ -111,7 +164,11 @@
           >
             <MemberAvatar :name="m.display_name" size="sm" aria-hidden="true" />
             <span class="bkd-member-name">
-              {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+              {{
+                m.profile_id === currentUserId
+                  ? `${m.display_name} (${t('expense.you')})`
+                  : m.display_name
+              }}
             </span>
             <button
               v-if="m.profile_id === currentUserId"
@@ -120,7 +177,11 @@
               :disabled="removing === m.profile_id"
               @click="doLeave"
             >
-              {{ removing === m.profile_id ? t('pera.addExpense.saving') : t('barkada.leave') }}
+              {{
+                removing === m.profile_id
+                  ? t('pera.addExpense.saving')
+                  : t('barkada.leave')
+              }}
             </button>
             <!-- Creator-only kick (RLS: barkada_members_delete allows creator to remove others) -->
             <button
@@ -135,7 +196,9 @@
             </button>
           </li>
         </ul>
-        <p v-if="removeError" class="bkd-error" role="alert">{{ removeError }}</p>
+        <p v-if="removeError" class="bkd-error" role="alert">{{
+          removeError
+        }}</p>
 
         <!-- Undo bar (10s) after a kick, per CLAUDE.md UX rule -->
         <transition name="bkd-undo">
@@ -166,7 +229,9 @@
                   {{ t(`trip.stage.${trip.stage}`) }}
                 </p>
               </div>
-              <span class="ms ms--sm bkd-trip-chev" aria-hidden="true">chevron_right</span>
+              <span class="ms ms--sm bkd-trip-chev" aria-hidden="true"
+                >chevron_right</span
+              >
             </router-link>
           </li>
         </ul>
@@ -180,7 +245,11 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useBarkadas } from '@/composables/useBarkadas'
-import { useCrossTripMemory, type YearlyRollup, type TripAwards } from '@/composables/useCrossTripMemory'
+import {
+  useCrossTripMemory,
+  type YearlyRollup,
+  type TripAwards
+} from '@/composables/useCrossTripMemory'
 import { useAuthStore } from '@/stores/auth'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import { formatPHP } from '@/composables/useCurrency'
@@ -193,18 +262,32 @@ const authStore = useAuthStore()
 const barkadaId = route.params['id'] as string
 const currentUserId = computed(() => authStore.user?.id ?? '')
 
-const { barkadas, pastTrips, listBarkadas, removeMember, addMember, listPastTrips } = useBarkadas()
+const {
+  barkadas,
+  pastTrips,
+  listBarkadas,
+  removeMember,
+  addMember,
+  listPastTrips
+} = useBarkadas()
 
 const loading = ref(true)
 const removing = ref<string | null>(null)
 const removeError = ref('')
 
-interface UndoKick { profileId: string; name: string }
+interface UndoKick {
+  profileId: string
+  name: string
+}
 const undoKick = ref<UndoKick | null>(null)
 let undoKickTimer: ReturnType<typeof setTimeout> | null = null
 
-const barkada = computed(() => barkadas.value.find((b) => b.id === barkadaId) ?? null)
-const isCreator = computed(() => barkada.value?.created_by === currentUserId.value)
+const barkada = computed(
+  () => barkadas.value.find(b => b.id === barkadaId) ?? null
+)
+const isCreator = computed(
+  () => barkada.value?.created_by === currentUserId.value
+)
 
 // ── 6d: Cross-trip memory ────────────────────────────────────────────────
 // Yearly rollup computed over expenses + itinerary; awards reduced from
@@ -212,7 +295,7 @@ const isCreator = computed(() => barkada.value?.created_by === currentUserId.val
 const { yearlyRollup, tripAwards } = useCrossTripMemory()
 const rollup = ref<YearlyRollup | null>(null)
 const awards = ref<TripAwards | null>(null)
-const pastTripIds = computed(() => pastTrips.value.map((t2) => t2.id))
+const pastTripIds = computed(() => pastTrips.value.map(t2 => t2.id))
 
 onMounted(async () => {
   await Promise.all([listBarkadas(), listPastTrips(barkadaId)])
@@ -234,7 +317,10 @@ async function doLeave() {
   removeError.value = ''
   const ok = await removeMember(barkadaId, authStore.user.id)
   removing.value = null
-  if (!ok) { removeError.value = t('barkada.leaveError'); return }
+  if (!ok) {
+    removeError.value = t('barkada.leaveError')
+    return
+  }
   await router.push('/barkada')
 }
 
@@ -245,12 +331,17 @@ async function doKick(profileId: string, name: string) {
   removeError.value = ''
   const ok = await removeMember(barkadaId, profileId)
   removing.value = null
-  if (!ok) { removeError.value = t('barkada.kickError'); return }
+  if (!ok) {
+    removeError.value = t('barkada.kickError')
+    return
+  }
 
   // 10s undo bar: if user taps undo, re-add via addMember.
   if (undoKickTimer) clearTimeout(undoKickTimer)
   undoKick.value = { profileId, name }
-  undoKickTimer = setTimeout(() => { undoKick.value = null }, 10_000)
+  undoKickTimer = setTimeout(() => {
+    undoKick.value = null
+  }, 10_000)
 }
 
 async function doUndoKick() {
@@ -294,7 +385,10 @@ async function doUndoKick() {
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .bkd-header__title {
@@ -359,7 +453,9 @@ async function doUndoKick() {
   min-height: 52px;
   border-bottom: 1px solid var(--gala-card-border);
 
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 }
 
 .bkd-member-name {
@@ -387,8 +483,14 @@ async function doUndoKick() {
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
 
-  &:disabled { opacity: 0.4; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .bkd-kick-btn {
@@ -406,8 +508,14 @@ async function doUndoKick() {
   border-radius: 50%;
   -webkit-tap-highlight-color: transparent;
 
-  &:disabled { opacity: 0.3; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 // ── Undo bar ─────────────────────────────────────────────────────────────
@@ -437,20 +545,35 @@ async function doUndoKick() {
     padding: 0 8px;
     -webkit-tap-highlight-color: transparent;
 
-    &:focus-visible { outline: 2px solid var(--gala-araw); outline-offset: 2px; border-radius: 4px; }
+    &:focus-visible {
+      outline: 2px solid var(--gala-araw);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
   }
 }
 
 .bkd-undo-enter-active,
-.bkd-undo-leave-active { transition: opacity 0.2s ease, transform 0.2s ease; }
+.bkd-undo-leave-active {
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
 .bkd-undo-enter-from,
-.bkd-undo-leave-to { opacity: 0; transform: translateY(-4px); }
+.bkd-undo-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .bkd-undo-enter-active,
-  .bkd-undo-leave-active { transition: opacity 0.2s ease; }
+  .bkd-undo-leave-active {
+    transition: opacity 0.2s ease;
+  }
   .bkd-undo-enter-from,
-  .bkd-undo-leave-to { transform: none; }
+  .bkd-undo-leave-to {
+    transform: none;
+  }
 }
 
 .bkd-error {
@@ -473,7 +596,12 @@ async function doUndoKick() {
   border-radius: 14px;
 }
 
-.bkd-trip-row { border-bottom: 1px solid var(--gala-card-border); &:last-child { border-bottom: none; } }
+.bkd-trip-row {
+  border-bottom: 1px solid var(--gala-card-border);
+  &:last-child {
+    border-bottom: none;
+  }
+}
 
 .bkd-trip-link {
   display: flex;
@@ -486,10 +614,16 @@ async function doUndoKick() {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: -2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: -2px;
+  }
 }
 
-.bkd-trip-body { flex: 1; min-width: 0; }
+.bkd-trip-body {
+  flex: 1;
+  min-width: 0;
+}
 
 .bkd-trip-name {
   font-family: var(--gala-font-ui);
@@ -508,7 +642,10 @@ async function doUndoKick() {
   margin: 2px 0 0;
 }
 
-.bkd-trip-chev { color: var(--gala-muted); flex-shrink: 0; }
+.bkd-trip-chev {
+  color: var(--gala-muted);
+  flex-shrink: 0;
+}
 
 // ── Skeletons / states ─────────────────────────────────────────────
 .bkd-state {
@@ -524,28 +661,50 @@ async function doUndoKick() {
   color: var(--gala-muted);
   padding: 32px 16px;
 
-  .ms { font-size: 48px !important; opacity: 0.5; }
-  p { font-size: 0.875rem; margin: 0; }
+  .ms {
+    font-size: 48px !important;
+    opacity: 0.5;
+  }
+  p {
+    font-size: 0.875rem;
+    margin: 0;
+  }
 }
 
 .bkd-skeleton {
   height: 60px;
   border-radius: 14px;
-  background: linear-gradient(90deg, var(--gala-card-border) 25%, var(--gala-papel) 50%, var(--gala-card-border) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--gala-card-border) 25%,
+    var(--gala-papel) 50%,
+    var(--gala-card-border) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }
 @keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bkd-skeleton { animation: none; background: var(--gala-card-border); }
+  .bkd-skeleton {
+    animation: none;
+    background: var(--gala-card-border);
+  }
 }
 
 // ── 6d: Yearly rollup card ─────────────────────────────────────────────────
 .bkd-rollup {
-  background: linear-gradient(135deg, var(--gala-araw) 0%, var(--gala-jeep) 100%);
+  background: linear-gradient(
+    135deg,
+    var(--gala-araw) 0%,
+    var(--gala-jeep) 100%
+  );
   border-radius: 14px;
   padding: 16px;
   margin: 0 20px 16px;
@@ -580,7 +739,9 @@ async function doUndoKick() {
     font-weight: 700;
     line-height: 1.1;
 
-    &--money { font-size: 1.125rem; }
+    &--money {
+      font-size: 1.125rem;
+    }
   }
 
   &__label {
@@ -604,7 +765,10 @@ async function doUndoKick() {
     text-decoration: none;
     min-height: 44px;
 
-    &:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
   }
 }
 
@@ -638,8 +802,12 @@ async function doUndoKick() {
     font-size: 22px !important;
     flex-shrink: 0;
 
-    &--warn { color: var(--gala-jeep); }
-    &--ok { color: var(--gala-dahon-text); }
+    &--warn {
+      color: var(--gala-jeep);
+    }
+    &--ok {
+      color: var(--gala-dahon-text);
+    }
   }
 
   &__text {

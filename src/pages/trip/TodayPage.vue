@@ -1,12 +1,20 @@
 <template>
   <q-page class="today-page">
-    <!-- Header -->
-    <header class="today-header">
-      <div class="today-header__info">
-        <span class="today-header__eyebrow">{{ t('today.title') }} · {{ formatToday() }}</span>
-        <h1 class="today-header__name">{{ trip?.name ?? '…' }}</h1>
-      </div>
-    </header>
+    <!-- Shared header (back · bell · ⋯). Per spec, the "Day N of M" line
+         + eyebrow sit below the header row, not inside it. -->
+    <TripHeader
+      :name="trip?.name ?? t('common.formerMember')"
+      back-to="/"
+      @open-notifications="goToInbox"
+      @open-menu="goToTripMenu"
+    />
+
+    <div class="today-eyebrow-row">
+      <span class="today-header__eyebrow"
+        >{{ t('today.title') }} · {{ formatToday() }}</span
+      >
+      <h1 class="today-header__name" tabindex="-1">{{ trip?.name ?? '…' }}</h1>
+    </div>
 
     <!-- Your ride (5e) — shown when the current user is a passenger -->
     <router-link
@@ -19,7 +27,15 @@
       <div class="today-ride__text">
         <span class="today-ride__label">{{ t('today.ride.title') }}</span>
         <span class="today-ride__detail">
-          {{ myRide.label }}<template v-if="myRide.departure_time">, {{ t('today.ride.leaves', { time: formatRideTime(myRide.departure_time) }) }}</template>
+          {{ myRide.label
+          }}<template v-if="myRide.departure_time"
+            >,
+            {{
+              t('today.ride.leaves', {
+                time: formatRideTime(myRide.departure_time)
+              })
+            }}</template
+          >
         </span>
       </div>
       <span class="ms today-ride__chev" aria-hidden="true">chevron_right</span>
@@ -31,7 +47,11 @@
     </div>
 
     <!-- Error -->
-    <div v-else-if="loadError" class="today-state today-state--center" role="alert">
+    <div
+      v-else-if="loadError"
+      class="today-state today-state--center"
+      role="alert"
+    >
       <span class="ms ms--lg" aria-hidden="true">error_outline</span>
       <p>{{ loadError }}</p>
       <button type="button" class="gala-btn gala-btn--outline" @click="loadAll">
@@ -40,11 +60,17 @@
     </div>
 
     <!-- Empty — no plan yet -->
-    <div v-else-if="allSlots.length === 0" class="today-state today-state--center">
+    <div
+      v-else-if="allSlots.length === 0"
+      class="today-state today-state--center"
+    >
       <span class="ms ms--lg" aria-hidden="true">event_busy</span>
       <p class="today-state__title">{{ t('today.empty.title') }}</p>
       <p class="today-state__hint">{{ t('today.empty.hint') }}</p>
-      <router-link :to="`/trip/${tripId}/byahe`" class="gala-btn gala-btn--primary">
+      <router-link
+        :to="`/trip/${tripId}/byahe`"
+        class="gala-btn gala-btn--primary"
+      >
         {{ t('today.empty.cta') }}
       </router-link>
     </div>
@@ -52,11 +78,20 @@
     <!-- Content -->
     <template v-else>
       <!-- One alert at a time (CLAUDE.md 5ad) -->
-      <section v-if="topAlertRow" class="today-alert" :class="`today-alert--${topAlertRow.kind}`" role="alert">
-        <span class="ms ms--sm" aria-hidden="true">{{ alertIcon(topAlertRow.kind) }}</span>
+      <section
+        v-if="topAlertRow"
+        class="today-alert"
+        :class="`today-alert--${topAlertRow.kind}`"
+        role="alert"
+      >
+        <span class="ms ms--sm" aria-hidden="true">{{
+          alertIcon(topAlertRow.kind)
+        }}</span>
         <div class="today-alert__body">
           <p class="today-alert__text">{{ topAlertRow.body }}</p>
-          <p v-if="alertSubtext(topAlertRow)" class="today-alert__sub">{{ alertSubtext(topAlertRow) }}</p>
+          <p v-if="alertSubtext(topAlertRow)" class="today-alert__sub">{{
+            alertSubtext(topAlertRow)
+          }}</p>
         </div>
         <button
           type="button"
@@ -74,7 +109,9 @@
 
         <!-- If actively checked-in to a slot -->
         <template v-if="currentSlot">
-          <p class="today-you__title">{{ currentSlot.title ?? t('today.unnamedPlace') }}</p>
+          <p class="today-you__title">{{
+            currentSlot.title ?? t('today.unnamedPlace')
+          }}</p>
           <p v-if="currentSlotPeers.length > 0" class="today-you__sub">
             {{ t('today.withN', { n: currentSlotPeers.length }) }}
           </p>
@@ -91,7 +128,10 @@
 
         <!-- Otherwise: suggest the next slot -->
         <template v-else-if="nextSlot">
-          <p class="today-you__title">{{ t('today.nextSlot') }}: {{ nextSlot.title ?? t('today.unnamedPlace') }}</p>
+          <p class="today-you__title"
+            >{{ t('today.nextSlot') }}:
+            {{ nextSlot.title ?? t('today.unnamedPlace') }}</p
+          >
           <p class="today-you__sub">
             {{ nextSlotSubtitle }}
           </p>
@@ -124,7 +164,9 @@
           >
             <span class="today-slot-time">{{ slot.arrival_time ?? '—' }}</span>
             <div class="today-slot-body">
-              <p class="today-slot-title">{{ slot.title ?? t('today.unnamedPlace') }}</p>
+              <p class="today-slot-title">{{
+                slot.title ?? t('today.unnamedPlace')
+              }}</p>
               <p v-if="slot.notes" class="today-slot-notes">{{ slot.notes }}</p>
             </div>
           </li>
@@ -142,7 +184,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useTrips } from '@/composables/useTrips'
 import { usePlan } from '@/composables/usePlan'
@@ -152,17 +194,36 @@ import { useExpenses } from '@/composables/useExpenses'
 import { useSettlements } from '@/composables/useSettlements'
 import { useRides } from '@/composables/useRides'
 import { useAuthStore } from '@/stores/auth'
+import TripHeader from '@/components/TripHeader.vue'
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const tripId = route.params['id'] as string
+
+// Spec: the bell routes to the global Inbox; the ⋯ routes back to the
+// trip home so the user can open the shared trip-menu sheet there.
+function goToInbox() {
+  void router.push('/inbox')
+}
+function goToTripMenu() {
+  void router.push(`/trip/${tripId}/byahe`)
+}
 
 const { getTrip } = useTrips()
 const { days, tasks, listDays, listTasks } = usePlan()
-const { listForTrip: listAlerts, dismiss: dismissAlert, allAlerts } = useAlerts()
 const {
-  checkins, listForTrip: listCheckins, checkIn, checkOut,
-  currentSlotId, peersInSlot,
+  listForTrip: listAlerts,
+  dismiss: dismissAlert,
+  allAlerts
+} = useAlerts()
+const {
+  checkins,
+  listForTrip: listCheckins,
+  checkIn,
+  checkOut,
+  currentSlotId,
+  peersInSlot
 } = useCheckins()
 const { expenses, listExpenses } = useExpenses()
 const { settlements, loadSettlements } = useSettlements()
@@ -173,10 +234,13 @@ const authStore = useAuthStore()
 const myRide = computed(() => {
   const uid = authStore.user?.id
   if (!uid) return null
-  return rides.value.find((r) =>
-    r.assignments.some((a) => a.profile_id === uid) ||
-    r.driver_profile_id === uid,
-  ) ?? null
+  return (
+    rides.value.find(
+      r =>
+        r.assignments.some(a => a.profile_id === uid) ||
+        r.driver_profile_id === uid
+    ) ?? null
+  )
 })
 
 function formatRideTime(t2: string): string {
@@ -217,12 +281,12 @@ const allSlots = computed<SlotWithDay[]>(() => {
 })
 
 const todaySlots = computed<SlotWithDay[]>(() =>
-  allSlots.value.filter((s) => s.day.date === todayIso),
+  allSlots.value.filter(s => s.day.date === todayIso)
 )
 
 const currentSlot = computed<SlotWithDay | null>(() => {
   if (!currentSlotId.value) return null
-  return allSlots.value.find((s) => s.id === currentSlotId.value) ?? null
+  return allSlots.value.find(s => s.id === currentSlotId.value) ?? null
 })
 
 const nowMinutes = () => {
@@ -239,7 +303,7 @@ function slotStartMinutes(s: SlotWithDay): number {
 const nextSlot = computed<SlotWithDay | null>(() => {
   const nowMin = nowMinutes()
   const upcoming = todaySlots.value
-    .filter((s) => s.arrival_time && slotStartMinutes(s) >= nowMin)
+    .filter(s => s.arrival_time && slotStartMinutes(s) >= nowMin)
     .sort((a, b) => slotStartMinutes(a) - slotStartMinutes(b))
   return upcoming[0] ?? null
 })
@@ -247,7 +311,7 @@ const nextSlot = computed<SlotWithDay | null>(() => {
 const laterTodaySlots = computed<SlotWithDay[]>(() => {
   const nowMin = nowMinutes()
   return todaySlots.value
-    .filter((s) => s.arrival_time && slotStartMinutes(s) > nowMin + 1)
+    .filter(s => s.arrival_time && slotStartMinutes(s) > nowMin + 1)
     .sort((a, b) => slotStartMinutes(a) - slotStartMinutes(b))
 })
 
@@ -272,21 +336,29 @@ const topAlertRow = computed<Alert | null>(() => {
   const alerts = allAlerts({
     slots: allSlots.value,
     tasks: tasks.value,
-    settlements: settlements.value,
+    settlements: settlements.value
   })
   return alerts[0] ?? null
 })
 
 function alertIcon(kind: AlertKind): string {
   switch (kind) {
-    case 'slot_starting': return 'schedule'
-    case 'task_overdue': return 'warning'
-    case 'you_owe': return 'payments'
-    case 'pay_details_changed': return 'account_balance'
-    case 'organizer_note': return 'campaign'
-    case 'late_expense': return 'receipt_long'
-    case 'trip_locked': return 'lock'
-    default: return 'info'
+    case 'slot_starting':
+      return 'schedule'
+    case 'task_overdue':
+      return 'warning'
+    case 'you_owe':
+      return 'payments'
+    case 'pay_details_changed':
+      return 'account_balance'
+    case 'organizer_note':
+      return 'campaign'
+    case 'late_expense':
+      return 'receipt_long'
+    case 'trip_locked':
+      return 'lock'
+    default:
+      return 'info'
   }
 }
 
@@ -304,13 +376,21 @@ function formatRelative(iso: string): string {
     const hrs = Math.floor(mins / 60)
     if (hrs < 24) return t('bakit.relativeTime.hoursAgo', { n: hrs })
     return t('bakit.relativeTime.daysAgo', { n: Math.floor(hrs / 24) })
-  } catch { return '' }
+  } catch {
+    return ''
+  }
 }
 
 function formatToday(): string {
   try {
-    return new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })
-  } catch { return todayIso }
+    return new Date().toLocaleDateString(undefined, {
+      weekday: 'long',
+      month: 'short',
+      day: 'numeric'
+    })
+  } catch {
+    return todayIso
+  }
 }
 
 // ── Lifecycle ────────────────────────────────────────────────────────────
@@ -328,9 +408,13 @@ async function loadAll() {
       listAlerts(tripId),
       listCheckins(tripId),
       listExpenses(tripId),
-      listRides(tripId),
+      listRides(tripId)
     ])
-    if (!t2) { loadError.value = t('today.loadError'); loading.value = false; return }
+    if (!t2) {
+      loadError.value = t('today.loadError')
+      loading.value = false
+      return
+    }
     trip.value = t2
     await loadSettlements(tripId, expenses.value)
     loading.value = false
@@ -376,17 +460,14 @@ void checkins
 }
 
 // ── Header ─────────────────────────────────────────────────────────────
-.today-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.today-header__info {
+// TripHeader owns the back-button / bell / ⋯ row. The eyebrow + trip name
+// now sit in their own row below the header so the "Day N of M · Sat Apr 3"
+// line is never covered by an action button (CLAUDE.md audit rule).
+.today-eyebrow-row {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  padding: 4px 20px 8px;
   min-width: 0;
 }
 
@@ -427,26 +508,50 @@ void checkins
   padding: 32px 16px;
   flex: 1;
 
-  .ms { font-size: 48px !important; opacity: 0.5; }
-  p { margin: 0; font-size: 0.875rem; }
+  .ms {
+    font-size: 48px !important;
+    opacity: 0.5;
+  }
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+  }
 }
 
-.today-state__title { font-weight: 700; color: var(--gala-tinta); }
-.today-state__hint { color: var(--gala-muted); margin-bottom: 8px !important; }
+.today-state__title {
+  font-weight: 700;
+  color: var(--gala-tinta);
+}
+.today-state__hint {
+  color: var(--gala-muted);
+  margin-bottom: 8px !important;
+}
 
 .today-skeleton {
   height: 72px;
   border-radius: 14px;
-  background: linear-gradient(90deg, var(--gala-card-border) 25%, var(--gala-papel) 50%, var(--gala-card-border) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--gala-card-border) 25%,
+    var(--gala-papel) 50%,
+    var(--gala-card-border) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }
 @keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .today-skeleton { animation: none; background: var(--gala-card-border); }
+  .today-skeleton {
+    animation: none;
+    background: var(--gala-card-border);
+  }
 }
 
 // ── Top alert ──────────────────────────────────────────────────────
@@ -460,9 +565,16 @@ void checkins
   color: var(--gala-papel);
   border: 1.5px solid var(--gala-tinta);
 
-  .ms { color: var(--gala-araw); flex-shrink: 0; margin-top: 2px; }
+  .ms {
+    color: var(--gala-araw);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
 
-  &__body { flex: 1; min-width: 0; }
+  &__body {
+    flex: 1;
+    min-width: 0;
+  }
   &__text {
     font-family: var(--gala-font-ui);
     font-size: 0.9375rem;
@@ -477,11 +589,24 @@ void checkins
   }
 
   &--you_owe,
-  &--trip_locked { background: var(--gala-jeep); border-color: var(--gala-jeep); }
-  &--slot_starting { background: var(--gala-araw); border-color: var(--gala-tinta);
-    &, .today-alert__text { color: var(--gala-tinta); }
-    .today-alert__sub { color: var(--gala-tinta); opacity: 0.7; }
-    .ms { color: var(--gala-tinta); }
+  &--trip_locked {
+    background: var(--gala-jeep);
+    border-color: var(--gala-jeep);
+  }
+  &--slot_starting {
+    background: var(--gala-araw);
+    border-color: var(--gala-tinta);
+    &,
+    .today-alert__text {
+      color: var(--gala-tinta);
+    }
+    .today-alert__sub {
+      color: var(--gala-tinta);
+      opacity: 0.7;
+    }
+    .ms {
+      color: var(--gala-tinta);
+    }
   }
 
   &__dismiss {
@@ -499,7 +624,10 @@ void checkins
     border-radius: 50%;
     -webkit-tap-highlight-color: transparent;
 
-    &:focus-visible { outline: 2px solid var(--gala-araw); outline-offset: 2px; }
+    &:focus-visible {
+      outline: 2px solid var(--gala-araw);
+      outline-offset: 2px;
+    }
   }
 }
 
@@ -585,7 +713,9 @@ void checkins
   min-height: 56px;
   border-bottom: 1px solid var(--gala-card-border);
 
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 }
 
 .today-slot-time {
@@ -597,7 +727,10 @@ void checkins
   padding-top: 2px;
 }
 
-.today-slot-body { flex: 1; min-width: 0; }
+.today-slot-body {
+  flex: 1;
+  min-width: 0;
+}
 
 .today-slot-title {
   font-family: var(--gala-font-ui);
@@ -628,7 +761,9 @@ void checkins
   padding: 8px 12px;
   margin: 0;
 
-  .ms { color: inherit; }
+  .ms {
+    color: inherit;
+  }
 }
 
 // ── Today "Your ride" card ──────────────────────────────────────────────────
@@ -645,8 +780,13 @@ void checkins
   text-decoration: none;
   min-height: 56px;
 
-  &:hover { background: rgba(42, 111, 191, 0.12); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:hover {
+    background: rgba(42, 111, 191, 0.12);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 
   &__icon {
     color: var(--gala-dagat);
@@ -674,6 +814,8 @@ void checkins
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  &__chev { color: var(--gala-muted); }
+  &__chev {
+    color: var(--gala-muted);
+  }
 }
 </style>

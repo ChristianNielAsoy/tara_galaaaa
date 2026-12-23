@@ -42,11 +42,13 @@ Content-Type: application/json
 ```
 
 Response:
+
 ```jsonc
 { "ok": true, "result": "Si Kuya Boy may utang kay Bea ₱240 — settle na!" }
 ```
 
 Rate limit exceeded:
+
 ```jsonc
 { "ok": false, "error": "rate_limited", "retry_after_seconds": 3600 }
 ```
@@ -68,6 +70,6 @@ Rate limit exceeded:
 - Image data is base64 inline — no Storage round-trip. The client should
   compress to ≤500KB before sending (the same canvas/JPEG pipeline used for
   receipt uploads in DocsPage).
-- All AI output is a *suggestion* — the composable (`useAI`) returns the
+- All AI output is a _suggestion_ — the composable (`useAI`) returns the
   string and the UI pre-fills a form the user can edit before saving.
   CLAUDE.md: "AI output is always editable."

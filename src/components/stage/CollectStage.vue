@@ -6,7 +6,9 @@
       <!-- No fund set up -->
       <template v-if="!loading && !ambagan">
         <div class="collect-empty">
-          <span class="ms ms--lg collect-empty__icon" aria-hidden="true">savings</span>
+          <span class="ms ms--lg collect-empty__icon" aria-hidden="true"
+            >savings</span
+          >
           <p>{{ t('collect.noFund') }}</p>
         </div>
       </template>
@@ -20,9 +22,13 @@
           <!-- Overall progress -->
           <div class="collect-progress">
             <div class="collect-progress__amounts">
-              <span class="collect-progress__collected">{{ formatPHP(totalCollected) }}</span>
+              <span class="collect-progress__collected">{{
+                formatPHP(totalCollected)
+              }}</span>
               <span class="collect-progress__sep">/</span>
-              <span class="collect-progress__target">{{ formatPHP(ambagan.target_centavos) }}</span>
+              <span class="collect-progress__target">{{
+                formatPHP(ambagan.target_centavos)
+              }}</span>
             </div>
             <q-linear-progress
               :value="Math.min(collectedRatio, 1)"
@@ -37,7 +43,12 @@
                 {{ t('collect.paid') }} ✓
               </span>
               <span v-else>
-                {{ t('plan.ambagan.remaining') }}: {{ formatPHP(Math.max(0, ambagan.target_centavos - totalCollected)) }}
+                {{ t('plan.ambagan.remaining') }}:
+                {{
+                  formatPHP(
+                    Math.max(0, ambagan.target_centavos - totalCollected)
+                  )
+                }}
               </span>
             </p>
           </div>
@@ -50,10 +61,18 @@
               :key="row.profile_id"
               class="collect-member-row"
             >
-              <MemberAvatar :name="row.display_name" size="sm" aria-hidden="true" />
+              <MemberAvatar
+                :name="row.display_name"
+                size="sm"
+                aria-hidden="true"
+              />
               <div class="collect-member-info">
                 <span class="collect-member-name">
-                  {{ row.profile_id === currentUserId ? `${row.display_name} (${t('expense.you')})` : row.display_name }}
+                  {{
+                    row.profile_id === currentUserId
+                      ? `${row.display_name} (${t('expense.you')})`
+                      : row.display_name
+                  }}
                 </span>
                 <span class="collect-member-amount">
                   {{ formatPHP(row.paid) }}
@@ -75,10 +94,7 @@
               >
                 {{ t('collect.partial') }}
               </span>
-              <span
-                v-else
-                class="collect-badge collect-badge--pending"
-              >
+              <span v-else class="collect-badge collect-badge--pending">
                 {{ t('collect.notPaid') }}
               </span>
             </li>
@@ -98,33 +114,73 @@
     </section>
 
     <!-- Add contribution bottom sheet -->
-    <q-dialog v-model="showAddContrib" position="bottom">
-      <div class="collect-sheet" role="dialog" :aria-label="t('plan.ambagan.addContrib')">
+    <q-dialog v-model="showAddContrib">
+      <div
+        class="collect-sheet"
+        role="dialog"
+        :aria-label="t('plan.ambagan.addContrib')"
+      >
         <div class="collect-sheet__handle" aria-hidden="true" />
-        <h2 class="collect-sheet__heading">{{ t('plan.ambagan.addContrib') }}</h2>
+        <h2 class="collect-sheet__heading">{{
+          t('plan.ambagan.addContrib')
+        }}</h2>
 
-        <label class="collect-label" for="c-amount">{{ t('collect.amount') }}</label>
-        <input id="c-amount" v-model.number="contribForm.amountPesos" type="number" class="collect-input" min="0" step="1" inputmode="numeric" />
+        <label class="collect-label" for="c-amount">{{
+          t('collect.amount')
+        }}</label>
+        <input
+          id="c-amount"
+          v-model.number="contribForm.amountPesos"
+          type="number"
+          class="collect-input"
+          min="0"
+          step="1"
+          inputmode="numeric"
+        />
 
-        <label class="collect-label" for="c-who">{{ t('collect.whoPaid') }}</label>
-        <select id="c-who" v-model="contribForm.profileId" class="collect-select">
-          <option v-for="m in members" :key="m.profile_id" :value="m.profile_id">
-            {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+        <label class="collect-label" for="c-who">{{
+          t('collect.whoPaid')
+        }}</label>
+        <select
+          id="c-who"
+          v-model="contribForm.profileId"
+          class="collect-select"
+        >
+          <option
+            v-for="m in members"
+            :key="m.profile_id"
+            :value="m.profile_id"
+          >
+            {{
+              m.profile_id === currentUserId
+                ? `${m.display_name} (${t('expense.you')})`
+                : m.display_name
+            }}
           </option>
         </select>
 
-        <p v-if="contribError" class="collect-error" role="alert">{{ contribError }}</p>
+        <p v-if="contribError" class="collect-error" role="alert">{{
+          contribError
+        }}</p>
 
         <div class="collect-sheet__actions">
           <button
             type="button"
             class="gala-btn gala-btn--primary"
-            :disabled="!contribForm.amountPesos || !contribForm.profileId || contribSaving"
+            :disabled="
+              !contribForm.amountPesos ||
+              !contribForm.profileId ||
+              contribSaving
+            "
             @click="doAddContrib"
           >
             {{ contribSaving ? '…' : t('plan.ambagan.addContrib') }}
           </button>
-          <button type="button" class="gala-btn gala-btn--ghost" @click="showAddContrib = false">
+          <button
+            type="button"
+            class="gala-btn gala-btn--ghost"
+            @click="showAddContrib = false"
+          >
             {{ t('common.close') }}
           </button>
         </div>
@@ -159,11 +215,11 @@ const contribError = ref('')
 const contribForm = reactive({ amountPesos: 0, profileId: props.currentUserId })
 
 const totalCollected = computed(() =>
-  contributions.value.reduce((sum, c) => sum + c.amount_centavos, 0),
+  contributions.value.reduce((sum, c) => sum + c.amount_centavos, 0)
 )
 
 const collectedRatio = computed(() =>
-  ambagan.value ? totalCollected.value / ambagan.value.target_centavos : 0,
+  ambagan.value ? totalCollected.value / ambagan.value.target_centavos : 0
 )
 
 const perPerson = computed(() => ambagan.value?.per_person_centavos ?? null)
@@ -176,9 +232,9 @@ interface MemberStatusRow {
 }
 
 const memberStatus = computed<MemberStatusRow[]>(() => {
-  return props.members.map((m) => {
+  return props.members.map(m => {
     const paid = contributions.value
-      .filter((c) => c.profile_id === m.profile_id)
+      .filter(c => c.profile_id === m.profile_id)
       .reduce((sum, c) => sum + c.amount_centavos, 0)
 
     let status: MemberStatus = 'pending'
@@ -193,7 +249,7 @@ const memberStatus = computed<MemberStatusRow[]>(() => {
       profile_id: m.profile_id,
       display_name: m.display_name,
       paid,
-      status,
+      status
     }
   })
 })
@@ -208,9 +264,16 @@ async function doAddContrib() {
   if (!ambagan.value) return
   contribError.value = ''
   contribSaving.value = true
-  const ok = await addContribution(ambagan.value.id, contribForm.profileId, contribForm.amountPesos * 100)
+  const ok = await addContribution(
+    ambagan.value.id,
+    contribForm.profileId,
+    contribForm.amountPesos * 100
+  )
   contribSaving.value = false
-  if (!ok) { contribError.value = t('collect.contribError'); return }
+  if (!ok) {
+    contribError.value = t('collect.contribError')
+    return
+  }
   showAddContrib.value = false
   contribForm.amountPesos = 0
 }
@@ -253,25 +316,45 @@ async function doAddContrib() {
   border: 1px solid var(--gala-card-border);
   border-radius: 14px;
 
-  &__icon { font-size: 48px !important; opacity: 0.5; display: block; margin-bottom: 6px; }
-  p { font-size: 0.875rem; margin: 0; }
+  &__icon {
+    font-size: 48px !important;
+    opacity: 0.5;
+    display: block;
+    margin-bottom: 6px;
+  }
+  p {
+    font-size: 0.875rem;
+    margin: 0;
+  }
 }
 
 .plan-skeleton {
   height: 160px;
   border-radius: 14px;
-  background: linear-gradient(90deg, var(--gala-card-border) 25%, var(--gala-papel) 50%, var(--gala-card-border) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--gala-card-border) 25%,
+    var(--gala-papel) 50%,
+    var(--gala-card-border) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }
 
 @keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .plan-skeleton { animation: none; background: var(--gala-card-border); }
+  .plan-skeleton {
+    animation: none;
+    background: var(--gala-card-border);
+  }
 }
 
 .collect-card {
@@ -302,14 +385,19 @@ async function doAddContrib() {
     color: var(--gala-tinta);
   }
 
-  &__sep { color: var(--gala-muted); font-size: 1.125rem; }
+  &__sep {
+    color: var(--gala-muted);
+    font-size: 1.125rem;
+  }
 
   &__target {
     font-size: 1rem;
     color: var(--gala-muted);
   }
 
-  &__bar { border-radius: 99px; }
+  &__bar {
+    border-radius: 99px;
+  }
 
   &__label {
     font-size: 0.8125rem;
@@ -340,7 +428,9 @@ async function doAddContrib() {
   border-top: 1px solid var(--gala-card-border);
   min-height: 52px;
 
-  &:first-child { border-top: none; }
+  &:first-child {
+    border-top: none;
+  }
 }
 
 .collect-member-info {
@@ -365,7 +455,9 @@ async function doAddContrib() {
   color: var(--gala-muted);
 }
 
-.collect-member-target { opacity: 0.6; }
+.collect-member-target {
+  opacity: 0.6;
+}
 
 .collect-badge {
   display: inline-flex;
@@ -377,9 +469,18 @@ async function doAddContrib() {
   border-radius: 99px;
   flex-shrink: 0;
 
-  &--paid    { background: rgba(46, 139, 87, 0.12); color: var(--gala-dahon-text); }
-  &--partial { background: rgba(242, 178, 27, 0.15); color: #7a5500; }
-  &--pending { background: var(--gala-card-border); color: var(--gala-muted); }
+  &--paid {
+    background: rgba(46, 139, 87, 0.12);
+    color: var(--gala-dahon-text);
+  }
+  &--partial {
+    background: rgba(242, 178, 27, 0.15);
+    color: #7a5500;
+  }
+  &--pending {
+    background: var(--gala-card-border);
+    color: var(--gala-muted);
+  }
 }
 
 .collect-add-btn {
@@ -397,14 +498,18 @@ async function doAddContrib() {
   padding: 0 4px;
   align-self: flex-start;
   -webkit-tap-highlight-color: transparent;
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 // ── Sheet ─────────────────────────────────────────────────────────────────────
 
 .collect-sheet {
   width: 100%;
-  border-radius: 22px 22px 0 0 !important;
+  border-radius: 22px !important;
   padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   background: var(--gala-papel);
   display: flex;
@@ -458,10 +563,16 @@ async function doAddContrib() {
   background: #fff;
   box-sizing: border-box;
 
-  &:focus { outline: 2px solid var(--gala-dagat); outline-offset: -2px; border-color: transparent; }
+  &:focus {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: -2px;
+    border-color: transparent;
+  }
 }
 
-.collect-select { appearance: none; }
+.collect-select {
+  appearance: none;
+}
 
 .collect-error {
   font-size: 0.8125rem;

@@ -23,7 +23,11 @@
     <div v-else-if="error" class="bk-state bk-state--center" role="alert">
       <span class="ms ms--lg" aria-hidden="true">error_outline</span>
       <p>{{ error }}</p>
-      <button type="button" class="gala-btn gala-btn--outline" @click="listBarkadas">
+      <button
+        type="button"
+        class="gala-btn gala-btn--outline"
+        @click="listBarkadas"
+      >
         {{ t('common.tryAgain') }}
       </button>
     </div>
@@ -46,19 +50,25 @@
               :name="m.display_name"
               size="sm"
             />
-            <span v-if="bk.member_count > 4" class="bk-item__more">+{{ bk.member_count - 4 }}</span>
+            <span v-if="bk.member_count > 4" class="bk-item__more"
+              >+{{ bk.member_count - 4 }}</span
+            >
           </div>
           <div class="bk-item__body">
             <p class="bk-item__name">{{ bk.name }}</p>
-            <p class="bk-item__meta">{{ t('barkada.members', { n: bk.member_count }) }}</p>
+            <p class="bk-item__meta">{{
+              t('barkada.members', { n: bk.member_count })
+            }}</p>
           </div>
-          <span class="ms ms--sm bk-item__chev" aria-hidden="true">chevron_right</span>
+          <span class="ms ms--sm bk-item__chev" aria-hidden="true"
+            >chevron_right</span
+          >
         </router-link>
       </li>
     </ul>
 
     <!-- Create sheet -->
-    <q-dialog v-model="showCreate" position="bottom">
+    <q-dialog v-model="showCreate">
       <div class="bk-sheet" role="dialog" :aria-label="t('barkada.create')">
         <div class="bk-sheet__handle" aria-hidden="true" />
         <h2 class="bk-sheet__heading">{{ t('barkada.create') }}</h2>
@@ -74,9 +84,15 @@
           maxlength="40"
         />
 
-        <label v-if="candidateMembers.length > 0" class="bk-label">{{ t('barkada.addMembers') }}</label>
+        <label v-if="candidateMembers.length > 0" class="bk-label">{{
+          t('barkada.addMembers')
+        }}</label>
         <ul v-if="candidateMembers.length > 0" class="bk-cand-list" role="list">
-          <li v-for="c in candidateMembers" :key="c.profile_id" class="bk-cand-row">
+          <li
+            v-for="c in candidateMembers"
+            :key="c.profile_id"
+            class="bk-cand-row"
+          >
             <input
               :id="`bk-cand-${c.profile_id}`"
               v-model="selectedMemberIds"
@@ -85,13 +101,19 @@
               class="bk-cand-check"
             />
             <label :for="`bk-cand-${c.profile_id}`" class="bk-cand-label">
-              <MemberAvatar :name="c.display_name" size="sm" aria-hidden="true" />
+              <MemberAvatar
+                :name="c.display_name"
+                size="sm"
+                aria-hidden="true"
+              />
               <span>{{ c.display_name }}</span>
             </label>
           </li>
         </ul>
 
-        <p v-if="createError" class="bk-error" role="alert">{{ createError }}</p>
+        <p v-if="createError" class="bk-error" role="alert">{{
+          createError
+        }}</p>
 
         <div class="bk-sheet__actions">
           <button
@@ -137,17 +159,24 @@ const creating = ref(false)
 const createError = ref('')
 
 // Seed suggestions: people the user has shared a trip with, excluding self.
-interface Candidate { profile_id: string; display_name: string }
+interface Candidate {
+  profile_id: string
+  display_name: string
+}
 const candidateMembers = computed<Candidate[]>(() => {
   const myId = authStore.user?.id
   const seen = new Map<string, string>()
   for (const trip of trips.value) {
     for (const m of trip.trip_members ?? []) {
       if (m.profile_id === myId) continue
-      if (!seen.has(m.profile_id)) seen.set(m.profile_id, m.profiles?.display_name ?? '?')
+      if (!seen.has(m.profile_id))
+        seen.set(m.profile_id, m.profiles?.display_name ?? '?')
     }
   }
-  return Array.from(seen.entries()).map(([profile_id, display_name]) => ({ profile_id, display_name }))
+  return Array.from(seen.entries()).map(([profile_id, display_name]) => ({
+    profile_id,
+    display_name
+  }))
 })
 
 onMounted(async () => {
@@ -159,7 +188,10 @@ async function doCreate() {
   creating.value = true
   const result = await createBarkada(newName.value, selectedMemberIds.value)
   creating.value = false
-  if (!result) { createError.value = error.value || t('barkada.createError'); return }
+  if (!result) {
+    createError.value = error.value || t('barkada.createError')
+    return
+  }
   showCreate.value = false
   newName.value = ''
   selectedMemberIds.value = []
@@ -208,7 +240,10 @@ async function doCreate() {
   min-height: 44px;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 // ── States ─────────────────────────────────────────────────────────────
@@ -225,26 +260,49 @@ async function doCreate() {
   text-align: center;
   color: var(--gala-muted);
 
-  .ms { font-size: 48px !important; opacity: 0.5; }
-  p { margin: 0; font-size: 0.875rem; }
+  .ms {
+    font-size: 48px !important;
+    opacity: 0.5;
+  }
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+  }
 }
 
-.bk-state__title { font-weight: 700; color: var(--gala-tinta); }
-.bk-state__hint { color: var(--gala-muted); }
+.bk-state__title {
+  font-weight: 700;
+  color: var(--gala-tinta);
+}
+.bk-state__hint {
+  color: var(--gala-muted);
+}
 
 .bk-skeleton {
   height: 68px;
   border-radius: 14px;
-  background: linear-gradient(90deg, var(--gala-card-border) 25%, var(--gala-papel) 50%, var(--gala-card-border) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--gala-card-border) 25%,
+    var(--gala-papel) 50%,
+    var(--gala-card-border) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }
 @keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bk-skeleton { animation: none; background: var(--gala-card-border); }
+  .bk-skeleton {
+    animation: none;
+    background: var(--gala-card-border);
+  }
 }
 
 // ── List ───────────────────────────────────────────────────────────────
@@ -271,13 +329,18 @@ async function doCreate() {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .bk-item__avatars {
   display: flex;
   align-items: center;
-  > * + * { margin-left: -8px; }
+  > * + * {
+    margin-left: -8px;
+  }
 }
 
 .bk-item__more {
@@ -294,7 +357,10 @@ async function doCreate() {
   margin-left: -8px;
 }
 
-.bk-item__body { flex: 1; min-width: 0; }
+.bk-item__body {
+  flex: 1;
+  min-width: 0;
+}
 
 .bk-item__name {
   font-family: var(--gala-font-ui);
@@ -313,12 +379,15 @@ async function doCreate() {
   margin: 2px 0 0;
 }
 
-.bk-item__chev { color: var(--gala-muted); flex-shrink: 0; }
+.bk-item__chev {
+  color: var(--gala-muted);
+  flex-shrink: 0;
+}
 
 // ── Create sheet ─────────────────────────────────────────────────────
 .bk-sheet {
   width: 100%;
-  border-radius: 22px 22px 0 0 !important;
+  border-radius: 22px !important;
   padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   background: var(--gala-papel);
   display: flex;
@@ -372,7 +441,11 @@ async function doCreate() {
   background: #fff;
   box-sizing: border-box;
 
-  &:focus { outline: 2px solid var(--gala-dagat); outline-offset: -2px; border-color: transparent; }
+  &:focus {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: -2px;
+    border-color: transparent;
+  }
 }
 
 .bk-cand-list {
@@ -395,7 +468,9 @@ async function doCreate() {
   border-bottom: 1px solid var(--gala-card-border);
   min-height: 48px;
 
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 }
 
 .bk-cand-check {

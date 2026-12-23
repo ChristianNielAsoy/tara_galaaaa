@@ -3,26 +3,97 @@
 // ─── Design tokens (CSS custom properties) ───────────────────────────────────
 :root {
   // Colour palette
-  --gala-jeep:         #C8402F; // primary / owe
-  --gala-araw:         #F2B21B; // current / accent
-  --gala-dagat:        #2A6FBF; // info / links
-  --gala-dahon:        #2E8B57; // paid fills (large)
-  --gala-dahon-text:   #1F6B43; // paid/verified small text (4.5:1 on white)
-  --gala-dahon-badge:  #267A4C; // white text on green badges
-  --gala-tinta:        #22201C; // body text / dark
-  --gala-papel:        #FBF7EE; // page background
-  --gala-canvas:       #ECE6D8; // canvas behind cards
-  --gala-card-border:  #EAE2D2; // card borders / dividers
-  --gala-tab-bg:       #FFFDF8; // tab bar background
-  --gala-muted:        #6B6458; // small grey text (5.5:1 on Papel) — NEVER #7A7266/#8F8676
-  --gala-icon-grey:    #8A8170; // chevrons, non-text icons (3:1, non-text OK)
-  --gala-warn-text:    #7A5600; // amber warning text
-  --gala-danger-text:  #9E2F20; // danger red text
+  --gala-jeep: #c8402f; // primary / owe
+  --gala-araw: #f2b21b; // current / accent
+  --gala-dagat: #2a6fbf; // info / links
+  --gala-dahon: #2e8b57; // paid fills (large)
+  --gala-dahon-text: #1f6b43; // paid/verified small text (4.5:1 on white)
+  --gala-dahon-badge: #267a4c; // white text on green badges
+  --gala-tinta: #22201c; // body text / dark
+  --gala-papel: #fbf7ee; // page background
+  --gala-canvas: #ece6d8; // canvas behind cards
+  --gala-card-border: #eae2d2; // card borders / dividers
+  --gala-tab-bg: #fffdf8; // tab bar background
+  --gala-muted: #6b6458; // small grey text (5.5:1 on Papel) — NEVER #7A7266/#8F8676
+  --gala-icon-grey: #8a8170; // chevrons, non-text icons (3:1, non-text OK)
+  --gala-warn-text: #7a5600; // amber warning text
+  --gala-danger-text: #9e2f20; // danger red text
 
   // Typography
   --gala-font-title: 'Bricolage Grotesque', system-ui, sans-serif;
-  --gala-font-ui:    'Figtree', system-ui, sans-serif;
+  --gala-font-ui: 'Figtree', system-ui, sans-serif;
   --gala-font-money: 'IBM Plex Mono', ui-monospace, monospace;
+
+  // Breakpoints (Phase 8a). Mirrored from quasar.variables.scss so JS can
+  // read them via getComputedStyle for container-query fallbacks and tests.
+  --gala-bp-phone-max: 599px;
+  --gala-bp-tablet-min: 600px;
+  --gala-bp-tablet-max: 1023px;
+  --gala-bp-desktop-min: 1024px;
+  --gala-bp-wide-min: 1440px;
+  --gala-bp-content-max: 720px;
+
+  // Nav rail widths used by HomeLayout / TripLayout at ≥1024px.
+  --gala-nav-rail-w: 240px;
+  --gala-nav-rail-collapsed-w: 72px;
+}
+
+// ─── Fluid type helpers (Phase 8a) ────────────────────────────────────────────
+// Content headers — trip name, recap stat totals, big amounts — grow with
+// viewport. UI text (buttons, chips, labels) stays fixed rem so controls don't
+// swell at desktop. Consumers opt in via these helper classes; they are not
+// auto-applied so the phone look stays canonical.
+.gala-fluid-display {
+  // 28px → 44px between 320px and 1280px viewports.
+  font-size: clamp(1.75rem, 1.25rem + 2.5vw, 2.75rem);
+  line-height: 1.05;
+}
+.gala-fluid-headline {
+  // 20px → 28px.
+  font-size: clamp(1.25rem, 1rem + 1.25vw, 1.75rem);
+  line-height: 1.15;
+}
+.gala-fluid-money {
+  // 26px → 40px for Pera's balance total, Recap stat big numbers.
+  font-size: clamp(1.625rem, 1.125rem + 2.5vw, 2.5rem);
+  line-height: 1.05;
+  font-family: var(--gala-font-money);
+}
+
+// ─── Responsive container (Phase 8b) ──────────────────────────────────────────
+// Pages use `.gala-container` to opt into the tablet+ max-width cap. On phones
+// it's a no-op (full bleed). On tablet it's capped at 540px centered. On
+// desktop we hand it over to the page itself (it can grow into two columns).
+.gala-container {
+  width: 100%;
+  margin: 0 auto;
+}
+@media (min-width: 600px) {
+  .gala-container {
+    max-width: 540px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .gala-container--wide {
+    max-width: var(--gala-bp-content-max);
+  }
+}
+@media (min-width: 1024px) {
+  // Desktop pages opt out of the 540px cap and go wider. Component CSS wins.
+  .gala-container {
+    max-width: none;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+}
+
+// ─── Density tuning for pointer: fine (Phase 8a/8c) ───────────────────────────
+// Touch stays 44px. Mouse-only desktop may drop to 36px for density-sensitive
+// chips — opt-in via `.gala-dense` wrapper.
+@media (pointer: fine) {
+  .gala-dense .gala-tab {
+    min-height: 36px;
+  }
 }
 
 // ─── App background ──────────────────────────────────────────────────────────
@@ -40,7 +111,11 @@ body {
 // Variable font: use font-variation-settings for filled state.
 .ms {
   font-family: 'Material Symbols Rounded';
-  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  font-variation-settings:
+    'FILL' 0,
+    'wght' 400,
+    'GRAD' 0,
+    'opsz' 24;
   font-size: 22px;
   line-height: 1;
   display: inline-block;
@@ -48,11 +123,29 @@ body {
   vertical-align: middle;
 
   &.ms--filled {
-    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    font-variation-settings:
+      'FILL' 1,
+      'wght' 400,
+      'GRAD' 0,
+      'opsz' 24;
   }
 
-  &.ms--sm { font-size: 18px; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20; }
-  &.ms--lg { font-size: 28px; font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  &.ms--sm {
+    font-size: 18px;
+    font-variation-settings:
+      'FILL' 0,
+      'wght' 400,
+      'GRAD' 0,
+      'opsz' 20;
+  }
+  &.ms--lg {
+    font-size: 28px;
+    font-variation-settings:
+      'FILL' 0,
+      'wght' 400,
+      'GRAD' 0,
+      'opsz' 24;
+  }
 }
 
 // ─── Tab bar (shared between HomeLayout and TripLayout) ──────────────────────
@@ -83,7 +176,9 @@ body {
   -webkit-tap-highlight-color: transparent;
   transition: color 0.15s ease;
 
-  .ms { font-size: 22px; }
+  .ms {
+    font-size: 22px;
+  }
 }
 
 .gala-tab-label {
@@ -99,7 +194,11 @@ body {
   color: var(--gala-jeep);
 
   .ms {
-    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    font-variation-settings:
+      'FILL' 1,
+      'wght' 400,
+      'GRAD' 0,
+      'opsz' 24;
   }
 }
 
@@ -119,7 +218,9 @@ body {
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
 
-  .ms { font-size: 28px; }
+  .ms {
+    font-size: 28px;
+  }
 
   &:focus-visible {
     outline: 2px solid var(--gala-jeep);

@@ -28,3 +28,9 @@ yarn-error.log*
 # Design reference exports (keep local, don't bloat the repo)
 /gala-design-export
 /gala-design-export.zip
+
+# Vendor update bundles (ZIPs + extracted folders). Specs live in-tree where needed.
+/gala-update-*
+/gala-update-*.zip
+/gala-social-*
+/gala-social-*.zip

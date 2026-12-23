@@ -29,11 +29,11 @@ const COLORS = {
   muted: '#6B6458',
   jeep: '#C8402F',
   araw: '#F2B21B',
-  dahon: '#267A4C',
+  dahon: '#267A4C'
 }
 
 const FONT_TITLE = '"Bricolage Grotesque", "Figtree", system-ui, sans-serif'
-const FONT_UI    = '"Figtree", system-ui, sans-serif'
+const FONT_UI = '"Figtree", system-ui, sans-serif'
 const FONT_MONEY = '"IBM Plex Mono", ui-monospace, monospace'
 
 export async function generateShareCard(input: ShareCardInput): Promise<Blob> {
@@ -129,17 +129,29 @@ export async function generateShareCard(input: ShareCardInput): Promise<Blob> {
   ctx.globalAlpha = 1
 
   return await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (!blob) { reject(new Error('toBlob returned null')); return }
-      resolve(blob)
-    }, 'image/png', 0.92)
+    canvas.toBlob(
+      blob => {
+        if (!blob) {
+          reject(new Error('toBlob returned null'))
+          return
+        }
+        resolve(blob)
+      },
+      'image/png',
+      0.92
+    )
   })
 }
 
 // Simple word-wrap that measures with the current font and respects a line cap.
 // The last line gets an ellipsis when truncated so a huge trip name can't
 // bleed into the next section.
-function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number, maxLines: number): string[] {
+function wrap(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+  maxLines: number
+): string[] {
   const words = text.split(/\s+/)
   const lines: string[] = []
   let current = ''

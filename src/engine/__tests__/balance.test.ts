@@ -5,10 +5,34 @@ import type { PersonShare } from '../types'
 describe('netBalances', () => {
   it('positive balance = owed to person; negative = owes', () => {
     const shares: PersonShare[] = [
-      { profileId: 'bea', shareCentavos: 42000, paidCentavos: 42000 + 36000, netCentavos: 0, bakit: '' },
-      { profileId: 'migs', shareCentavos: 54000, paidCentavos: 0, netCentavos: 0, bakit: '' },
-      { profileId: 'pia', shareCentavos: 51000, paidCentavos: 0, netCentavos: 0, bakit: '' },
-      { profileId: 'kat', shareCentavos: 61000, paidCentavos: 0, netCentavos: 0, bakit: '' },
+      {
+        profileId: 'bea',
+        shareCentavos: 42000,
+        paidCentavos: 42000 + 36000,
+        netCentavos: 0,
+        bakit: ''
+      },
+      {
+        profileId: 'migs',
+        shareCentavos: 54000,
+        paidCentavos: 0,
+        netCentavos: 0,
+        bakit: ''
+      },
+      {
+        profileId: 'pia',
+        shareCentavos: 51000,
+        paidCentavos: 0,
+        netCentavos: 0,
+        bakit: ''
+      },
+      {
+        profileId: 'kat',
+        shareCentavos: 61000,
+        paidCentavos: 0,
+        netCentavos: 0,
+        bakit: ''
+      }
     ]
     const balances = netBalances(shares)
     // bea: paid 78000, share 42000 → balance +36000 (others owe bea)
@@ -33,7 +57,7 @@ describe('minTransfers', () => {
     const result = minTransfers({ A: -10000, B: -5000, C: 15000 })
     const total = result.reduce((a, s) => a + s.amountCentavos, 0)
     expect(total).toBe(15000) // all debts cleared
-    expect(result.every((s) => s.toId === 'C')).toBe(true)
+    expect(result.every(s => s.toId === 'C')).toBe(true)
   })
 
   it('sum of all transfers clears all debts (balanced scenario)', () => {

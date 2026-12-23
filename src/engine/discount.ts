@@ -10,10 +10,12 @@ export function applySeniorPWD(shareCentavos: Centavo): Centavo {
 export function applyVoucher(
   shares: Record<string, Centavo>,
   voucherCentavos: Centavo,
-  targetId?: string | null,
+  targetId?: string | null
 ): Record<string, Centavo> {
   const ids = Object.keys(shares)
-  const result: Record<string, Centavo> = Object.fromEntries(ids.map((id) => [id, 0]))
+  const result: Record<string, Centavo> = Object.fromEntries(
+    ids.map(id => [id, 0])
+  )
 
   if (targetId && shares[targetId] !== undefined) {
     result[targetId] = Math.min(voucherCentavos, shares[targetId])

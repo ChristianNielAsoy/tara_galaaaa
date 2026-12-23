@@ -54,7 +54,7 @@ export function useProfile() {
   async function addHandle(
     method: PaymentHandle['method'],
     number: string,
-    isDefault: boolean,
+    isDefault: boolean
   ): Promise<boolean> {
     const authStore = useAuthStore()
     if (!authStore.user) return false
@@ -70,7 +70,7 @@ export function useProfile() {
       user_id: authStore.user.id,
       method,
       number: number.trim(),
-      is_default: isDefault,
+      is_default: isDefault
     })
 
     if (error) return false
@@ -108,7 +108,7 @@ export function useProfile() {
     return {
       ok: false,
       reason: d?.reason ?? 'rpc_error',
-      openSettlementCount: d?.open_settlement_count,
+      openSettlementCount: d?.open_settlement_count
     }
   }
 
@@ -120,6 +120,6 @@ export function useProfile() {
     addHandle,
     deleteHandle,
     exportMyData,
-    requestAccountDeletion,
+    requestAccountDeletion
   }
 }

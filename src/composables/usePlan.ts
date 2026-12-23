@@ -88,18 +88,24 @@ export function usePlan() {
       .order('date', { ascending: true })
     loading.value = false
 
-    days.value = (data ?? []).map((d) => ({
+    days.value = (data ?? []).map(d => ({
       id: d.id,
       trip_id: d.trip_id,
       date: d.date,
       label: d.label ?? null,
       sort: d.sort,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      slots: ((d.itinerary_slots as any[]) ?? []).sort((a: any, b: any) => a.sort - b.sort),
+      slots: ((d.itinerary_slots as any[]) ?? []).sort(
+        (a: any, b: any) => a.sort - b.sort
+      )
     }))
   }
 
-  async function addDay(tripId: string, date: string, label?: string): Promise<ItineraryDay | null> {
+  async function addDay(
+    tripId: string,
+    date: string,
+    label?: string
+  ): Promise<ItineraryDay | null> {
     const nextSort = days.value.length
     const { data, error } = await supabase
       .from('itinerary_days')
@@ -108,23 +114,36 @@ export function usePlan() {
       .single()
     if (error || !data) return null
 
-    const newDay: ItineraryDay = { ...data, label: data.label ?? null, slots: [] }
+    const newDay: ItineraryDay = {
+      ...data,
+      label: data.label ?? null,
+      slots: []
+    }
     days.value.push(newDay)
     return newDay
   }
 
-  async function updateDay(id: string, updates: Partial<Pick<ItineraryDay, 'label' | 'sort'>>): Promise<boolean> {
-    const { error } = await supabase.from('itinerary_days').update(updates).eq('id', id)
+  async function updateDay(
+    id: string,
+    updates: Partial<Pick<ItineraryDay, 'label' | 'sort'>>
+  ): Promise<boolean> {
+    const { error } = await supabase
+      .from('itinerary_days')
+      .update(updates)
+      .eq('id', id)
     if (!error) {
-      const day = days.value.find((d) => d.id === id)
+      const day = days.value.find(d => d.id === id)
       if (day) Object.assign(day, updates)
     }
     return !error
   }
 
   async function deleteDay(id: string): Promise<boolean> {
-    const { error } = await supabase.from('itinerary_days').delete().eq('id', id)
-    if (!error) days.value = days.value.filter((d) => d.id !== id)
+    const { error } = await supabase
+      .from('itinerary_days')
+      .delete()
+      .eq('id', id)
+    if (!error) days.value = days.value.filter(d => d.id !== id)
     return !error
   }
 
@@ -132,15 +151,23 @@ export function usePlan() {
 
   async function addSlot(
     dayId: string,
-    data: Pick<ItinerarySlot, 'title' | 'place_id' | 'arrival_time' | 'departure_time' | 'notes'>,
+    data: Pick<
+      ItinerarySlot,
+      'title' | 'place_id' | 'arrival_time' | 'departure_time' | 'notes'
+    >
   ): Promise<ItinerarySlot | null> {
     const authStore = useAuthStore()
-    const day = days.value.find((d) => d.id === dayId)
+    const day = days.value.find(d => d.id === dayId)
     const nextSort = day?.slots.length ?? 0
 
     const { data: row, error } = await supabase
       .from('itinerary_slots')
-      .insert({ day_id: dayId, ...data, sort: nextSort, created_by: authStore.user?.id ?? null })
+      .insert({
+        day_id: dayId,
+        ...data,
+        sort: nextSort,
+        created_by: authStore.user?.id ?? null
+      })
       .select()
       .single()
 
@@ -152,24 +179,46 @@ export function usePlan() {
 
   async function updateSlot(
     id: string,
-    updates: Partial<Pick<ItinerarySlot, 'title' | 'place_id' | 'arrival_time' | 'departure_time' | 'notes' | 'sort'>>,
+    updates: Partial<
+      Pick<
+        ItinerarySlot,
+        | 'title'
+        | 'place_id'
+        | 'arrival_time'
+        | 'departure_time'
+        | 'notes'
+        | 'sort'
+      >
+    >
   ): Promise<boolean> {
-    const { error } = await supabase.from('itinerary_slots').update(updates).eq('id', id)
+    const { error } = await supabase
+      .from('itinerary_slots')
+      .update(updates)
+      .eq('id', id)
     if (!error) {
       for (const day of days.value) {
-        const slot = day.slots.find((s) => s.id === id)
-        if (slot) { Object.assign(slot, updates); break }
+        const slot = day.slots.find(s => s.id === id)
+        if (slot) {
+          Object.assign(slot, updates)
+          break
+        }
       }
     }
     return !error
   }
 
   async function deleteSlot(id: string): Promise<boolean> {
-    const { error } = await supabase.from('itinerary_slots').delete().eq('id', id)
+    const { error } = await supabase
+      .from('itinerary_slots')
+      .delete()
+      .eq('id', id)
     if (!error) {
       for (const day of days.value) {
-        const idx = day.slots.findIndex((s) => s.id === id)
-        if (idx !== -1) { day.slots.splice(idx, 1); break }
+        const idx = day.slots.findIndex(s => s.id === id)
+        if (idx !== -1) {
+          day.slots.splice(idx, 1)
+          break
+        }
       }
     }
     return !error
@@ -180,7 +229,9 @@ export function usePlan() {
   async function listPlaces(tripId: string) {
     const { data } = await supabase
       .from('places')
-      .select('id, trip_id, name, lat, lng, osm_id, hours_verified, opens, closes, last_order')
+      .select(
+        'id, trip_id, name, lat, lng, osm_id, hours_verified, opens, closes, last_order'
+      )
       .eq('trip_id', tripId)
       .order('name', { ascending: true })
     places.value = (data ?? []) as TripPlace[]
@@ -188,7 +239,13 @@ export function usePlan() {
 
   async function addPlace(
     tripId: string,
-    place: Pick<TripPlace, 'name'> & Partial<Pick<TripPlace, 'lat' | 'lng' | 'osm_id' | 'opens' | 'closes' | 'last_order'>>,
+    place: Pick<TripPlace, 'name'> &
+      Partial<
+        Pick<
+          TripPlace,
+          'lat' | 'lng' | 'osm_id' | 'opens' | 'closes' | 'last_order'
+        >
+      >
   ): Promise<TripPlace | null> {
     const { data, error } = await supabase
       .from('places')
@@ -203,11 +260,16 @@ export function usePlan() {
 
   async function updatePlace(
     id: string,
-    updates: Partial<Pick<TripPlace, 'name' | 'opens' | 'closes' | 'last_order' | 'hours_verified'>>,
+    updates: Partial<
+      Pick<
+        TripPlace,
+        'name' | 'opens' | 'closes' | 'last_order' | 'hours_verified'
+      >
+    >
   ): Promise<boolean> {
     const { error } = await supabase.from('places').update(updates).eq('id', id)
     if (!error) {
-      const p = places.value.find((pl) => pl.id === id)
+      const p = places.value.find(pl => pl.id === id)
       if (p) Object.assign(p, updates)
     }
     return !error
@@ -228,7 +290,7 @@ export function usePlan() {
     tripId: string,
     title: string,
     assignedTo?: string,
-    dueDate?: string,
+    dueDate?: string
   ): Promise<TripTask | null> {
     const authStore = useAuthStore()
     const { data, error } = await supabase
@@ -238,7 +300,7 @@ export function usePlan() {
         title,
         assigned_to: assignedTo ?? null,
         due_date: dueDate ?? null,
-        created_by: authStore.user?.id ?? null,
+        created_by: authStore.user?.id ?? null
       })
       .select()
       .single()
@@ -254,7 +316,7 @@ export function usePlan() {
       .update({ is_done: isDone, updated_at: new Date().toISOString() })
       .eq('id', id)
     if (!error) {
-      const task = tasks.value.find((t) => t.id === id)
+      const task = tasks.value.find(t => t.id === id)
       if (task) task.is_done = isDone
     }
     return !error
@@ -262,7 +324,7 @@ export function usePlan() {
 
   async function deleteTask(id: string): Promise<boolean> {
     const { error } = await supabase.from('trip_tasks').delete().eq('id', id)
-    if (!error) tasks.value = tasks.value.filter((t) => t.id !== id)
+    if (!error) tasks.value = tasks.value.filter(t => t.id !== id)
     return !error
   }
 
@@ -293,7 +355,7 @@ export function usePlan() {
     label: string,
     targetCentavos: number,
     perPersonCentavos?: number,
-    deadline?: string,
+    deadline?: string
   ): Promise<Ambagan | null> {
     const authStore = useAuthStore()
     const { data, error } = await supabase
@@ -304,7 +366,7 @@ export function usePlan() {
         target_centavos: targetCentavos,
         per_person_centavos: perPersonCentavos ?? null,
         deadline: deadline ?? null,
-        created_by: authStore.user?.id ?? null,
+        created_by: authStore.user?.id ?? null
       })
       .select()
       .single()
@@ -317,7 +379,7 @@ export function usePlan() {
     ambaganId: string,
     profileId: string,
     amountCentavos: number,
-    note?: string,
+    note?: string
   ): Promise<boolean> {
     const { data, error } = await supabase
       .from('ambagan_contributions')
@@ -325,7 +387,7 @@ export function usePlan() {
         ambagan_id: ambaganId,
         profile_id: profileId,
         amount_centavos: amountCentavos,
-        note: note ?? null,
+        note: note ?? null
       })
       .select()
       .single()
@@ -333,15 +395,21 @@ export function usePlan() {
     return !error
   }
 
-  async function confirmContribution(id: string, confirmedBy: string): Promise<boolean> {
+  async function confirmContribution(
+    id: string,
+    confirmedBy: string
+  ): Promise<boolean> {
     const now = new Date().toISOString()
     const { error } = await supabase
       .from('ambagan_contributions')
       .update({ confirmed_by: confirmedBy, confirmed_at: now })
       .eq('id', id)
     if (!error) {
-      const c = contributions.value.find((c) => c.id === id)
-      if (c) { c.confirmed_by = confirmedBy; c.confirmed_at = now }
+      const c = contributions.value.find(c => c.id === id)
+      if (c) {
+        c.confirmed_by = confirmedBy
+        c.confirmed_at = now
+      }
     }
     return !error
   }
@@ -370,6 +438,6 @@ export function usePlan() {
     loadAmbagan,
     createAmbagan,
     addContribution,
-    confirmContribution,
+    confirmContribution
   }
 }

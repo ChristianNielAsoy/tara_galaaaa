@@ -18,7 +18,7 @@ rules behind it are enforced in code.
 ## 2. What we do **not** collect
 
 - **No payment credentials.** We never store card numbers, bank PINs, passwords,
-  OTPs, or anything that could move money. Gala only records *who paid what*.
+  OTPs, or anything that could move money. Gala only records _who paid what_.
   All actual transfers happen outside the app (GCash, Maya, bank, cash).
 - **No tracking cookies, no analytics SDKs by default.** No Facebook Pixel,
   no Google Analytics, no Mixpanel.

@@ -10,7 +10,7 @@ export function compareSkips(
   line: BillLine,
   treaterId: string,
   jowaId: string,
-  partnerId?: string,
+  partnerId?: string
 ): CompareSkipsResult {
   const total = line.amountCentavos
   const all = line.participants
@@ -24,7 +24,7 @@ export function compareSkips(
 
   // skipJowa: jowa excluded, their share spread to others (or to partner)
   const skipJowa: Record<string, Centavo> = {}
-  const withoutJowa = all.filter((id) => id !== jowaId)
+  const withoutJowa = all.filter(id => id !== jowaId)
   if (partnerId && withoutJowa.includes(partnerId)) {
     // Partner mode: everyone (except jowa) pays equal shares, then jowa's
     // equal-split share is added to partner's amount

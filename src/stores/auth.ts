@@ -24,7 +24,9 @@ export const useAuthStore = defineStore('auth', () => {
 
   // Trigger auto-creates profile with display_name='User'; until changed, setup is needed
   const needsSetup = computed(
-    () => !!session.value && (!profile.value || profile.value.display_name === 'User'),
+    () =>
+      !!session.value &&
+      (!profile.value || profile.value.display_name === 'User')
   )
 
   async function loadProfile() {
@@ -65,5 +67,14 @@ export const useAuthStore = defineStore('auth', () => {
     profile.value = null
   }
 
-  return { session, user, profile, loading, needsSetup, init, loadProfile, signOut }
+  return {
+    session,
+    user,
+    profile,
+    loading,
+    needsSetup,
+    init,
+    loadProfile,
+    signOut
+  }
 })

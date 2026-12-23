@@ -13,16 +13,22 @@
       </button>
     </div>
 
-    <p v-if="loading && rides.length === 0" class="plan-empty">{{ t('rides.loading') }}</p>
+    <p v-if="loading && rides.length === 0" class="plan-empty">{{
+      t('rides.loading')
+    }}</p>
     <p v-else-if="error" class="plan-error" role="alert">{{ error }}</p>
-    <p v-else-if="rides.length === 0" class="plan-empty">{{ t('rides.empty') }}</p>
+    <p v-else-if="rides.length === 0" class="plan-empty">{{
+      t('rides.empty')
+    }}</p>
 
     <ul v-else role="list" class="rides-list">
       <li v-for="ride in rides" :key="ride.id" class="ride-card">
         <div class="ride-card__head">
           <div class="ride-card__text">
             <span class="ride-card__label">
-              <span class="ms ms--sm ride-card__icon" aria-hidden="true">directions_car</span>
+              <span class="ms ms--sm ride-card__icon" aria-hidden="true"
+                >directions_car</span
+              >
               {{ ride.label }}
             </span>
             <span v-if="ride.departure_time" class="ride-card__time">
@@ -32,9 +38,16 @@
           <span
             v-if="ride.capacity != null"
             class="ride-card__cap"
-            :class="{ 'ride-card__cap--full': ride.assignments.length >= ride.capacity }"
+            :class="{
+              'ride-card__cap--full': ride.assignments.length >= ride.capacity
+            }"
           >
-            {{ t('rides.passengers', { n: ride.assignments.length, cap: ride.capacity }) }}
+            {{
+              t('rides.passengers', {
+                n: ride.assignments.length,
+                cap: ride.capacity
+              })
+            }}
           </span>
           <span v-else class="ride-card__cap">
             {{ t('rides.nPassengers', { n: ride.assignments.length }) }}
@@ -58,14 +71,20 @@
         <p v-if="ride.notes" class="ride-card__notes">{{ ride.notes }}</p>
 
         <!-- Passengers -->
-        <ul v-if="ride.assignments.length > 0" role="list" class="ride-card__assigns">
+        <ul
+          v-if="ride.assignments.length > 0"
+          role="list"
+          class="ride-card__assigns"
+        >
           <li
             v-for="a in ride.assignments"
             :key="a.profile_id"
             class="ride-assign"
           >
             <MemberAvatar :name="a.display_name" size="sm" />
-            <span class="ride-assign__name">{{ memberDisplay(a.profile_id, a.display_name) }}</span>
+            <span class="ride-assign__name">{{
+              memberDisplay(a.profile_id, a.display_name)
+            }}</span>
             <button
               type="button"
               class="ride-assign__remove"
@@ -80,7 +99,11 @@
         <!-- Add-passenger chips -->
         <div v-if="availableFor(ride).length > 0" class="ride-card__pick">
           <span class="ride-card__pick-label">{{ t('rides.assign') }}</span>
-          <div class="ride-card__pick-chips" role="group" :aria-label="t('rides.pickAria')">
+          <div
+            class="ride-card__pick-chips"
+            role="group"
+            :aria-label="t('rides.pickAria')"
+          >
             <button
               v-for="m in availableFor(ride)"
               :key="m.profile_id"
@@ -96,7 +119,10 @@
     </ul>
 
     <!-- Unassigned pool -->
-    <div v-if="unassigned.length > 0 && rides.length > 0" class="ride-unassigned">
+    <div
+      v-if="unassigned.length > 0 && rides.length > 0"
+      class="ride-unassigned"
+    >
       <span class="ride-unassigned__label">
         {{ t('rides.unassignedN', { n: unassigned.length }) }}
       </span>
@@ -108,12 +134,14 @@
     </div>
 
     <!-- Add Ride dialog -->
-    <q-dialog v-model="showAdd" position="bottom">
+    <q-dialog v-model="showAdd">
       <div class="plan-sheet" role="dialog" :aria-label="t('rides.add')">
         <div class="plan-sheet__handle" aria-hidden="true" />
         <h2 class="plan-sheet__heading">{{ t('rides.add') }}</h2>
 
-        <label class="plan-label" for="ride-label">{{ t('rides.labelField') }}</label>
+        <label class="plan-label" for="ride-label">{{
+          t('rides.labelField')
+        }}</label>
         <input
           id="ride-label"
           v-model="form.label"
@@ -123,12 +151,10 @@
           maxlength="80"
         />
 
-        <label class="plan-label" for="ride-driver">{{ t('rides.driverField') }}</label>
-        <select
-          id="ride-driver"
-          v-model="form.driverId"
-          class="plan-select"
-        >
+        <label class="plan-label" for="ride-driver">{{
+          t('rides.driverField')
+        }}</label>
+        <select id="ride-driver" v-model="form.driverId" class="plan-select">
           <option value="">{{ t('rides.driverNone') }}</option>
           <option
             v-for="m in members"
@@ -139,7 +165,9 @@
           </option>
         </select>
 
-        <label class="plan-label" for="ride-cap">{{ t('rides.capacity') }}</label>
+        <label class="plan-label" for="ride-cap">{{
+          t('rides.capacity')
+        }}</label>
         <input
           id="ride-cap"
           v-model.number="form.capacity"
@@ -151,7 +179,9 @@
           :placeholder="t('rides.capacityPlaceholder')"
         />
 
-        <label class="plan-label" for="ride-time">{{ t('rides.departure') }}</label>
+        <label class="plan-label" for="ride-time">{{
+          t('rides.departure')
+        }}</label>
         <input
           id="ride-time"
           v-model="form.departureTime"
@@ -159,7 +189,9 @@
           class="plan-input"
         />
 
-        <label class="plan-label" for="ride-notes">{{ t('rides.notes') }}</label>
+        <label class="plan-label" for="ride-notes">{{
+          t('rides.notes')
+        }}</label>
         <input
           id="ride-notes"
           v-model="form.notes"
@@ -180,7 +212,11 @@
           >
             {{ saving ? '…' : t('rides.add') }}
           </button>
-          <button type="button" class="gala-btn gala-btn--ghost" @click="showAdd = false">
+          <button
+            type="button"
+            class="gala-btn gala-btn--ghost"
+            @click="showAdd = false"
+          >
             {{ t('common.close') }}
           </button>
         </div>
@@ -204,9 +240,15 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const {
-  rides, loading, error,
-  listRides, addRide, deleteRide,
-  assignPassenger, unassignPassenger, unassignedMembers,
+  rides,
+  loading,
+  error,
+  listRides,
+  addRide,
+  deleteRide,
+  assignPassenger,
+  unassignPassenger,
+  unassignedMembers
 } = useRides()
 
 const showAdd = ref(false)
@@ -218,11 +260,11 @@ const form = reactive({
   driverId: '' as string,
   capacity: 0,
   departureTime: '',
-  notes: '',
+  notes: ''
 })
 
 function nameFor(id: string): string {
-  return props.members.find((m) => m.profile_id === id)?.display_name ?? '?'
+  return props.members.find(m => m.profile_id === id)?.display_name ?? '?'
 }
 
 function memberDisplay(id: string, fallback: string): string {
@@ -231,7 +273,9 @@ function memberDisplay(id: string, fallback: string): string {
 }
 
 function driverName(ride: TripRide): string {
-  const name = ride.driver_name || (ride.driver_profile_id ? nameFor(ride.driver_profile_id) : '')
+  const name =
+    ride.driver_name ||
+    (ride.driver_profile_id ? nameFor(ride.driver_profile_id) : '')
   return name || t('rides.driverNone')
 }
 
@@ -241,12 +285,12 @@ function formatTime(t2: string): string {
 }
 
 function availableFor(ride: TripRide): Member[] {
-  const in1 = new Set(ride.assignments.map((a) => a.profile_id))
-  return props.members.filter((m) => !in1.has(m.profile_id))
+  const in1 = new Set(ride.assignments.map(a => a.profile_id))
+  return props.members.filter(m => !in1.has(m.profile_id))
 }
 
 const unassigned = computed(() =>
-  unassignedMembers(props.members.map((m) => m.profile_id)),
+  unassignedMembers(props.members.map(m => m.profile_id))
 )
 
 function openAdd() {
@@ -268,15 +312,18 @@ async function doAdd() {
     capacity: form.capacity > 0 ? form.capacity : null,
     departureTime: form.departureTime || null,
     notes: form.notes.trim() || null,
-    sortOrder: rides.value.length,
+    sortOrder: rides.value.length
   })
   saving.value = false
-  if (!ride) { saveError.value = t('rides.saveError'); return }
+  if (!ride) {
+    saveError.value = t('rides.saveError')
+    return
+  }
   showAdd.value = false
 }
 
 async function confirmDelete(id: string) {
-  const ride = rides.value.find((r) => r.id === id)
+  const ride = rides.value.find(r => r.id === id)
   if (!ride) return
   if (!window.confirm(t('rides.removeConfirm', { label: ride.label }))) return
   await deleteRide(id)
@@ -290,7 +337,9 @@ async function doUnassign(rideId: string, profileId: string) {
   await unassignPassenger(rideId, profileId)
 }
 
-onMounted(() => { void listRides(props.tripId) })
+onMounted(() => {
+  void listRides(props.tripId)
+})
 </script>
 
 <style scoped lang="scss">
@@ -318,7 +367,10 @@ onMounted(() => { void listRides(props.tripId) })
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .rides-list {
@@ -360,7 +412,9 @@ onMounted(() => { void listRides(props.tripId) })
   font-weight: 600;
   color: var(--gala-tinta);
 }
-.ride-card__icon { color: var(--gala-dagat); }
+.ride-card__icon {
+  color: var(--gala-dagat);
+}
 .ride-card__time {
   font-size: 0.75rem;
   color: var(--gala-muted);
@@ -391,8 +445,14 @@ onMounted(() => { void listRides(props.tripId) })
   align-items: center;
   justify-content: center;
 
-  &:hover { color: var(--gala-danger-text); background: var(--gala-papel); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:hover {
+    color: var(--gala-danger-text);
+    background: var(--gala-papel);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .ride-driver {
@@ -407,7 +467,9 @@ onMounted(() => { void listRides(props.tripId) })
   border-radius: 99px;
   font-weight: 600;
 
-  .ms { color: var(--gala-tinta); }
+  .ms {
+    color: var(--gala-tinta);
+  }
 }
 
 .ride-card__notes {
@@ -447,8 +509,14 @@ onMounted(() => { void listRides(props.tripId) })
   color: var(--gala-muted);
   border-radius: 50%;
 
-  &:hover { color: var(--gala-danger-text); background: var(--gala-papel); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:hover {
+    color: var(--gala-danger-text);
+    background: var(--gala-papel);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .ride-card__pick {
@@ -481,8 +549,14 @@ onMounted(() => { void listRides(props.tripId) })
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:hover { border-color: var(--gala-tinta); color: var(--gala-tinta); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:hover {
+    border-color: var(--gala-tinta);
+    color: var(--gala-tinta);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .ride-unassigned {

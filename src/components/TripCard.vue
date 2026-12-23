@@ -7,12 +7,18 @@
         {{ trip.destination }}
       </p>
       <p class="trip-card__stage">
-        <span class="trip-card__stage-dot" :class="`trip-card__stage-dot--${trip.stage}`" />
+        <span
+          class="trip-card__stage-dot"
+          :class="`trip-card__stage-dot--${trip.stage}`"
+        />
         {{ t(`trip.stage.${trip.stage}`) }}
       </p>
     </div>
     <div class="trip-card__right">
-      <div class="trip-card__avatars" :aria-label="`${trip.trip_members.length} members`">
+      <div
+        class="trip-card__avatars"
+        :aria-label="`${trip.trip_members.length} members`"
+      >
         <MemberAvatar
           v-for="m in visibleMembers"
           :key="m.profile_id"
@@ -20,11 +26,17 @@
           size="sm"
           class="trip-card__avatar"
         />
-        <span v-if="overflowCount > 0" class="trip-card__overflow" aria-hidden="true">
+        <span
+          v-if="overflowCount > 0"
+          class="trip-card__overflow"
+          aria-hidden="true"
+        >
           +{{ overflowCount }}
         </span>
       </div>
-      <span class="ms trip-card__chevron" aria-hidden="true">chevron_right</span>
+      <span class="ms trip-card__chevron" aria-hidden="true"
+        >chevron_right</span
+      >
     </div>
   </router-link>
 </template>
@@ -39,8 +51,12 @@ const props = defineProps<{ trip: Trip }>()
 const { t } = useI18n()
 
 const MAX_AVATARS = 3
-const visibleMembers = computed(() => props.trip.trip_members.slice(0, MAX_AVATARS))
-const overflowCount = computed(() => Math.max(0, props.trip.trip_members.length - MAX_AVATARS))
+const visibleMembers = computed(() =>
+  props.trip.trip_members.slice(0, MAX_AVATARS)
+)
+const overflowCount = computed(() =>
+  Math.max(0, props.trip.trip_members.length - MAX_AVATARS)
+)
 </script>
 
 <style scoped lang="scss">
@@ -57,7 +73,9 @@ const overflowCount = computed(() => Math.max(0, props.trip.trip_members.length 
   transition: background 0.12s;
   -webkit-tap-highlight-color: transparent;
 
-  &:active { background: var(--gala-card-border); }
+  &:active {
+    background: var(--gala-card-border);
+  }
 }
 
 .trip-card__body {
@@ -90,7 +108,9 @@ const overflowCount = computed(() => Math.max(0, props.trip.trip_members.length 
   overflow: hidden;
   text-overflow: ellipsis;
 
-  .ms { font-size: 14px !important; }
+  .ms {
+    font-size: 14px !important;
+  }
 }
 
 .trip-card__stage {
@@ -109,12 +129,24 @@ const overflowCount = computed(() => Math.max(0, props.trip.trip_members.length 
   flex-shrink: 0;
   background: var(--gala-card-border);
 
-  &--decide  { background: var(--gala-muted); }
-  &--plan    { background: var(--gala-dagat); }
-  &--collect { background: var(--gala-araw); }
-  &--go      { background: var(--gala-dahon); }
-  &--settle  { background: var(--gala-jeep); }
-  &--recap   { background: var(--gala-dahon-text); }
+  &--decide {
+    background: var(--gala-muted);
+  }
+  &--plan {
+    background: var(--gala-dagat);
+  }
+  &--collect {
+    background: var(--gala-araw);
+  }
+  &--go {
+    background: var(--gala-dahon);
+  }
+  &--settle {
+    background: var(--gala-jeep);
+  }
+  &--recap {
+    background: var(--gala-dahon-text);
+  }
 }
 
 .trip-card__right {
@@ -131,7 +163,9 @@ const overflowCount = computed(() => Math.max(0, props.trip.trip_members.length 
 
 .trip-card__avatar {
   margin-left: -8px;
-  &:first-child { margin-left: 0; }
+  &:first-child {
+    margin-left: 0;
+  }
 }
 
 .trip-card__overflow {

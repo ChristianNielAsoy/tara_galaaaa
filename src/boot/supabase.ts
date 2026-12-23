@@ -16,8 +16,8 @@ export default defineBoot(() => {
         storageKey: 'gala-auth',
         persistSession: true,
         detectSessionInUrl: true,
-        flowType: 'pkce',
-      },
-    },
+        flowType: 'pkce'
+      }
+    }
   )
 })

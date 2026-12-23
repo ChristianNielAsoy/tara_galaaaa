@@ -9,22 +9,17 @@
     role="alert"
     :aria-label="t('errorBoundary.title')"
   >
-    <span class="ms ms--lg eb-page__icon" aria-hidden="true">error_outline</span>
+    <span class="ms ms--lg eb-page__icon" aria-hidden="true"
+      >error_outline</span
+    >
     <h1 class="eb-page__title">{{ t('errorBoundary.title') }}</h1>
     <p class="eb-page__body">{{ t('errorBoundary.body') }}</p>
 
     <div class="eb-page__actions">
-      <button
-        type="button"
-        class="gala-btn gala-btn--primary"
-        @click="retry"
-      >
+      <button type="button" class="gala-btn gala-btn--primary" @click="retry">
         {{ t('errorBoundary.retry') }}
       </button>
-      <a
-        class="gala-btn gala-btn--outline"
-        :href="reportHref"
-      >
+      <a class="gala-btn gala-btn--outline" :href="reportHref">
         {{ t('errorBoundary.report') }}
       </a>
     </div>
@@ -55,19 +50,23 @@ const errorText = computed(() => {
   const e = lastError.value
   if (!e) return ''
   if (e instanceof Error) return `${e.name}: ${e.message}\n${e.stack ?? ''}`
-  try { return JSON.stringify(e, null, 2) } catch { return String(e) }
+  try {
+    return JSON.stringify(e, null, 2)
+  } catch {
+    return String(e)
+  }
 })
 
 const reportHref = computed(() => {
   // Best-effort mailto. A real Sentry/GlitchTip link slots in here once 7c decides.
   const subject = encodeURIComponent('Gala — error report')
   const body = encodeURIComponent(
-    `Path: ${window.location.pathname}\n\nWhat happened:\n\n\n---\n${errorText.value.slice(0, 1500)}`,
+    `Path: ${window.location.pathname}\n\nWhat happened:\n\n\n---\n${errorText.value.slice(0, 1500)}`
   )
   return `mailto:support@gala.ph?subject=${subject}&body=${body}`
 })
 
-onErrorCaptured((err) => {
+onErrorCaptured(err => {
   caught.value = true
   lastError.value = err
   // Always log so the stack reaches the browser console / Sentry once wired.
@@ -96,7 +95,10 @@ async function retry() {
   background: var(--gala-papel);
   color: var(--gala-tinta);
 
-  &__icon { color: var(--gala-jeep); font-size: 56px !important; }
+  &__icon {
+    color: var(--gala-jeep);
+    font-size: 56px !important;
+  }
 
   &__title {
     font-family: var(--gala-font-title);
@@ -121,7 +123,13 @@ async function retry() {
     max-width: 300px;
     margin-top: 8px;
 
-    .gala-btn { min-height: 48px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    .gala-btn {
+      min-height: 48px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
   }
 
   &__details {

@@ -1,43 +1,38 @@
 <template>
-  <q-layout view="lHh lpr lFf">
+  <q-layout
+    view="lHh lpr lFf"
+    class="trip-shell"
+    :class="{
+      'trip-shell--rail': showRail,
+      'trip-shell--rail-collapsed': showRail && railCollapsed
+    }"
+  >
+    <!-- Phase 8c: desktop vertical nav rail. CSS hides under 1024px. -->
+    <NavRail
+      v-if="showRail"
+      :leading="railLeading"
+      :trailing="railTrailing"
+      :add-label="t('nav.add')"
+      :aria-label="t('nav.trip')"
+      :collapse-label="t('nav.railCollapse')"
+      :expand-label="t('nav.railExpand')"
+      :collapsed="railCollapsed"
+      @add="openAddExpense"
+      @toggle-collapsed="toggleRail"
+    />
+
     <q-page-container>
       <router-view />
     </q-page-container>
 
-    <q-footer :style="{ padding: 0, border: 'none' }">
-      <nav class="gala-tab-bar" :aria-label="t('nav.trip')">
-        <router-link :to="`/trip/${tripId}/byahe`" class="gala-tab" :aria-label="t('nav.trip')">
-          <span class="ms" aria-hidden="true">luggage</span>
-          <span class="gala-tab-label">{{ t('nav.trip') }}</span>
-        </router-link>
-
-        <router-link :to="`/trip/${tripId}/pera`" class="gala-tab" :aria-label="t('nav.pera')">
-          <span class="ms" aria-hidden="true">payments</span>
-          <span class="gala-tab-label">{{ t('nav.pera') }}</span>
-        </router-link>
-
-        <button
-          class="gala-tab-add gala-tab-add--trip"
-          type="button"
-          :aria-label="t('nav.add')"
-          @click="openAddExpense"
-        >
-          <span class="ms ms--lg" aria-hidden="true">add</span>
-        </button>
-
-        <router-link :to="`/trip/${tripId}/chat`" class="gala-tab gala-tab--with-badge" :aria-label="chatAriaLabel">
-          <span class="ms" aria-hidden="true">forum</span>
-          <span v-if="unreadCount > 0" class="gala-tab-badge" aria-hidden="true">
-            {{ unreadCount > 99 ? '99+' : unreadCount }}
-          </span>
-          <span class="gala-tab-label">{{ t('nav.chat') }}</span>
-        </router-link>
-
-        <router-link :to="`/trip/${tripId}/mapa`" class="gala-tab" :aria-label="t('nav.mapa')">
-          <span class="ms" aria-hidden="true">map</span>
-          <span class="gala-tab-label">{{ t('nav.mapa') }}</span>
-        </router-link>
-      </nav>
+    <!-- Bottom tabs — labelled nav (nav.landmark.trip), aria-current on
+         the current tab. Hidden at ≥1024px where the NavRail takes over. -->
+    <q-footer :style="{ padding: 0, border: 'none' }" class="trip-bottom-bar">
+      <TripTabs
+        :trip-id="tripId"
+        :unread-count="unreadCount"
+        @add="openAddExpense"
+      />
     </q-footer>
   </q-layout>
 </template>
@@ -47,6 +42,8 @@ import { computed, provide, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useChat } from '@/composables/useChat'
+import NavRail, { type NavRailItem } from '@/components/NavRail.vue'
+import TripTabs from '@/components/TripTabs.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -56,7 +53,9 @@ const tripId = computed(() => route.params['id'] as string)
 
 // Provide a trigger so PeraPage (or any child) can expose its "open add sheet" handler
 const openAddSheetFn = ref<(() => void) | null>(null)
-provide('registerOpenAddExpense', (fn: () => void) => { openAddSheetFn.value = fn })
+provide('registerOpenAddExpense', (fn: () => void) => {
+  openAddSheetFn.value = fn
+})
 
 function openAddExpense() {
   if (openAddSheetFn.value) {
@@ -71,13 +70,8 @@ function openAddExpense() {
 // Peek at chat for the current trip from the layout so the tab badge is live
 // even when the user is on Trip / Pera / Mapa. ChatPage shares the same
 // composable instance and will refresh when the user actually enters the tab.
+// TripTabs owns the aria-label interpolation now; here we just source the ref.
 const { unreadCount, listMessages, subscribe, unsubscribe } = useChat()
-
-const chatAriaLabel = computed(() =>
-  unreadCount.value > 0
-    ? t('chat.unreadAria', { base: t('nav.chat'), n: unreadCount.value })
-    : t('nav.chat'),
-)
 
 onMounted(async () => {
   if (!tripId.value) return
@@ -93,34 +87,89 @@ watch(tripId, async (newId, oldId) => {
   await subscribe(newId)
 })
 
-onBeforeUnmount(() => { unsubscribe() })
+onBeforeUnmount(() => {
+  unsubscribe()
+  mq?.removeEventListener('change', syncRail)
+})
+
+// ── 8c: Desktop nav rail ──────────────────────────────────────────────────
+const RAIL_KEY = 'gala:navRailCollapsed'
+const DESKTOP_MQ = '(min-width: 1024px)'
+
+const showRail = ref(false)
+const railCollapsed = ref(
+  typeof localStorage !== 'undefined' && localStorage.getItem(RAIL_KEY) === '1'
+)
+let mq: MediaQueryList | null = null
+
+function syncRail(e?: MediaQueryListEvent | MediaQueryList) {
+  showRail.value = !!e?.matches
+}
+function toggleRail() {
+  railCollapsed.value = !railCollapsed.value
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem(RAIL_KEY, railCollapsed.value ? '1' : '0')
+  }
+}
+
+const railLeading = computed<NavRailItem[]>(() => [
+  {
+    key: 'trip',
+    to: `/trip/${tripId.value}/byahe`,
+    icon: 'luggage',
+    label: t('nav.trip')
+  },
+  {
+    key: 'pera',
+    to: `/trip/${tripId.value}/pera`,
+    icon: 'payments',
+    label: t('nav.pera')
+  }
+])
+const railTrailing = computed<NavRailItem[]>(() => [
+  {
+    key: 'chat',
+    to: `/trip/${tripId.value}/chat`,
+    icon: 'forum',
+    label: t('nav.chat'),
+    badge: unreadCount.value
+  },
+  {
+    key: 'mapa',
+    to: `/trip/${tripId.value}/mapa`,
+    icon: 'map',
+    label: t('nav.mapa')
+  }
+])
+
+onMounted(() => {
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    mq = window.matchMedia(DESKTOP_MQ)
+    syncRail(mq)
+    mq.addEventListener('change', syncRail)
+  }
+})
 </script>
 
 <style scoped lang="scss">
-// Unread badge on the Chat tab. .gala-tab provides the vertical stack already;
-// the badge pins to the top-right of the icon.
-.gala-tab--with-badge {
-  position: relative;
+// ── 8c: Desktop nav rail scaffolding ────────────────────────────────────
+@media (min-width: 1024px) {
+  .trip-shell :deep(.q-page-container) {
+    padding-left: var(--gala-nav-rail-w);
+    transition: padding-left 0.18s ease;
+  }
+  .trip-shell--rail-collapsed :deep(.q-page-container) {
+    padding-left: var(--gala-nav-rail-collapsed-w);
+  }
+  .trip-bottom-bar {
+    display: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trip-shell :deep(.q-page-container) {
+    transition: none;
+  }
 }
 
-.gala-tab-badge {
-  position: absolute;
-  top: 2px;
-  left: calc(50% + 6px);
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: 99px;
-  background: var(--gala-jeep);
-  color: #fff;
-  font-family: var(--gala-font-ui);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 0 0 2px var(--gala-papel);
-  pointer-events: none;
-  line-height: 1;
-}
+// Unread badge styling now lives inside TripTabs.vue (scoped there).
 </style>

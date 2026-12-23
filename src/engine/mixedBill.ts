@@ -8,7 +8,9 @@ import { applyProportional } from './serviceCharge'
 import { applySeniorPWD, applyVoucher } from './discount'
 import { bakit } from './explain'
 
-function splitLine(line: BillLine): Record<string, { share: Centavo; paid: Centavo }> {
+function splitLine(
+  line: BillLine
+): Record<string, { share: Centavo; paid: Centavo }> {
   const result: Record<string, { share: Centavo; paid: Centavo }> = {}
   for (const id of line.participants) result[id] = { share: 0, paid: 0 }
 
@@ -22,13 +24,16 @@ function splitLine(line: BillLine): Record<string, { share: Centavo; paid: Centa
     case 'own': {
       // customShares holds assigned centavos per person
       for (const [id, cents] of Object.entries(line.customShares ?? {})) {
-        if (result[id] !== undefined) result[id] = { share: cents as Centavo, paid: 0 }
+        if (result[id] !== undefined)
+          result[id] = { share: cents as Centavo, paid: 0 }
       }
       break
     }
 
     case 'equal': {
-      const active = line.participants.filter((id) => !(line.skipIds ?? []).includes(id))
+      const active = line.participants.filter(
+        id => !(line.skipIds ?? []).includes(id)
+      )
       const shares = splitEqual(line.amountCentavos, active)
       for (const [id, share] of Object.entries(shares)) {
         if (result[id] !== undefined) result[id] = { share, paid: 0 }
@@ -38,14 +43,16 @@ function splitLine(line: BillLine): Record<string, { share: Centavo; paid: Centa
 
     case 'custom': {
       for (const [id, share] of Object.entries(line.customShares ?? {})) {
-        if (result[id] !== undefined) result[id] = { share: share as Centavo, paid: 0 }
+        if (result[id] !== undefined)
+          result[id] = { share: share as Centavo, paid: 0 }
       }
       break
     }
 
     case 'shares': {
       const weights: Record<string, number> = {}
-      for (const id of line.participants) weights[id] = (line.customShares?.[id] as number) ?? 1
+      for (const id of line.participants)
+        weights[id] = (line.customShares?.[id] as number) ?? 1
       const shares = splitWeighted(line.amountCentavos, weights)
       for (const [id, share] of Object.entries(shares)) {
         if (result[id] !== undefined) result[id] = { share, paid: 0 }
@@ -94,7 +101,9 @@ export function splitMixedBill(bill: MixedBill): PersonShare[] {
   for (const [id, v] of Object.entries(shareMap)) subtotals[id] = v.share
 
   const extraCharge =
-    (bill.serviceChargeCentavos ?? 0) + (bill.taxCentavos ?? 0) + (bill.tipCentavos ?? 0)
+    (bill.serviceChargeCentavos ?? 0) +
+    (bill.taxCentavos ?? 0) +
+    (bill.tipCentavos ?? 0)
   if (extraCharge > 0) {
     const scShares = applyProportional(extraCharge, subtotals)
     for (const [id, extra] of Object.entries(scShares)) {
@@ -114,7 +123,11 @@ export function splitMixedBill(bill: MixedBill): PersonShare[] {
   if (bill.voucherCentavos && bill.voucherCentavos > 0) {
     const currentShares: Record<string, Centavo> = {}
     for (const [id, v] of Object.entries(shareMap)) currentShares[id] = v.share
-    const discounts = applyVoucher(currentShares, bill.voucherCentavos, bill.voucherTargetId)
+    const discounts = applyVoucher(
+      currentShares,
+      bill.voucherCentavos,
+      bill.voucherTargetId
+    )
     for (const [id, disc] of Object.entries(discounts)) {
       if (shareMap[id]) shareMap[id]!.share -= disc
     }
@@ -122,12 +135,16 @@ export function splitMixedBill(bill: MixedBill): PersonShare[] {
 
   // Phase 5: rounding
   if (bill.roundingRule !== 'none') {
-    const roundFn = bill.roundingRule === '5peso'
-      ? (c: Centavo) => Math.round(c / 500) * 500
-      : (c: Centavo) => Math.round(c / 100) * 100
+    const roundFn =
+      bill.roundingRule === '5peso'
+        ? (c: Centavo) => Math.round(c / 500) * 500
+        : (c: Centavo) => Math.round(c / 100) * 100
 
     // Save total before rounding so absorber can close the gap exactly
-    const preRoundTotal = Object.values(shareMap).reduce((a, v) => a + v.share, 0) as Centavo
+    const preRoundTotal = Object.values(shareMap).reduce(
+      (a, v) => a + v.share,
+      0
+    ) as Centavo
 
     let sumOthers = 0
     for (const id of bill.allParticipants) {
@@ -140,19 +157,20 @@ export function splitMixedBill(bill: MixedBill): PersonShare[] {
 
     // Absorber gets the remainder — total is always exactly preserved
     if (shareMap[bill.roundingAbsorberId]) {
-      shareMap[bill.roundingAbsorberId]!.share = (preRoundTotal - sumOthers) as Centavo
+      shareMap[bill.roundingAbsorberId]!.share = (preRoundTotal -
+        sumOthers) as Centavo
     }
   }
 
   // Build result
-  return bill.allParticipants.map((id) => {
+  return bill.allParticipants.map(id => {
     const v = shareMap[id] ?? { share: 0, paid: 0 }
     return {
       profileId: id,
       shareCentavos: v.share,
       paidCentavos: v.paid,
       netCentavos: v.share - v.paid,
-      bakit: '', // callers build explanations via explain.ts per line
+      bakit: '' // callers build explanations via explain.ts per line
     }
   })
 }

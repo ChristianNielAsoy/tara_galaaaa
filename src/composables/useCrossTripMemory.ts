@@ -15,23 +15,35 @@ export interface YearlyRollup {
 export interface OpenBalance {
   from_id: string
   to_id: string
-  net_centavos: number    // positive → `from_id` owes `to_id`; negative → other way
+  net_centavos: number // positive → `from_id` owes `to_id`; negative → other way
   settlement_count: number
   oldest_created_at: string | null
 }
 
 export interface TripAwards {
-  biggest_planner: { profile_id: string; display_name: string; slot_count: number } | null
-  umaabsent:       { profile_id: string; display_name: string; checkin_rate: number } | null
-  alalay:          { profile_id: string; display_name: string; abono_count: number } | null
+  biggest_planner: {
+    profile_id: string
+    display_name: string
+    slot_count: number
+  } | null
+  umaabsent: {
+    profile_id: string
+    display_name: string
+    checkin_rate: number
+  } | null
+  alalay: {
+    profile_id: string
+    display_name: string
+    abono_count: number
+  } | null
 }
 
 export interface OnThisDayCard {
   trip_id: string
   trip_name: string
   destination: string | null
-  anniversary_label: string  // e.g. "2 years ago today"
-  date: string               // ISO
+  anniversary_label: string // e.g. "2 years ago today"
+  date: string // ISO
 }
 
 // ── Composable ─────────────────────────────────────────────────────────────
@@ -42,7 +54,10 @@ export function useCrossTripMemory() {
 
   // ── Yearly rollup for a barkada ───────────────────────────────────────
 
-  async function yearlyRollup(barkadaId: string, year: number): Promise<YearlyRollup> {
+  async function yearlyRollup(
+    barkadaId: string,
+    year: number
+  ): Promise<YearlyRollup> {
     loading.value = true
     error.value = ''
 
@@ -63,7 +78,10 @@ export function useCrossTripMemory() {
       .eq('barkada_id', barkadaId)
 
     loading.value = false
-    if (sbError) { error.value = sbError.message; return emptyRollup(year) }
+    if (sbError) {
+      error.value = sbError.message
+      return emptyRollup(year)
+    }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const rows = (trips ?? []) as any[]
@@ -82,8 +100,10 @@ export function useCrossTripMemory() {
 
       // Fallback for trips with no itinerary yet: use created_at if it falls
       // in the target year. Days-away = 0 in that case.
-      const createdInYear = typeof t.created_at === 'string'
-        && t.created_at >= yearStart && t.created_at <= `${yearEnd}T23:59:59Z`
+      const createdInYear =
+        typeof t.created_at === 'string' &&
+        t.created_at >= yearStart &&
+        t.created_at <= `${yearEnd}T23:59:59Z`
 
       if (days.length === 0 && !createdInYear) continue
       tripCount++
@@ -92,17 +112,25 @@ export function useCrossTripMemory() {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const tripTotal = (t.expenses ?? [])
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .filter((e: any) => !e.is_deleted && typeof e.expense_date === 'string'
-          && e.expense_date >= yearStart && e.expense_date <= yearEnd)
+        .filter(
+          (e: any) =>
+            !e.is_deleted &&
+            typeof e.expense_date === 'string' &&
+            e.expense_date >= yearStart &&
+            e.expense_date <= yearEnd
+        )
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .reduce((sum: number, e: any) => sum + Number(e.amount_centavos ?? 0), 0)
+        .reduce(
+          (sum: number, e: any) => sum + Number(e.amount_centavos ?? 0),
+          0
+        )
       totalCentavos += tripTotal
 
       if (!biggest || tripTotal > biggest.total_centavos) {
         biggest = { id: t.id, name: t.name, total_centavos: tripTotal }
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      for (const p of (t.places ?? [])) placeIds.add(p.id as string)
+      for (const p of t.places ?? []) placeIds.add(p.id as string)
     }
 
     return {
@@ -111,7 +139,7 @@ export function useCrossTripMemory() {
       days_away: daysAway,
       total_centavos: totalCentavos,
       biggest_trip: biggest,
-      places_count: placeIds.size,
+      places_count: placeIds.size
     }
   }
 
@@ -122,20 +150,26 @@ export function useCrossTripMemory() {
 
   async function openBalanceAcross(
     profileId: string,
-    otherProfileId: string,
+    otherProfileId: string
   ): Promise<OpenBalance> {
     const { data, error: sbError } = await supabase
       .from('settlements')
       .select('from_id, to_id, amount_centavos, created_at, status')
       .in('status', ['pending', 'paid'])
       .or(
-        `and(from_id.eq.${profileId},to_id.eq.${otherProfileId}),`
-        + `and(from_id.eq.${otherProfileId},to_id.eq.${profileId})`,
+        `and(from_id.eq.${profileId},to_id.eq.${otherProfileId}),` +
+          `and(from_id.eq.${otherProfileId},to_id.eq.${profileId})`
       )
 
     if (sbError) {
       error.value = sbError.message
-      return { from_id: profileId, to_id: otherProfileId, net_centavos: 0, settlement_count: 0, oldest_created_at: null }
+      return {
+        from_id: profileId,
+        to_id: otherProfileId,
+        net_centavos: 0,
+        settlement_count: 0,
+        oldest_created_at: null
+      }
     }
 
     let net = 0
@@ -155,7 +189,7 @@ export function useCrossTripMemory() {
       to_id: otherProfileId,
       net_centavos: net,
       settlement_count: (data ?? []).length,
-      oldest_created_at: oldest,
+      oldest_created_at: oldest
     }
   }
 
@@ -168,21 +202,26 @@ export function useCrossTripMemory() {
 
     // Three queries in parallel — cheaper than one mega join, and each table
     // is already indexed by trip/day.
-    const [{ data: slots }, { data: checkins }, { data: settlements }] = await Promise.all([
-      supabase
-        .from('itinerary_slots')
-        .select('created_by, itinerary_days!inner(trip_id), profiles!itinerary_slots_created_by_fkey(display_name)')
-        .in('itinerary_days.trip_id', tripIds),
-      supabase
-        .from('slot_checkins')
-        .select('profile_id, slot_id, itinerary_slots!inner(itinerary_days!inner(trip_id))')
-        .in('itinerary_slots.itinerary_days.trip_id', tripIds),
-      supabase
-        .from('settlements')
-        .select('to_id, kind, profiles!settlements_to_id_fkey(display_name)')
-        .in('trip_id', tripIds)
-        .eq('kind', 'abono'),
-    ])
+    const [{ data: slots }, { data: checkins }, { data: settlements }] =
+      await Promise.all([
+        supabase
+          .from('itinerary_slots')
+          .select(
+            'created_by, itinerary_days!inner(trip_id), profiles!itinerary_slots_created_by_fkey(display_name)'
+          )
+          .in('itinerary_days.trip_id', tripIds),
+        supabase
+          .from('slot_checkins')
+          .select(
+            'profile_id, slot_id, itinerary_slots!inner(itinerary_days!inner(trip_id))'
+          )
+          .in('itinerary_slots.itinerary_days.trip_id', tripIds),
+        supabase
+          .from('settlements')
+          .select('to_id, kind, profiles!settlements_to_id_fkey(display_name)')
+          .in('trip_id', tripIds)
+          .eq('kind', 'abono')
+      ])
 
     // ── biggest_planner = most slots created across these trips ─────────
     const plannerCounts = new Map<string, { name: string; count: number }>()
@@ -199,7 +238,11 @@ export function useCrossTripMemory() {
     let biggestPlanner: TripAwards['biggest_planner'] = null
     for (const [pid, info] of plannerCounts) {
       if (!biggestPlanner || info.count > biggestPlanner.slot_count) {
-        biggestPlanner = { profile_id: pid, display_name: info.name, slot_count: info.count }
+        biggestPlanner = {
+          profile_id: pid,
+          display_name: info.name,
+          slot_count: info.count
+        }
       }
     }
 
@@ -218,7 +261,10 @@ export function useCrossTripMemory() {
     for (const row of checkins ?? []) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const r = row as any
-      checkinsByProfile.set(r.profile_id, (checkinsByProfile.get(r.profile_id) ?? 0) + 1)
+      checkinsByProfile.set(
+        r.profile_id,
+        (checkinsByProfile.get(r.profile_id) ?? 0) + 1
+      )
     }
     let umaabsent: TripAwards['umaabsent'] = null
     if (totalSlots > 0 && checkinsByProfile.size > 0) {
@@ -239,7 +285,8 @@ export function useCrossTripMemory() {
             .select('display_name')
             .eq('id', umaabsent.profile_id)
             .maybeSingle()
-          umaabsent.display_name = (p?.display_name as string) ?? 'Former member'
+          umaabsent.display_name =
+            (p?.display_name as string) ?? 'Former member'
         }
       }
     }
@@ -258,7 +305,11 @@ export function useCrossTripMemory() {
     let alalay: TripAwards['alalay'] = null
     for (const [pid, info] of alalayCounts) {
       if (!alalay || info.count > alalay.abono_count) {
-        alalay = { profile_id: pid, display_name: info.name, abono_count: info.count }
+        alalay = {
+          profile_id: pid,
+          display_name: info.name,
+          abono_count: info.count
+        }
       }
     }
 
@@ -273,7 +324,7 @@ export function useCrossTripMemory() {
 
   async function onThisDay(
     profileId: string,
-    today: Date = new Date(),
+    today: Date = new Date()
   ): Promise<OnThisDayCard[]> {
     const mm = String(today.getMonth() + 1).padStart(2, '0')
     const dd = String(today.getDate()).padStart(2, '0')
@@ -289,7 +340,10 @@ export function useCrossTripMemory() {
       .eq('profile_id', profileId)
       .eq('is_active', true)
 
-    if (sbError) { error.value = sbError.message; return [] }
+    if (sbError) {
+      error.value = sbError.message
+      return []
+    }
 
     const out: OnThisDayCard[] = []
     const nowYear = today.getFullYear()
@@ -299,8 +353,12 @@ export function useCrossTripMemory() {
       const t = (row as any).trips
       if (!t) continue
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const dates = ((t.itinerary_days ?? []) as any[]).map((d) => d.date as string)
-      const hit = dates.find((d) => d.endsWith(needle) && d < `${nowYear}-${mm}-${dd}`)
+      const dates = ((t.itinerary_days ?? []) as any[]).map(
+        d => d.date as string
+      )
+      const hit = dates.find(
+        d => d.endsWith(needle) && d < `${nowYear}-${mm}-${dd}`
+      )
       if (!hit) continue
       const hitYear = Number(hit.slice(0, 4))
       const yearsAgo = nowYear - hitYear
@@ -308,8 +366,9 @@ export function useCrossTripMemory() {
         trip_id: t.id as string,
         trip_name: t.name as string,
         destination: (t.destination as string | null) ?? null,
-        anniversary_label: yearsAgo === 1 ? '1 year ago today' : `${yearsAgo} years ago today`,
-        date: hit,
+        anniversary_label:
+          yearsAgo === 1 ? '1 year ago today' : `${yearsAgo} years ago today`,
+        date: hit
       })
     }
 
@@ -324,7 +383,7 @@ export function useCrossTripMemory() {
     yearlyRollup,
     openBalanceAcross,
     tripAwards,
-    onThisDay,
+    onThisDay
   }
 }
 
@@ -337,6 +396,6 @@ function emptyRollup(year: number): YearlyRollup {
     days_away: 0,
     total_centavos: 0,
     biggest_trip: null,
-    places_count: 0,
+    places_count: 0
   }
 }

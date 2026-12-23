@@ -1,5 +1,9 @@
 <template>
-  <div class="category-chips" role="radiogroup" :aria-label="t('pera.addExpense.category')">
+  <div
+    class="category-chips"
+    role="radiogroup"
+    :aria-label="t('pera.addExpense.category')"
+  >
     <button
       v-for="cat in CATEGORIES"
       :key="cat.value"
@@ -26,11 +30,15 @@ const emit = defineEmits<{ 'update:modelValue': [v: string] }>()
 const { t } = useI18n()
 
 const CATEGORIES = computed(() => [
-  { value: 'food',       icon: 'restaurant',    label: t('category.food') },
-  { value: 'transport',  icon: 'directions_bus', label: t('category.transport') },
-  { value: 'stay',       icon: 'hotel',         label: t('category.stay') },
-  { value: 'activities', icon: 'attractions',   label: t('category.activities') },
-  { value: 'other',      icon: 'more_horiz',    label: t('category.other') },
+  { value: 'food', icon: 'restaurant', label: t('category.food') },
+  {
+    value: 'transport',
+    icon: 'directions_bus',
+    label: t('category.transport')
+  },
+  { value: 'stay', icon: 'hotel', label: t('category.stay') },
+  { value: 'activities', icon: 'attractions', label: t('category.activities') },
+  { value: 'other', icon: 'more_horiz', label: t('category.other') }
 ])
 </script>
 
@@ -55,7 +63,10 @@ const CATEGORIES = computed(() => [
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.12s, background 0.12s, color 0.12s;
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    color 0.12s;
   -webkit-tap-highlight-color: transparent;
 
   &--active {

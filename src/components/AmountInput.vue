@@ -20,24 +20,26 @@
 import { ref, watch } from 'vue'
 
 const props = defineProps<{
-  modelValue: number  // centavos (integer)
+  modelValue: number // centavos (integer)
   placeholder?: string
   disabled?: boolean
   ariaLabel?: string
 }>()
 const emit = defineEmits<{ 'update:modelValue': [v: number] }>()
 
-const localValue = ref(props.modelValue > 0 ? (props.modelValue / 100).toString() : '')
+const localValue = ref(
+  props.modelValue > 0 ? (props.modelValue / 100).toString() : ''
+)
 
 watch(
   () => props.modelValue,
-  (v) => {
+  v => {
     // Don't overwrite while user is actively typing
     const parsed = parseFloat(localValue.value) || 0
     if (Math.round(parsed * 100) !== v) {
       localValue.value = v > 0 ? (v / 100).toString() : ''
     }
-  },
+  }
 )
 
 function onInput(e: Event) {
@@ -45,7 +47,8 @@ function onInput(e: Event) {
   // Only digits and one decimal point, max 2 decimal places
   const clean = raw.replace(/[^\d.]/g, '')
   const parts = clean.split('.')
-  const sanitized = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join('')}` : clean
+  const sanitized =
+    parts.length > 2 ? `${parts[0]}.${parts.slice(1).join('')}` : clean
   const truncated = sanitized.includes('.')
     ? sanitized.slice(0, sanitized.indexOf('.') + 3)
     : sanitized

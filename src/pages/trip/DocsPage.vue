@@ -39,7 +39,8 @@
         type="button"
         class="gala-btn gala-btn--primary"
         @click="showUpload = true"
-      >{{ t('docs.uploadCta') }}</button>
+        >{{ t('docs.uploadCta') }}</button
+      >
     </div>
 
     <!-- Grouped list -->
@@ -51,16 +52,14 @@
         :aria-label="t(`docs.kind.${group.kind}`)"
       >
         <h2 class="docs-group__title">
-          <span class="ms ms--sm" aria-hidden="true">{{ kindIcon(group.kind) }}</span>
+          <span class="ms ms--sm" aria-hidden="true">{{
+            kindIcon(group.kind)
+          }}</span>
           {{ t(`docs.kind.${group.kind}`) }}
           <span class="docs-group__count">{{ group.docs.length }}</span>
         </h2>
         <ul role="list" class="docs-list">
-          <li
-            v-for="doc in group.docs"
-            :key="doc.id"
-            class="docs-item"
-          >
+          <li v-for="doc in group.docs" :key="doc.id" class="docs-item">
             <button
               type="button"
               class="docs-item__open"
@@ -73,7 +72,9 @@
                 :class="`docs-item__thumb--${doc.kind}`"
                 aria-hidden="true"
               >
-                <span class="ms">{{ isImage(doc) ? 'image' : 'description' }}</span>
+                <span class="ms">{{
+                  isImage(doc) ? 'image' : 'description'
+                }}</span>
               </span>
               <div class="docs-item__text">
                 <span class="docs-item__title">{{ doc.title }}</span>
@@ -81,7 +82,9 @@
                   {{ formatSize(doc.size_bytes) }} · {{ doc.uploader_name }}
                 </span>
               </div>
-              <span class="ms docs-item__chev" aria-hidden="true">chevron_right</span>
+              <span class="ms docs-item__chev" aria-hidden="true"
+                >chevron_right</span
+              >
             </button>
             <button
               type="button"
@@ -107,14 +110,20 @@
     </transition>
 
     <!-- Upload sheet -->
-    <q-dialog v-model="showUpload" position="bottom">
+    <q-dialog v-model="showUpload">
       <q-card class="docs-upload-sheet">
         <div class="docs-upload-sheet__handle" aria-hidden="true" />
         <h2 class="docs-upload-sheet__title">{{ t('docs.upload.title') }}</h2>
 
         <!-- Kind chips -->
-        <span class="docs-field-label" id="docs-kind-label">{{ t('docs.upload.kind') }}</span>
-        <div class="docs-kind-chips" role="group" aria-labelledby="docs-kind-label">
+        <span class="docs-field-label" id="docs-kind-label">{{
+          t('docs.upload.kind')
+        }}</span>
+        <div
+          class="docs-kind-chips"
+          role="group"
+          aria-labelledby="docs-kind-label"
+        >
           <button
             v-for="k in KINDS"
             :key="k"
@@ -131,7 +140,9 @@
 
         <!-- Title -->
         <div class="docs-field">
-          <label class="docs-field-label" for="docs-title">{{ t('docs.upload.docTitle') }}</label>
+          <label class="docs-field-label" for="docs-title">{{
+            t('docs.upload.docTitle')
+          }}</label>
           <input
             id="docs-title"
             v-model="uploadForm.title"
@@ -145,7 +156,9 @@
 
         <!-- Note -->
         <div class="docs-field">
-          <label class="docs-field-label" for="docs-note">{{ t('docs.upload.note') }}</label>
+          <label class="docs-field-label" for="docs-note">{{
+            t('docs.upload.note')
+          }}</label>
           <input
             id="docs-note"
             v-model="uploadForm.note"
@@ -170,7 +183,9 @@
             @click="fileInput?.click()"
           >
             <span class="ms ms--sm" aria-hidden="true">attach_file</span>
-            {{ uploadForm.file ? t('docs.upload.replace') : t('docs.upload.pick') }}
+            {{
+              uploadForm.file ? t('docs.upload.replace') : t('docs.upload.pick')
+            }}
           </button>
           <input
             ref="fileInput"
@@ -182,11 +197,14 @@
             @change="onFilePick"
           />
           <p v-if="uploadForm.file" class="docs-file-meta">
-            {{ formatSize(uploadForm.file.size) }} · {{ uploadForm.file.type || t('docs.upload.unknownType') }}
+            {{ formatSize(uploadForm.file.size) }} ·
+            {{ uploadForm.file.type || t('docs.upload.unknownType') }}
           </p>
         </div>
 
-        <p v-if="uploadError" class="docs-error" role="alert">{{ uploadError }}</p>
+        <p v-if="uploadError" class="docs-error" role="alert">{{
+          uploadError
+        }}</p>
 
         <div class="docs-upload-sheet__actions">
           <button
@@ -194,7 +212,8 @@
             class="gala-btn gala-btn--outline"
             :disabled="uploading"
             @click="showUpload = false"
-          >{{ t('trip.create.cancel') }}</button>
+            >{{ t('trip.create.cancel') }}</button
+          >
           <button
             type="button"
             class="gala-btn gala-btn--primary"
@@ -213,7 +232,11 @@
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useTripDocs, type TripDoc, type DocKind } from '@/composables/useTripDocs'
+import {
+  useTripDocs,
+  type TripDoc,
+  type DocKind
+} from '@/composables/useTripDocs'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -222,9 +245,15 @@ const tripId = route.params['id'] as string
 const KINDS: DocKind[] = ['passport', 'booking', 'waiver', 'insurance', 'other']
 
 const {
-  docs, loading, error,
-  listDocs, uploadDoc, getSignedUrl,
-  softDeleteDoc, restoreDoc, hardDeleteDoc,
+  docs,
+  loading,
+  error,
+  listDocs,
+  uploadDoc,
+  getSignedUrl,
+  softDeleteDoc,
+  restoreDoc,
+  hardDeleteDoc
 } = useTripDocs()
 
 const showUpload = ref(false)
@@ -236,7 +265,7 @@ const uploadForm = reactive({
   kind: 'booking' as DocKind,
   title: '',
   note: '',
-  file: null as File | null,
+  file: null as File | null
 })
 
 // 10s undo state
@@ -244,29 +273,38 @@ const undoDoc = ref<TripDoc | null>(null)
 let undoTimer: ReturnType<typeof setTimeout> | null = null
 const openingId = ref<string | null>(null)
 
-const canUpload = computed(() =>
-  uploadForm.title.trim().length > 0 && uploadForm.file !== null,
+const canUpload = computed(
+  () => uploadForm.title.trim().length > 0 && uploadForm.file !== null
 )
 
-const visibleDocs = computed(() => docs.value.filter((d) => !d.is_deleted))
+const visibleDocs = computed(() => docs.value.filter(d => !d.is_deleted))
 
 const groupedDocs = computed(() => {
   const groups: Record<DocKind, TripDoc[]> = {
-    passport: [], booking: [], waiver: [], insurance: [], other: [],
+    passport: [],
+    booking: [],
+    waiver: [],
+    insurance: [],
+    other: []
   }
   for (const d of visibleDocs.value) groups[d.kind].push(d)
-  return KINDS
-    .map((kind) => ({ kind, docs: groups[kind] }))
-    .filter((g) => g.docs.length > 0)
+  return KINDS.map(kind => ({ kind, docs: groups[kind] })).filter(
+    g => g.docs.length > 0
+  )
 })
 
 function kindIcon(kind: DocKind): string {
   switch (kind) {
-    case 'passport':  return 'badge'
-    case 'booking':   return 'confirmation_number'
-    case 'waiver':    return 'edit_document'
-    case 'insurance': return 'health_and_safety'
-    case 'other':     return 'folder'
+    case 'passport':
+      return 'badge'
+    case 'booking':
+      return 'confirmation_number'
+    case 'waiver':
+      return 'edit_document'
+    case 'insurance':
+      return 'health_and_safety'
+    case 'other':
+      return 'folder'
   }
 }
 
@@ -307,18 +345,19 @@ async function handleUpload() {
     toUpload,
     uploadForm.kind,
     uploadForm.title,
-    uploadForm.note.trim() || undefined,
+    uploadForm.note.trim() || undefined
   )
 
   uploading.value = false
   if (!result.ok) {
-    uploadError.value = result.reason === 'too_large'
-      ? t('docs.upload.tooLarge')
-      : result.reason === 'empty_file'
-        ? t('docs.upload.emptyFile')
-        : result.reason === 'not_signed_in'
-          ? t('docs.upload.notSignedIn')
-          : t('docs.upload.saveError')
+    uploadError.value =
+      result.reason === 'too_large'
+        ? t('docs.upload.tooLarge')
+        : result.reason === 'empty_file'
+          ? t('docs.upload.emptyFile')
+          : result.reason === 'not_signed_in'
+            ? t('docs.upload.notSignedIn')
+            : t('docs.upload.saveError')
     return
   }
 
@@ -358,35 +397,60 @@ async function undoDelete() {
   if (!undoDoc.value) return
   const ok = await restoreDoc(undoDoc.value.id)
   undoDoc.value = null
-  if (undoTimer) { clearTimeout(undoTimer); undoTimer = null }
+  if (undoTimer) {
+    clearTimeout(undoTimer)
+    undoTimer = null
+  }
   if (!ok) error.value = t('docs.undoError')
 }
 
 // Shared image compressor — matches AddExpenseSheet's approach so tap-to-
 // upload-from-camera works consistently.
 function compressImage(file: File, maxDim = 1600): Promise<File> {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const img = new Image()
     const src = URL.createObjectURL(file)
     img.onload = () => {
       URL.revokeObjectURL(src)
       let { width, height } = img
       if (width > maxDim || height > maxDim) {
-        if (width >= height) { height = Math.round(height * maxDim / width); width = maxDim }
-        else { width = Math.round(width * maxDim / height); height = maxDim }
+        if (width >= height) {
+          height = Math.round((height * maxDim) / width)
+          width = maxDim
+        } else {
+          width = Math.round((width * maxDim) / height)
+          height = maxDim
+        }
       }
       const canvas = document.createElement('canvas')
-      canvas.width = width; canvas.height = height
+      canvas.width = width
+      canvas.height = height
       canvas.getContext('2d')!.drawImage(img, 0, 0, width, height)
-      canvas.toBlob((blob) => {
-        if (!blob) { resolve(file); return }
-        resolve(new File([blob], file.name.replace(/\.(heic|heif|png|webp)$/i, '.jpg'), {
-          type: 'image/jpeg',
-          lastModified: Date.now(),
-        }))
-      }, 'image/jpeg', 0.85)
+      canvas.toBlob(
+        blob => {
+          if (!blob) {
+            resolve(file)
+            return
+          }
+          resolve(
+            new File(
+              [blob],
+              file.name.replace(/\.(heic|heif|png|webp)$/i, '.jpg'),
+              {
+                type: 'image/jpeg',
+                lastModified: Date.now()
+              }
+            )
+          )
+        },
+        'image/jpeg',
+        0.85
+      )
     }
-    img.onerror = () => { URL.revokeObjectURL(src); resolve(file) }
+    img.onerror = () => {
+      URL.revokeObjectURL(src)
+      resolve(file)
+    }
     img.src = src
   })
 }
@@ -443,7 +507,10 @@ onBeforeUnmount(() => {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .docs-caveat {
@@ -457,10 +524,13 @@ onBeforeUnmount(() => {
   font-size: 0.75rem;
   margin-bottom: 16px;
 
-  .ms { color: var(--gala-muted); }
+  .ms {
+    color: var(--gala-muted);
+  }
 }
 
-.docs-loading, .docs-error {
+.docs-loading,
+.docs-error {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -468,7 +538,9 @@ onBeforeUnmount(() => {
   color: var(--gala-muted);
   font-size: 0.875rem;
 }
-.docs-error { color: var(--gala-danger-text); }
+.docs-error {
+  color: var(--gala-danger-text);
+}
 
 .docs-empty {
   display: flex;
@@ -478,7 +550,10 @@ onBeforeUnmount(() => {
   padding: 48px 20px;
   text-align: center;
 
-  .ms { color: var(--gala-muted); font-size: 48px !important; }
+  .ms {
+    color: var(--gala-muted);
+    font-size: 48px !important;
+  }
 }
 .docs-empty__title {
   font-family: var(--gala-font-title);
@@ -493,7 +568,9 @@ onBeforeUnmount(() => {
   margin: 0;
 }
 
-.docs-group { margin-bottom: 20px; }
+.docs-group {
+  margin-bottom: 20px;
+}
 .docs-group__title {
   display: flex;
   align-items: center;
@@ -547,9 +624,18 @@ onBeforeUnmount(() => {
   min-height: 56px;
   min-width: 0;
 
-  &:hover { background: var(--gala-papel); }
-  &:disabled { opacity: 0.5; cursor: wait; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: -2px; border-radius: inherit; }
+  &:hover {
+    background: var(--gala-papel);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: -2px;
+    border-radius: inherit;
+  }
 }
 
 .docs-item__thumb {
@@ -563,12 +649,26 @@ onBeforeUnmount(() => {
   background: var(--gala-papel);
   color: var(--gala-muted);
 
-  .ms { font-size: 20px !important; }
+  .ms {
+    font-size: 20px !important;
+  }
 
-  &--passport  { background: rgba(200, 64, 47, 0.1);  color: var(--gala-jeep); }
-  &--booking   { background: rgba(42, 111, 191, 0.1); color: var(--gala-dagat); }
-  &--waiver    { background: rgba(242, 178, 27, 0.15); color: var(--gala-tinta); }
-  &--insurance { background: rgba(38, 122, 76, 0.1);  color: var(--gala-dahon-text); }
+  &--passport {
+    background: rgba(200, 64, 47, 0.1);
+    color: var(--gala-jeep);
+  }
+  &--booking {
+    background: rgba(42, 111, 191, 0.1);
+    color: var(--gala-dagat);
+  }
+  &--waiver {
+    background: rgba(242, 178, 27, 0.15);
+    color: var(--gala-tinta);
+  }
+  &--insurance {
+    background: rgba(38, 122, 76, 0.1);
+    color: var(--gala-dahon-text);
+  }
 }
 
 .docs-item__text {
@@ -606,8 +706,14 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
 
-  &:hover { color: var(--gala-danger-text); background: var(--gala-papel); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: -2px; }
+  &:hover {
+    color: var(--gala-danger-text);
+    background: var(--gala-papel);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: -2px;
+  }
 }
 
 // Undo bar
@@ -625,7 +731,7 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   font-size: 0.875rem;
   font-weight: 500;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   white-space: nowrap;
   z-index: 100;
   max-width: calc(100vw - 32px);
@@ -642,12 +748,21 @@ onBeforeUnmount(() => {
   min-height: 44px;
   padding: 0 4px;
 }
-.undo-enter-active, .undo-leave-active { transition: opacity 0.2s, transform 0.2s; }
-.undo-enter-from, .undo-leave-to { opacity: 0; transform: translateX(-50%) translateY(16px); }
+.undo-enter-active,
+.undo-leave-active {
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}
+.undo-enter-from,
+.undo-leave-to {
+  opacity: 0;
+  transform: translateX(-50%) translateY(16px);
+}
 
 // Upload sheet
 .docs-upload-sheet {
-  border-radius: 24px 24px 0 0 !important;
+  border-radius: 24px !important;
   padding: 12px 20px 32px;
   background: var(--gala-papel);
   display: flex;
@@ -671,7 +786,11 @@ onBeforeUnmount(() => {
   margin: 0;
 }
 
-.docs-field { display: flex; flex-direction: column; gap: 6px; }
+.docs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 .docs-field-label {
   font-size: 0.8125rem;
   font-weight: 600;
@@ -704,7 +823,10 @@ onBeforeUnmount(() => {
     background: var(--gala-tinta);
     color: #fff;
   }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .docs-pick-btn {
@@ -724,9 +846,18 @@ onBeforeUnmount(() => {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:hover { border-color: var(--gala-tinta); color: var(--gala-tinta); }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:hover {
+    border-color: var(--gala-tinta);
+    color: var(--gala-tinta);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 .docs-file-hidden {
   position: absolute;
@@ -745,6 +876,8 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 10px;
   margin-top: 4px;
-  .gala-btn { flex: 1; }
+  .gala-btn {
+    flex: 1;
+  }
 }
 </style>

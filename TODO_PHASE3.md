@@ -5,6 +5,7 @@
 > **(data ✅)** = composable method exists and DB migration is applied. UI can be built immediately.
 
 ## Phase 3a — Design fidelity: First Run + Auth
+
 Match screen 0a from `design/project/Gala 0 - First Run.dc.html`.
 
 - [x] Replace SignInPage with the yellow (#F2B21B) splash screen design
@@ -19,6 +20,7 @@ Match screen 0a from `design/project/Gala 0 - First Run.dc.html`.
 - [x] Screen 0h: PWA install prompt (after 2nd visit or first expense) — PwaInstallSheet.vue, wired in HomeLayout
 
 ## Phase 3b — More split modes
+
 Engine already exists in `src/engine/`. UI only.
 
 - [x] "More ways to split" sheet in add-expense — Pantay primary, Custom/Shares/Libre under toggle
@@ -30,6 +32,7 @@ Engine already exists in `src/engine/`. UI only.
 - [ ] Pasalo mode (voluntary pledges, show running total) — deferred
 
 ## Phase 3c — Expense polish
+
 - [x] Edit expense (amount, description, category, payer, split) — extended AddExpenseSheet with edit mode + delete button
 - [x] "Bakit?" breakdown: tap any amount to see the math — BakitSheet.vue, amount is a button in ExpenseRow
 - [x] Expense edit history UI — ⋯ button in BakitSheet.vue, queries audit_log via `useAuditLog`; trigger in `009_expense_audit.sql`
@@ -37,6 +40,7 @@ Engine already exists in `src/engine/`. UI only.
 - [x] Multi-currency: currency picker + exchange rate input in AddExpenseSheet (12-currency presets, converted ₱ preview); patches `expenses.currency` / `exchange_rate` directly on edit
 
 ## Phase 3d — Trip organizer tools
+
 Behind the ⋯ Trip menu on every Trip home (screen 1x in design).
 
 - [x] Member list with role badges + remove member button (data ✅ `useMembers.removeMember`, `setRole`)
@@ -48,6 +52,7 @@ Behind the ⋯ Trip menu on every Trip home (screen 1x in design).
 - [x] Archive trip / delete trip — archive button in org sheet (owner-only); routes back to home on success
 
 ## Phase 3e — Decide stage (design page 2)
+
 All composable methods ready in `useDecide.ts`. DB tables in `008_decide_plan.sql`.
 
 - [x] RSVP: interested → going → confirmed — `DecideStage.vue`, 3-button selector + colored member pills
@@ -56,6 +61,7 @@ All composable methods ready in `useDecide.ts`. DB tables in `008_decide_plan.sq
 - [x] Cost estimator ("magkano per head?") — banner shows confirmed headcount; computed from RSVP list
 
 ## Phase 3f — Plan stage (design page 3)
+
 All composable methods ready in `usePlan.ts`. DB tables in `008_decide_plan.sql`.
 
 - [x] Itinerary builder: days + time slots + places — `PlanStage.vue`, day cards with inline slot list, add/remove day + slot dialogs
@@ -66,6 +72,7 @@ All composable methods ready in `usePlan.ts`. DB tables in `008_decide_plan.sql`
 - [ ] Docs vault, room assignments, ride groups — deferred
 
 ## Phase 3g — Collect stage (design page 4)
+
 Collect = Ambagan (fund) + member status view. Data ready in `usePlan.ts`.
 
 - [x] Fund collection status per member — `CollectStage.vue`, per-member paid/partial/pending badges, totals card, progress bar
@@ -73,6 +80,7 @@ Collect = Ambagan (fund) + member status view. Data ready in `usePlan.ts`.
 - [ ] Payment reminder notifications — deferred to Phase 4 (requires push infra)
 
 ## Pocket (personal budget — per-user, any stage)
+
 Data ready in `usePocket.ts`. DB tables in `002_tables.sql`.
 
 - [x] Budget setup: total + days + envelope setup — `PocketPanel.vue` wired as "Akin" tab in PeraPage; setup + envelope sheets
@@ -81,6 +89,7 @@ Data ready in `usePocket.ts`. DB tables in `002_tables.sql`.
 - [x] Daily budget progress bar — remaining amount + spent-ratio bar in wallet card
 
 ## Deferred to Phase 4+
+
 - Today / Go screens (design page 5): check-ins, leave-by times, live location
 - Chat (realtime)
 - Mapa: Leaflet, explore, routes, SOS

@@ -5,7 +5,11 @@
       <h2 class="decide-heading">{{ t('decide.rsvp.title') }}</h2>
 
       <div class="rsvp-card">
-        <div class="rsvp-options" role="group" :aria-label="t('decide.rsvp.update')">
+        <div
+          class="rsvp-options"
+          role="group"
+          :aria-label="t('decide.rsvp.update')"
+        >
           <button
             v-for="status in RSVP_OPTIONS"
             :key="status.value"
@@ -21,14 +25,22 @@
           </button>
         </div>
 
-        <div v-if="rsvpList.length > 1" class="rsvp-summary" :aria-label="t('decide.whosComing')">
+        <div
+          v-if="rsvpList.length > 1"
+          class="rsvp-summary"
+          :aria-label="t('decide.whosComing')"
+        >
           <span
             v-for="entry in rsvpList"
             :key="entry.profile_id"
             class="rsvp-pill"
             :class="`rsvp-pill--${entry.rsvp}`"
           >
-            {{ entry.profile_id === currentUserId ? t('expense.you') : entry.display_name }}
+            {{
+              entry.profile_id === currentUserId
+                ? t('expense.you')
+                : entry.display_name
+            }}
           </span>
         </div>
       </div>
@@ -37,8 +49,12 @@
     <!-- Cost estimator -->
     <section v-if="confirmedCount > 0" class="decide-section">
       <div class="cost-estimator">
-        <span class="ms ms--sm cost-estimator__icon" aria-hidden="true">calculate</span>
-        <span class="cost-estimator__label">{{ t('decide.costEstimator') }}</span>
+        <span class="ms ms--sm cost-estimator__icon" aria-hidden="true"
+          >calculate</span
+        >
+        <span class="cost-estimator__label">{{
+          t('decide.costEstimator')
+        }}</span>
         <span class="cost-estimator__value">
           {{ t('decide.confirmedCount', { n: confirmedCount }) }}
         </span>
@@ -64,14 +80,12 @@
         <span class="ms ms--sm" aria-hidden="true">hourglass_empty</span>
       </p>
 
-      <p v-else-if="polls.length === 0" class="decide-empty">{{ t('decide.polls.empty') }}</p>
+      <p v-else-if="polls.length === 0" class="decide-empty">{{
+        t('decide.polls.empty')
+      }}</p>
 
       <div v-else class="poll-list">
-        <div
-          v-for="poll in polls"
-          :key="poll.id"
-          class="poll-card"
-        >
+        <div v-for="poll in polls" :key="poll.id" class="poll-card">
           <!-- Poll header -->
           <div class="poll-card__head">
             <span class="poll-type-chip poll-type-chip--{{ poll.type }}">
@@ -104,7 +118,8 @@
               class="poll-option-row"
               :class="{
                 'poll-option-row--winner': opt.is_winner,
-                'poll-option-row--shortlisted': opt.is_shortlisted && !opt.is_winner,
+                'poll-option-row--shortlisted':
+                  opt.is_shortlisted && !opt.is_winner
               }"
             >
               <button
@@ -123,10 +138,20 @@
 
               <span class="poll-option-label">
                 {{ opt.label }}
-                <span v-if="opt.is_winner" class="poll-winner-badge" :aria-label="t('decide.polls.winnerAria')">✓</span>
+                <span
+                  v-if="opt.is_winner"
+                  class="poll-winner-badge"
+                  :aria-label="t('decide.polls.winnerAria')"
+                  >✓</span
+                >
               </span>
 
-              <span class="poll-vote-count" :aria-label="t('decide.polls.votes', { n: opt.vote_count }, opt.vote_count)">
+              <span
+                class="poll-vote-count"
+                :aria-label="
+                  t('decide.polls.votes', { n: opt.vote_count }, opt.vote_count)
+                "
+              >
                 {{ opt.vote_count }}
               </span>
 
@@ -137,7 +162,13 @@
                 class="poll-shortlist-btn"
                 :class="{ 'poll-shortlist-btn--on': opt.is_shortlisted }"
                 :aria-pressed="opt.is_shortlisted"
-                :aria-label="t(opt.is_shortlisted ? 'decide.polls.shortlisted' : 'decide.polls.shortlist')"
+                :aria-label="
+                  t(
+                    opt.is_shortlisted
+                      ? 'decide.polls.shortlisted'
+                      : 'decide.polls.shortlist'
+                  )
+                "
                 @click="doToggleShortlist(poll.id, opt)"
               >
                 <span class="ms ms--sm" aria-hidden="true">
@@ -182,12 +213,20 @@
     </section>
 
     <!-- Create poll bottom sheet -->
-    <q-dialog v-model="showCreatePoll" position="bottom">
-      <div class="create-poll-sheet" role="dialog" :aria-label="t('decide.polls.addPoll')">
+    <q-dialog v-model="showCreatePoll">
+      <div
+        class="create-poll-sheet"
+        role="dialog"
+        :aria-label="t('decide.polls.addPoll')"
+      >
         <div class="create-poll-sheet__handle" aria-hidden="true" />
-        <h2 class="create-poll-sheet__heading">{{ t('decide.polls.addPoll') }}</h2>
+        <h2 class="create-poll-sheet__heading">{{
+          t('decide.polls.addPoll')
+        }}</h2>
 
-        <label class="decide-field-label" for="poll-question">{{ t('decide.polls.question') }}</label>
+        <label class="decide-field-label" for="poll-question">{{
+          t('decide.polls.question')
+        }}</label>
         <input
           id="poll-question"
           v-model="createForm.question"
@@ -198,7 +237,11 @@
         />
 
         <div class="decide-field-label">{{ t('decide.polls.typeLabel') }}</div>
-        <div class="poll-type-row" role="group" :aria-label="t('decide.polls.typeAria')">
+        <div
+          class="poll-type-row"
+          role="group"
+          :aria-label="t('decide.polls.typeAria')"
+        >
           <button
             v-for="pt in POLL_TYPES"
             :key="pt"
@@ -212,7 +255,9 @@
           </button>
         </div>
 
-        <label class="decide-field-label">{{ t('decide.polls.addOption') }}</label>
+        <label class="decide-field-label">{{
+          t('decide.polls.addOption')
+        }}</label>
         <div
           v-for="(opt, idx) in createForm.options"
           :key="idx"
@@ -245,10 +290,17 @@
 
         <label class="decide-toggle-row">
           <span>{{ t('decide.polls.multiVote') }}</span>
-          <input v-model="createForm.multiVote" type="checkbox" class="decide-toggle-input" role="switch" />
+          <input
+            v-model="createForm.multiVote"
+            type="checkbox"
+            class="decide-toggle-input"
+            role="switch"
+          />
         </label>
 
-        <p v-if="createError" class="decide-error" role="alert">{{ createError }}</p>
+        <p v-if="createError" class="decide-error" role="alert">{{
+          createError
+        }}</p>
 
         <div class="create-poll-sheet__actions">
           <button
@@ -259,7 +311,11 @@
           >
             {{ creating ? '…' : t('decide.polls.create') }}
           </button>
-          <button type="button" class="gala-btn gala-btn--ghost" @click="showCreatePoll = false">
+          <button
+            type="button"
+            class="gala-btn gala-btn--ghost"
+            @click="showCreatePoll = false"
+          >
             {{ t('common.close') }}
           </button>
         </div>
@@ -272,7 +328,12 @@
 import { ref, computed, onMounted, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDecide } from '@/composables/useDecide'
-import type { Poll, PollOption, PollType, RsvpStatus } from '@/composables/useDecide'
+import type {
+  Poll,
+  PollOption,
+  PollType,
+  RsvpStatus
+} from '@/composables/useDecide'
 
 const props = defineProps<{
   tripId: string
@@ -280,12 +341,27 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { polls, rsvpList, myRsvp, loading, loadRsvp, setRsvp, listPolls, createPoll, addPollOption, vote, unvote, toggleShortlist, decidePoll, closePoll } = useDecide()
+const {
+  polls,
+  rsvpList,
+  myRsvp,
+  loading,
+  loadRsvp,
+  setRsvp,
+  listPolls,
+  createPoll,
+  addPollOption,
+  vote,
+  unvote,
+  toggleShortlist,
+  decidePoll,
+  closePoll
+} = useDecide()
 
 const RSVP_OPTIONS = [
   { value: 'interested' as RsvpStatus, icon: 'help_outline' },
   { value: 'going' as RsvpStatus, icon: 'thumb_up' },
-  { value: 'confirmed' as RsvpStatus, icon: 'check_circle' },
+  { value: 'confirmed' as RsvpStatus, icon: 'check_circle' }
 ]
 
 const POLL_TYPES: PollType[] = ['destination', 'date', 'custom']
@@ -300,11 +376,11 @@ const createForm = reactive({
   question: '',
   type: 'destination' as PollType,
   options: ['', ''],
-  multiVote: false,
+  multiVote: false
 })
 
-const confirmedCount = computed(() =>
-  rsvpList.value.filter((r) => r.rsvp === 'confirmed').length,
+const confirmedCount = computed(
+  () => rsvpList.value.filter(r => r.rsvp === 'confirmed').length
 )
 
 onMounted(async () => {
@@ -350,8 +426,14 @@ async function doCreatePoll() {
   const question = createForm.question.trim()
   if (!question) return
   creating.value = true
-  const opts = createForm.options.map((o) => o.trim()).filter(Boolean)
-  const result = await createPoll(props.tripId, question, createForm.type, opts, createForm.multiVote)
+  const opts = createForm.options.map(o => o.trim()).filter(Boolean)
+  const result = await createPoll(
+    props.tripId,
+    question,
+    createForm.type,
+    opts,
+    createForm.multiVote
+  )
   creating.value = false
   if (!result) {
     createError.value = t('decide.polls.createError')
@@ -410,7 +492,11 @@ async function doCreatePoll() {
   min-height: 44px;
   padding: 0 4px;
   -webkit-tap-highlight-color: transparent;
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 .decide-loading,
@@ -465,15 +551,24 @@ async function doCreatePoll() {
   min-height: 60px;
   padding: 8px 4px;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.15s, color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s,
+    background 0.15s;
 
   &--active {
     border-color: var(--gala-dagat);
     color: var(--gala-dagat);
     background: rgba(42, 111, 191, 0.07);
   }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .rsvp-summary {
@@ -490,8 +585,14 @@ async function doCreatePoll() {
   color: var(--gala-muted);
   background: var(--gala-card-border);
 
-  &--going     { background: rgba(42, 111, 191, 0.12); color: var(--gala-dagat); }
-  &--confirmed { background: rgba(46, 139, 87, 0.12); color: var(--gala-dahon-text); }
+  &--going {
+    background: rgba(42, 111, 191, 0.12);
+    color: var(--gala-dagat);
+  }
+  &--confirmed {
+    background: rgba(46, 139, 87, 0.12);
+    color: var(--gala-dahon-text);
+  }
 }
 
 // ── Cost estimator ─────────────────────────────────────────────────────────────
@@ -506,9 +607,18 @@ async function doCreatePoll() {
   font-size: 0.875rem;
   color: var(--gala-tinta);
 
-  &__icon { color: var(--gala-araw); flex-shrink: 0; }
-  &__label { flex: 1; font-weight: 600; }
-  &__value { font-family: var(--gala-font-money); color: var(--gala-muted); }
+  &__icon {
+    color: var(--gala-araw);
+    flex-shrink: 0;
+  }
+  &__label {
+    flex: 1;
+    font-weight: 600;
+  }
+  &__value {
+    font-family: var(--gala-font-money);
+    color: var(--gala-muted);
+  }
 }
 
 // ── Polls ──────────────────────────────────────────────────────────────────────
@@ -551,9 +661,18 @@ async function doCreatePoll() {
   padding: 2px 8px;
   border-radius: 99px;
 
-  &--open    { background: rgba(42, 111, 191, 0.12); color: var(--gala-dagat); }
-  &--closed  { background: var(--gala-card-border); color: var(--gala-muted); }
-  &--decided { background: rgba(46, 139, 87, 0.12); color: var(--gala-dahon-text); }
+  &--open {
+    background: rgba(42, 111, 191, 0.12);
+    color: var(--gala-dagat);
+  }
+  &--closed {
+    background: var(--gala-card-border);
+    color: var(--gala-muted);
+  }
+  &--decided {
+    background: rgba(46, 139, 87, 0.12);
+    color: var(--gala-dahon-text);
+  }
 }
 
 .poll-action-btn {
@@ -569,7 +688,10 @@ async function doCreatePoll() {
   cursor: pointer;
   min-height: 32px;
   -webkit-tap-highlight-color: transparent;
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .poll-card__question {
@@ -596,9 +718,19 @@ async function doCreatePoll() {
   padding: 4px 0;
   border-top: 1px solid var(--gala-card-border);
 
-  &:first-child { border-top: none; }
-  &--winner  { background: rgba(46, 139, 87, 0.05); border-radius: 8px; padding: 4px 6px; }
-  &--shortlisted { background: rgba(242, 178, 27, 0.06); border-radius: 8px; padding: 4px 6px; }
+  &:first-child {
+    border-top: none;
+  }
+  &--winner {
+    background: rgba(46, 139, 87, 0.05);
+    border-radius: 8px;
+    padding: 4px 6px;
+  }
+  &--shortlisted {
+    background: rgba(242, 178, 27, 0.06);
+    border-radius: 8px;
+    padding: 4px 6px;
+  }
 }
 
 .poll-vote-btn {
@@ -614,9 +746,18 @@ async function doCreatePoll() {
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
 
-  &--voted { color: var(--gala-dagat); }
-  &:disabled { opacity: 0.4; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 50%; }
+  &--voted {
+    color: var(--gala-dagat);
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 50%;
+  }
 }
 
 .poll-option-label {
@@ -652,7 +793,11 @@ async function doCreatePoll() {
   border: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 .poll-shortlist-btn {
@@ -662,7 +807,9 @@ async function doCreatePoll() {
   align-items: center;
   justify-content: center;
   color: var(--gala-muted);
-  &--on { color: var(--gala-araw); }
+  &--on {
+    color: var(--gala-araw);
+  }
 }
 
 .poll-decide-btn {
@@ -691,7 +838,11 @@ async function doCreatePoll() {
     color: var(--gala-tinta);
     background: var(--gala-papel);
 
-    &:focus { outline: 2px solid var(--gala-dagat); outline-offset: -2px; border-color: transparent; }
+    &:focus {
+      outline: 2px solid var(--gala-dagat);
+      outline-offset: -2px;
+      border-color: transparent;
+    }
   }
 
   &__btn {
@@ -708,8 +859,14 @@ async function doCreatePoll() {
     flex-shrink: 0;
     -webkit-tap-highlight-color: transparent;
 
-    &:disabled { opacity: 0.4; cursor: not-allowed; }
-    &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--gala-dagat);
+      outline-offset: 2px;
+    }
   }
 }
 
@@ -717,7 +874,7 @@ async function doCreatePoll() {
 
 .create-poll-sheet {
   width: 100%;
-  border-radius: 22px 22px 0 0 !important;
+  border-radius: 22px !important;
   padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   background: var(--gala-papel);
   display: flex;
@@ -773,8 +930,15 @@ async function doCreatePoll() {
   background: #fff;
   box-sizing: border-box;
 
-  &--flex { flex: 1; width: auto; }
-  &:focus { outline: 2px solid var(--gala-dagat); outline-offset: -2px; border-color: transparent; }
+  &--flex {
+    flex: 1;
+    width: auto;
+  }
+  &:focus {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: -2px;
+    border-color: transparent;
+  }
 }
 
 .poll-type-row {
@@ -795,10 +959,18 @@ async function doCreatePoll() {
   min-height: 44px;
   padding: 8px 4px;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.15s, color 0.15s;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
 
-  &--active { border-color: var(--gala-dagat); color: var(--gala-dagat); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &--active {
+    border-color: var(--gala-dagat);
+    color: var(--gala-dagat);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .create-poll-option-row {
@@ -819,7 +991,11 @@ async function doCreatePoll() {
   cursor: pointer;
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 50%; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 50%;
+  }
 }
 
 .decide-add-option-btn {
@@ -836,7 +1012,11 @@ async function doCreatePoll() {
   min-height: 44px;
   padding: 0 4px;
   -webkit-tap-highlight-color: transparent;
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 .decide-toggle-row {

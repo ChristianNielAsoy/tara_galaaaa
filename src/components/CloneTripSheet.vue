@@ -1,12 +1,16 @@
 <template>
-  <q-dialog v-model="visible" position="bottom">
+  <q-dialog v-model="visible">
     <q-card class="clone-sheet" role="dialog" :aria-label="t('clone.title')">
       <div class="clone-sheet__handle" aria-hidden="true" />
       <h2 class="clone-sheet__title">{{ t('clone.title') }}</h2>
-      <p class="clone-sheet__sub">{{ t('clone.subtitle', { name: sourceName }) }}</p>
+      <p class="clone-sheet__sub">{{
+        t('clone.subtitle', { name: sourceName })
+      }}</p>
 
       <div class="clone-field">
-        <label class="clone-label" for="clone-name">{{ t('clone.nameLabel') }}</label>
+        <label class="clone-label" for="clone-name">{{
+          t('clone.nameLabel')
+        }}</label>
         <input
           id="clone-name"
           v-model="name"
@@ -19,7 +23,9 @@
       </div>
 
       <div class="clone-field">
-        <label class="clone-label" for="clone-starts">{{ t('clone.startsOnLabel') }}</label>
+        <label class="clone-label" for="clone-starts">{{
+          t('clone.startsOnLabel')
+        }}</label>
         <input
           id="clone-starts"
           v-model="startsOn"
@@ -30,7 +36,9 @@
         />
       </div>
 
-      <p v-if="errorMessage" class="clone-err" role="alert">{{ errorMessage }}</p>
+      <p v-if="errorMessage" class="clone-err" role="alert">{{
+        errorMessage
+      }}</p>
 
       <div class="clone-sheet__actions">
         <button
@@ -74,7 +82,7 @@ const { cloning, cloneTrip } = useTripCloning()
 
 const visible = computed({
   get: () => props.modelValue,
-  set: (v) => emit('update:modelValue', v),
+  set: v => emit('update:modelValue', v)
 })
 
 const name = ref('')
@@ -86,7 +94,7 @@ const today = new Date().toISOString().slice(0, 10)
 // Reset the form each time the sheet opens so a prior close doesn't leak
 // stale state (e.g. after a successful clone navigates away and the user
 // taps "clone" on a different trip).
-watch(visible, (open) => {
+watch(visible, open => {
   if (open) {
     name.value = t('clone.defaultName', { name: props.sourceName })
     startsOn.value = ''
@@ -106,15 +114,20 @@ async function submit() {
   // Map typed errors → localised copy.
   switch (result.reason) {
     case 'invalid_name':
-      errorMessage.value = t('clone.errName'); break
+      errorMessage.value = t('clone.errName')
+      break
     case 'starts_on_in_past':
-      errorMessage.value = t('clone.errStartsPast'); break
+      errorMessage.value = t('clone.errStartsPast')
+      break
     case 'source_trip_not_found':
-      errorMessage.value = t('clone.errNotFound'); break
+      errorMessage.value = t('clone.errNotFound')
+      break
     case 'not_a_member':
-      errorMessage.value = t('clone.errNotMember'); break
+      errorMessage.value = t('clone.errNotMember')
+      break
     case 'not_signed_in':
-      errorMessage.value = t('auth.signIn.error'); break
+      errorMessage.value = t('auth.signIn.error')
+      break
     default:
       errorMessage.value = result.message || t('clone.errGeneric')
   }
@@ -123,7 +136,7 @@ async function submit() {
 
 <style scoped lang="scss">
 .clone-sheet {
-  border-radius: 22px 22px 0 0 !important;
+  border-radius: 22px !important;
   padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   background: var(--gala-papel);
   display: flex;
@@ -160,11 +173,18 @@ async function submit() {
     gap: 10px;
     padding-top: 6px;
 
-    .gala-btn { flex: 1; min-height: 48px; }
+    .gala-btn {
+      flex: 1;
+      min-height: 48px;
+    }
   }
 }
 
-.clone-field { display: flex; flex-direction: column; gap: 6px; }
+.clone-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 
 .clone-label {
   font-size: 0.8125rem;

@@ -48,10 +48,11 @@ export function useChat() {
     const authStore = useAuthStore()
     const myId = authStore.user?.id
     const cutoff = lastReadAt.value ? new Date(lastReadAt.value).getTime() : 0
-    return messages.value.filter((m) =>
-      m.profile_id !== myId
-      && !m.deleted_at
-      && new Date(m.created_at).getTime() > cutoff,
+    return messages.value.filter(
+      m =>
+        m.profile_id !== myId &&
+        !m.deleted_at &&
+        new Date(m.created_at).getTime() > cutoff
     ).length
   })
 
@@ -79,7 +80,10 @@ export function useChat() {
     const { data, error: sbError } = await query
     loading.value = false
 
-    if (sbError) { error.value = sbError.message; return }
+    if (sbError) {
+      error.value = sbError.message
+      return
+    }
 
     const mapped = (data ?? []).map(mapRow).reverse()
     if (beforeIso) {
@@ -109,7 +113,11 @@ export function useChat() {
 
     const { error: sbError } = await supabase
       .from('chat_reads')
-      .upsert({ trip_id: tripId, profile_id: authStore.user.id, last_read_at: now })
+      .upsert({
+        trip_id: tripId,
+        profile_id: authStore.user.id,
+        last_read_at: now
+      })
 
     if (!sbError) lastReadAt.value = now
     return !sbError
@@ -121,10 +129,13 @@ export function useChat() {
     tripId: string,
     body: string,
     replyToId?: string,
-    attachmentUrl?: string,
+    attachmentUrl?: string
   ): Promise<ChatMessage | null> {
     const authStore = useAuthStore()
-    if (!authStore.user) { error.value = 'Not signed in.'; return null }
+    if (!authStore.user) {
+      error.value = 'Not signed in.'
+      return null
+    }
 
     const trimmed = body.trim()
     if (!trimmed) return null
@@ -139,22 +150,23 @@ export function useChat() {
       profile_id: authStore.user.id,
       body: trimmed,
       reply_to_id: replyToId ?? null,
-      attachment_url: attachmentUrl ?? null,
+      attachment_url: attachmentUrl ?? null
     }
 
     const result = await offline.wrapWrite(
-      () => supabase
-        .from('chat_messages')
-        .insert(row)
-        .select(`
+      () =>
+        supabase
+          .from('chat_messages')
+          .insert(row)
+          .select(`
           id, trip_id, profile_id, body, reply_to_id, attachment_url,
           created_at, edited_at, deleted_at,
           profiles(display_name, avatar_url),
           chat_reactions(message_id, profile_id, emoji, created_at)
         `)
-        .single(),
+          .single(),
       { operation: 'insert', table: 'chat_messages', payload: row },
-      { idempotencyKey: `chat:${messageId}`, optimistic: row },
+      { idempotencyKey: `chat:${messageId}`, optimistic: row }
     )
 
     if (!result.queued && (result.error || !result.data)) {
@@ -163,25 +175,26 @@ export function useChat() {
     }
 
     // Build the optimistic/realtime-echoable message.
-    const msg: ChatMessage = result.queued || !result.data
-      ? {
-          id: messageId,
-          trip_id: tripId,
-          profile_id: authStore.user.id,
-          display_name: authStore.profile?.display_name ?? 'You',
-          avatar_url: authStore.profile?.avatar_url ?? null,
-          body: trimmed,
-          reply_to_id: replyToId ?? null,
-          attachment_url: attachmentUrl ?? null,
-          created_at: nowIso,
-          edited_at: null,
-          deleted_at: null,
-          reactions: [],
-        }
-      : mapRow(result.data)
+    const msg: ChatMessage =
+      result.queued || !result.data
+        ? {
+            id: messageId,
+            trip_id: tripId,
+            profile_id: authStore.user.id,
+            display_name: authStore.profile?.display_name ?? 'You',
+            avatar_url: authStore.profile?.avatar_url ?? null,
+            body: trimmed,
+            reply_to_id: replyToId ?? null,
+            attachment_url: attachmentUrl ?? null,
+            created_at: nowIso,
+            edited_at: null,
+            deleted_at: null,
+            reactions: []
+          }
+        : mapRow(result.data)
 
     // Realtime INSERT event will also deliver this when online; dedupe by id.
-    if (!messages.value.some((m) => m.id === msg.id)) {
+    if (!messages.value.some(m => m.id === msg.id)) {
       messages.value.push(msg)
     }
     return msg
@@ -197,8 +210,11 @@ export function useChat() {
       .eq('id', id)
 
     if (!sbError) {
-      const msg = messages.value.find((m) => m.id === id)
-      if (msg) { msg.body = trimmed; msg.edited_at = new Date().toISOString() }
+      const msg = messages.value.find(m => m.id === id)
+      if (msg) {
+        msg.body = trimmed
+        msg.edited_at = new Date().toISOString()
+      }
     }
     return !sbError
   }
@@ -210,7 +226,7 @@ export function useChat() {
       .eq('id', id)
 
     if (!sbError) {
-      const msg = messages.value.find((m) => m.id === id)
+      const msg = messages.value.find(m => m.id === id)
       if (msg) msg.deleted_at = new Date().toISOString()
     }
     return !sbError
@@ -223,9 +239,10 @@ export function useChat() {
     if (!authStore.user) return false
 
     const existing = messages.value
-      .find((m) => m.id === messageId)
-      ?.reactions
-      .find((r) => r.profile_id === authStore.user!.id && r.emoji === emoji)
+      .find(m => m.id === messageId)
+      ?.reactions.find(
+        r => r.profile_id === authStore.user!.id && r.emoji === emoji
+      )
 
     if (existing) return unreact(messageId, emoji)
 
@@ -234,13 +251,13 @@ export function useChat() {
       .insert({ message_id: messageId, profile_id: authStore.user.id, emoji })
 
     if (!sbError) {
-      const msg = messages.value.find((m) => m.id === messageId)
+      const msg = messages.value.find(m => m.id === messageId)
       if (msg) {
         msg.reactions.push({
           message_id: messageId,
           profile_id: authStore.user.id,
           emoji,
-          created_at: new Date().toISOString(),
+          created_at: new Date().toISOString()
         })
       }
     }
@@ -259,10 +276,10 @@ export function useChat() {
       .eq('emoji', emoji)
 
     if (!sbError) {
-      const msg = messages.value.find((m) => m.id === messageId)
+      const msg = messages.value.find(m => m.id === messageId)
       if (msg) {
         msg.reactions = msg.reactions.filter(
-          (r) => !(r.profile_id === authStore.user!.id && r.emoji === emoji),
+          r => !(r.profile_id === authStore.user!.id && r.emoji === emoji)
         )
       }
     }
@@ -278,18 +295,44 @@ export function useChat() {
     channel = supabase.channel(channelName(tripId))
 
     channel
-      .on('postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: `trip_id=eq.${tripId}` },
-        (payload) => { void onMessageInsert(payload.new.id as string) })
-      .on('postgres_changes',
-        { event: 'UPDATE', schema: 'public', table: 'chat_messages', filter: `trip_id=eq.${tripId}` },
-        (payload) => { void onMessageUpdate(payload.new as Record<string, unknown>) })
-      .on('postgres_changes',
+      .on(
+        'postgres_changes',
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'chat_messages',
+          filter: `trip_id=eq.${tripId}`
+        },
+        payload => {
+          void onMessageInsert(payload.new.id as string)
+        }
+      )
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'chat_messages',
+          filter: `trip_id=eq.${tripId}`
+        },
+        payload => {
+          void onMessageUpdate(payload.new as Record<string, unknown>)
+        }
+      )
+      .on(
+        'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'chat_reactions' },
-        (payload) => { onReactionInsert(payload.new as ChatReaction) })
-      .on('postgres_changes',
+        payload => {
+          onReactionInsert(payload.new as ChatReaction)
+        }
+      )
+      .on(
+        'postgres_changes',
         { event: 'DELETE', schema: 'public', table: 'chat_reactions' },
-        (payload) => { onReactionDelete(payload.old as Partial<ChatReaction>) })
+        payload => {
+          onReactionDelete(payload.old as Partial<ChatReaction>)
+        }
+      )
 
     await channel.subscribe()
   }
@@ -305,7 +348,7 @@ export function useChat() {
   // Fetch the full row (with profile + reactions) for a newly-inserted message
   // we didn't send ourselves. The INSERT payload only contains raw columns.
   async function onMessageInsert(id: string) {
-    if (messages.value.some((m) => m.id === id)) return
+    if (messages.value.some(m => m.id === id)) return
 
     const { data } = await supabase
       .from('chat_messages')
@@ -323,7 +366,7 @@ export function useChat() {
   }
 
   function onMessageUpdate(row: Record<string, unknown>) {
-    const msg = messages.value.find((m) => m.id === row.id)
+    const msg = messages.value.find(m => m.id === row.id)
     if (!msg) return
     msg.body = (row.body as string) ?? msg.body
     msg.edited_at = (row.edited_at as string | null) ?? null
@@ -331,24 +374,26 @@ export function useChat() {
   }
 
   function onReactionInsert(r: ChatReaction) {
-    const msg = messages.value.find((m) => m.id === r.message_id)
+    const msg = messages.value.find(m => m.id === r.message_id)
     if (!msg) return
     const dup = msg.reactions.some(
-      (x) => x.profile_id === r.profile_id && x.emoji === r.emoji,
+      x => x.profile_id === r.profile_id && x.emoji === r.emoji
     )
     if (!dup) msg.reactions.push(r)
   }
 
   function onReactionDelete(r: Partial<ChatReaction>) {
     if (!r.message_id) return
-    const msg = messages.value.find((m) => m.id === r.message_id)
+    const msg = messages.value.find(m => m.id === r.message_id)
     if (!msg) return
     msg.reactions = msg.reactions.filter(
-      (x) => !(x.profile_id === r.profile_id && x.emoji === r.emoji),
+      x => !(x.profile_id === r.profile_id && x.emoji === r.emoji)
     )
   }
 
-  onUnmounted(() => { unsubscribe() })
+  onUnmounted(() => {
+    unsubscribe()
+  })
 
   return {
     messages,
@@ -365,7 +410,7 @@ export function useChat() {
     unreact,
     subscribe,
     unsubscribe,
-    currentTripId: () => currentTripId,
+    currentTripId: () => currentTripId
   }
 }
 
@@ -386,6 +431,6 @@ function mapRow(row: any): ChatMessage {
     created_at: row.created_at,
     edited_at: row.edited_at ?? null,
     deleted_at: row.deleted_at ?? null,
-    reactions: (row.chat_reactions ?? []) as ChatReaction[],
+    reactions: (row.chat_reactions ?? []) as ChatReaction[]
   }
 }

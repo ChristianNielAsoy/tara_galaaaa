@@ -41,8 +41,7 @@ const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY')!
 // Flash is the free-tier workhorse. Vision variants accept inline image data
 // on the same endpoint — so we don't need two model paths.
 const MODEL = 'gemini-1.5-flash-latest'
-const GEMINI_URL =
-  `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_API_KEY}`
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${GEMINI_API_KEY}`
 
 // Rate limit: 5 successful calls per profile per trailing 60 min.
 const RATE_WINDOW_MS = 60 * 60 * 1000
@@ -50,13 +49,26 @@ const RATE_LIMIT = 5
 
 // ── Category taxonomy (kept in sync with the UI's fixed set) ──────────────
 const CATEGORIES = [
-  'travel', 'food', 'stay', 'activity', 'drinks', 'groceries', 'gas',
-  'tolls', 'tips', 'shopping', 'other',
+  'travel',
+  'food',
+  'stay',
+  'activity',
+  'drinks',
+  'groceries',
+  'gas',
+  'tolls',
+  'tips',
+  'shopping',
+  'other'
 ]
 
 type CallKind = 'settlement_hint' | 'smart_category' | 'describe_receipt'
 
-interface SettlementRow { from: string; to: string; amount_centavos: number }
+interface SettlementRow {
+  from: string
+  to: string
+  amount_centavos: number
+}
 
 interface Payload {
   settlements?: SettlementRow[]
@@ -75,7 +87,8 @@ interface BodyShape {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 Deno.serve(async (req: Request) => {
-  if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 })
+  if (req.method !== 'POST')
+    return new Response('Method not allowed', { status: 405 })
 
   // Resolve the caller from the user JWT so we can rate-limit per profile.
   const authHeader = req.headers.get('Authorization') ?? ''
@@ -84,16 +97,22 @@ Deno.serve(async (req: Request) => {
 
   const admin = createClient(SUPABASE_URL, SERVICE_ROLE, {
     auth: { persistSession: false },
-    global: { headers: { Authorization: `Bearer ${jwt}` } },
+    global: { headers: { Authorization: `Bearer ${jwt}` } }
   })
 
   const { data: userData, error: userErr } = await admin.auth.getUser(jwt)
-  if (userErr || !userData?.user) return json({ ok: false, error: 'not_signed_in' }, 401)
+  if (userErr || !userData?.user)
+    return json({ ok: false, error: 'not_signed_in' }, 401)
   const profileId = userData.user.id
 
   let body: BodyShape
-  try { body = await req.json() } catch { return json({ ok: false, error: 'invalid_json' }, 400) }
-  if (!body?.kind || !body?.payload) return json({ ok: false, error: 'missing_fields' }, 400)
+  try {
+    body = await req.json()
+  } catch {
+    return json({ ok: false, error: 'invalid_json' }, 400)
+  }
+  if (!body?.kind || !body?.payload)
+    return json({ ok: false, error: 'missing_fields' }, 400)
 
   // Rate check — service role ignores RLS, so `admin.from('ai_usage')…`
   // sees every row for this user regardless of the JWT.
@@ -105,27 +124,41 @@ Deno.serve(async (req: Request) => {
     .gte('called_at', since)
 
   if ((usageCount ?? 0) >= RATE_LIMIT) {
-    return json({ ok: false, error: 'rate_limited', retry_after_seconds: RATE_WINDOW_MS / 1000 }, 429)
+    return json(
+      {
+        ok: false,
+        error: 'rate_limited',
+        retry_after_seconds: RATE_WINDOW_MS / 1000
+      },
+      429
+    )
   }
 
   // Dispatch.
   let result: unknown
   let succeeded = true
   try {
-    if (body.kind === 'settlement_hint') result = await settlementHint(body.payload)
-    else if (body.kind === 'smart_category') result = await smartCategory(body.payload)
-    else if (body.kind === 'describe_receipt') result = await describeReceipt(body.payload)
+    if (body.kind === 'settlement_hint')
+      result = await settlementHint(body.payload)
+    else if (body.kind === 'smart_category')
+      result = await smartCategory(body.payload)
+    else if (body.kind === 'describe_receipt')
+      result = await describeReceipt(body.payload)
     else return json({ ok: false, error: 'unknown_kind' }, 400)
   } catch (e) {
     succeeded = false
     const msg = e instanceof Error ? e.message : String(e)
     // Still log the call so a user spamming failing prompts hits the limit.
-    await admin.from('ai_usage').insert({ profile_id: profileId, call_kind: body.kind, succeeded: false })
+    await admin
+      .from('ai_usage')
+      .insert({ profile_id: profileId, call_kind: body.kind, succeeded: false })
     return json({ ok: false, error: 'ai_declined', message: msg }, 502)
   }
 
   await admin.from('ai_usage').insert({
-    profile_id: profileId, call_kind: body.kind, succeeded,
+    profile_id: profileId,
+    call_kind: body.kind,
+    succeeded
   })
 
   return json({ ok: true, result })
@@ -135,17 +168,20 @@ Deno.serve(async (req: Request) => {
 
 async function settlementHint(p: Payload): Promise<string> {
   const settlements = p.settlements ?? []
-  if (settlements.length === 0) return 'Walang settlement — pantay-pantay kayo. 🙌'
+  if (settlements.length === 0)
+    return 'Walang settlement — pantay-pantay kayo. 🙌'
 
-  const lines = settlements.slice(0, 20).map(
-    (s) => `${s.from} → ${s.to}: ₱${(s.amount_centavos / 100).toFixed(2)}`,
-  ).join('\n')
+  const lines = settlements
+    .slice(0, 20)
+    .map(s => `${s.from} → ${s.to}: ₱${(s.amount_centavos / 100).toFixed(2)}`)
+    .join('\n')
 
   const prompt =
-    'Ikaw ay isang maikli at masayang settlement summarizer para sa isang barkada. '
-    + 'Isa lang o dalawang pangungusap. Taglish. Walang emoji maliban sa 1 kung bagay. '
-    + 'Walang pangalan ng app. Ipakita kung sino ang may pinakamalaking babayaran at ano ang susunod na hakbang. '
-    + '\n\nSettlements:\n' + lines
+    'Ikaw ay isang maikli at masayang settlement summarizer para sa isang barkada. ' +
+    'Isa lang o dalawang pangungusap. Taglish. Walang emoji maliban sa 1 kung bagay. ' +
+    'Walang pangalan ng app. Ipakita kung sino ang may pinakamalaking babayaran at ano ang susunod na hakbang. ' +
+    '\n\nSettlements:\n' +
+    lines
 
   const text = await gemini(prompt, { maxOutputTokens: 128, temperature: 0.4 })
   return text.trim().slice(0, 240)
@@ -156,12 +192,14 @@ async function smartCategory(p: Payload): Promise<string> {
   if (!desc) return 'other'
 
   const prompt =
-    'Classify the following Philippine trip expense description into EXACTLY ONE of these categories '
-    + '(return ONLY the category word, lowercase, no punctuation):\n'
-    + CATEGORIES.join(', ')
-    + `\n\nDescription: "${desc}"\n\nCategory:`
+    'Classify the following Philippine trip expense description into EXACTLY ONE of these categories ' +
+    '(return ONLY the category word, lowercase, no punctuation):\n' +
+    CATEGORIES.join(', ') +
+    `\n\nDescription: "${desc}"\n\nCategory:`
 
-  const raw = (await gemini(prompt, { maxOutputTokens: 8, temperature: 0 })).trim().toLowerCase()
+  const raw = (await gemini(prompt, { maxOutputTokens: 8, temperature: 0 }))
+    .trim()
+    .toLowerCase()
   const cleaned = raw.replace(/[^a-z]/g, '')
   return CATEGORIES.includes(cleaned) ? cleaned : 'other'
 }
@@ -174,15 +212,15 @@ async function describeReceipt(p: Payload): Promise<{
   if (!image) throw new Error('missing_image')
 
   const prompt =
-    'Here is a receipt photo from a trip in the Philippines. '
-    + 'Extract (A) up to 3 likely TOTAL amounts you see on the receipt (strings only, keep the currency symbol if present) '
-    + 'and (B) up to 3 likely merchant or purchase descriptions (short, no address). '
-    + 'Return STRICT JSON: {"amount_candidates":["…"],"description_candidates":["…"]}. '
-    + 'If unclear, return empty arrays.'
+    'Here is a receipt photo from a trip in the Philippines. ' +
+    'Extract (A) up to 3 likely TOTAL amounts you see on the receipt (strings only, keep the currency symbol if present) ' +
+    'and (B) up to 3 likely merchant or purchase descriptions (short, no address). ' +
+    'Return STRICT JSON: {"amount_candidates":["…"],"description_candidates":["…"]}. ' +
+    'If unclear, return empty arrays.'
 
   const text = await geminiVision(prompt, image, p.image_mime ?? 'image/jpeg', {
     maxOutputTokens: 512,
-    temperature: 0.1,
+    temperature: 0.1
   })
 
   // Strip code fences / extra prose; find the first JSON object.
@@ -194,8 +232,12 @@ async function describeReceipt(p: Payload): Promise<{
       description_candidates?: string[]
     }
     return {
-      amount_candidates: (parsed.amount_candidates ?? []).slice(0, 3).map(String),
-      description_candidates: (parsed.description_candidates ?? []).slice(0, 3).map(String),
+      amount_candidates: (parsed.amount_candidates ?? [])
+        .slice(0, 3)
+        .map(String),
+      description_candidates: (parsed.description_candidates ?? [])
+        .slice(0, 3)
+        .map(String)
     }
   } catch {
     return { amount_candidates: [], description_candidates: [] }
@@ -204,7 +246,10 @@ async function describeReceipt(p: Payload): Promise<{
 
 // ── Gemini plumbing ──────────────────────────────────────────────────────
 
-interface GenConfig { maxOutputTokens: number; temperature: number }
+interface GenConfig {
+  maxOutputTokens: number
+  temperature: number
+}
 
 async function gemini(prompt: string, cfg: GenConfig): Promise<string> {
   const res = await fetch(GEMINI_URL, {
@@ -212,8 +257,8 @@ async function gemini(prompt: string, cfg: GenConfig): Promise<string> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: cfg,
-    }),
+      generationConfig: cfg
+    })
   })
   if (!res.ok) throw new Error(`gemini_http_${res.status}`)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -227,7 +272,7 @@ async function geminiVision(
   prompt: string,
   imageB64: string,
   mime: string,
-  cfg: GenConfig,
+  cfg: GenConfig
 ): Promise<string> {
   // Strip a data URI prefix if the client sent one.
   const clean = imageB64.replace(/^data:[^,]+,/, '')
@@ -235,15 +280,17 @@ async function geminiVision(
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      contents: [{
-        role: 'user',
-        parts: [
-          { text: prompt },
-          { inlineData: { mimeType: mime, data: clean } },
-        ],
-      }],
-      generationConfig: cfg,
-    }),
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { text: prompt },
+            { inlineData: { mimeType: mime, data: clean } }
+          ]
+        }
+      ],
+      generationConfig: cfg
+    })
   })
   if (!res.ok) throw new Error(`gemini_http_${res.status}`)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -256,6 +303,6 @@ async function geminiVision(
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json' }
   })
 }

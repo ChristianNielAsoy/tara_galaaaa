@@ -1,16 +1,29 @@
 <template>
   <q-page class="mapa-page">
     <!-- Map container (Leaflet mounts here) -->
-    <div ref="mapEl" class="mapa-canvas" role="application" :aria-label="t('mapa.title')" />
+    <div
+      ref="mapEl"
+      class="mapa-canvas"
+      role="application"
+      :aria-label="t('mapa.title')"
+    />
 
     <!-- Loading overlay -->
-    <div v-if="mapLoading" class="mapa-overlay mapa-overlay--center" aria-busy="true">
+    <div
+      v-if="mapLoading"
+      class="mapa-overlay mapa-overlay--center"
+      aria-busy="true"
+    >
       <span class="ms ms--lg" aria-hidden="true">hourglass_empty</span>
       <p>{{ t('mapa.loading') }}</p>
     </div>
 
     <!-- Error overlay -->
-    <div v-else-if="mapError" class="mapa-overlay mapa-overlay--center" role="alert">
+    <div
+      v-else-if="mapError"
+      class="mapa-overlay mapa-overlay--center"
+      role="alert"
+    >
       <span class="ms ms--lg" aria-hidden="true">error_outline</span>
       <p>{{ mapError }}</p>
       <button type="button" class="gala-btn gala-btn--outline" @click="initMap">
@@ -21,7 +34,9 @@
     <!-- Top search / nearby bar -->
     <div v-if="!mapError" class="mapa-topbar">
       <div class="mapa-search">
-        <span class="ms ms--sm mapa-search__icon" aria-hidden="true">search</span>
+        <span class="ms ms--sm mapa-search__icon" aria-hidden="true"
+          >search</span
+        >
         <input
           v-model="searchQuery"
           type="search"
@@ -35,7 +50,10 @@
           type="button"
           class="mapa-search__clear"
           :aria-label="t('common.close')"
-          @click="searchQuery = ''; searchResults = []"
+          @click="
+            searchQuery = '';
+            searchResults = []
+          "
         >
           <span class="ms ms--sm" aria-hidden="true">close</span>
         </button>
@@ -81,7 +99,9 @@
         :disabled="locating"
         @click="locateMe"
       >
-        <span class="ms" aria-hidden="true">{{ locating ? 'hourglass_empty' : 'my_location' }}</span>
+        <span class="ms" aria-hidden="true">{{
+          locating ? 'hourglass_empty' : 'my_location'
+        }}</span>
       </button>
       <button
         type="button"
@@ -94,15 +114,19 @@
     </div>
 
     <!-- Overpass empty-result toast -->
-    <div v-if="overpassMsg" class="mapa-toast" role="status">{{ overpassMsg }}</div>
+    <div v-if="overpassMsg" class="mapa-toast" role="status">{{
+      overpassMsg
+    }}</div>
 
     <!-- Add place sheet -->
-    <q-dialog v-model="showAddPlaceSheet" position="bottom">
+    <q-dialog v-model="showAddPlaceSheet">
       <div class="mapa-sheet" role="dialog" :aria-label="t('mapa.addPlace')">
         <div class="mapa-sheet__handle" aria-hidden="true" />
         <h2 class="mapa-sheet__heading">{{ t('mapa.addPlace') }}</h2>
 
-        <label class="mapa-label" for="place-name">{{ t('mapa.placeName') }}</label>
+        <label class="mapa-label" for="place-name">{{
+          t('mapa.placeName')
+        }}</label>
         <input
           id="place-name"
           v-model="addForm.name"
@@ -140,10 +164,16 @@
     </q-dialog>
 
     <!-- SOS sheet -->
-    <q-dialog v-model="showSosSheet" position="bottom">
-      <div class="mapa-sheet mapa-sheet--sos" role="dialog" :aria-label="t('mapa.sos.title')">
+    <q-dialog v-model="showSosSheet">
+      <div
+        class="mapa-sheet mapa-sheet--sos"
+        role="dialog"
+        :aria-label="t('mapa.sos.title')"
+      >
         <div class="mapa-sheet__handle" aria-hidden="true" />
-        <span class="ms ms--lg mapa-sos__icon" aria-hidden="true">emergency</span>
+        <span class="ms ms--lg mapa-sos__icon" aria-hidden="true"
+          >emergency</span
+        >
         <h2 class="mapa-sheet__heading">{{ t('mapa.sos.title') }}</h2>
         <p class="mapa-sos__body">{{ t('mapa.sos.body') }}</p>
 
@@ -163,7 +193,9 @@
           @click="shareMyLocation"
         >
           <span class="ms ms--sm" aria-hidden="true">share_location</span>
-          {{ sharingLocation ? t('mapa.loading') : t('mapa.sos.shareLocation') }}
+          {{
+            sharingLocation ? t('mapa.loading') : t('mapa.sos.shareLocation')
+          }}
         </button>
         <p v-if="sosMsg" class="mapa-sos__msg" role="status">{{ sosMsg }}</p>
 
@@ -198,8 +230,11 @@ const tripId = route.params['id'] as string
 
 const { places, listPlaces, addPlace } = usePlan()
 const {
-  activeSessions, positions,
-  loadActiveSessions, subscribe: subscribeLocation, unsubscribe: unsubscribeLocation,
+  activeSessions,
+  positions,
+  loadActiveSessions,
+  subscribe: subscribeLocation,
+  unsubscribe: unsubscribeLocation
 } = useLocation()
 
 // ── DOM / Leaflet refs ─────────────────────────────────────────────────────
@@ -218,7 +253,12 @@ const mapError = ref('')
 const locating = ref(false)
 
 const searchQuery = ref('')
-interface NominatimResult { place_id: number; lat: string; lon: string; display_name: string }
+interface NominatimResult {
+  place_id: number
+  lat: string
+  lon: string
+  display_name: string
+}
 const searchResults = ref<NominatimResult[]>([])
 
 const overpassBusy = ref<string | null>(null)
@@ -230,7 +270,9 @@ const overpassCache = new Map<string, OverpassElement[]>()
 // Add-place sheet
 const showAddPlaceSheet = ref(false)
 const addForm = ref<{ name: string; lat: number | null; lng: number | null }>({
-  name: '', lat: null, lng: null,
+  name: '',
+  lat: null,
+  lng: null
 })
 const adding = ref(false)
 const addError = ref('')
@@ -243,9 +285,22 @@ let sosMsgTimer: ReturnType<typeof setTimeout> | null = null
 
 // Nearby categories
 const CATEGORIES = [
-  { key: 'food',        icon: 'restaurant',     query: '["amenity"~"restaurant|cafe|fast_food|food_court"]' },
-  { key: 'transit',     icon: 'directions_bus', query: '["amenity"~"bus_station|ferry_terminal"]["public_transport"~"platform|station"]' },
-  { key: 'attractions', icon: 'attractions',    query: '["tourism"~"attraction|museum|viewpoint|gallery|zoo"]' },
+  {
+    key: 'food',
+    icon: 'restaurant',
+    query: '["amenity"~"restaurant|cafe|fast_food|food_court"]'
+  },
+  {
+    key: 'transit',
+    icon: 'directions_bus',
+    query:
+      '["amenity"~"bus_station|ferry_terminal"]["public_transport"~"platform|station"]'
+  },
+  {
+    key: 'attractions',
+    icon: 'attractions',
+    query: '["tourism"~"attraction|museum|viewpoint|gallery|zoo"]'
+  }
 ] as const
 
 // Default centre (Manila) — replaced when places or geolocation land
@@ -273,10 +328,12 @@ onBeforeUnmount(() => {
 // Re-render / update member dots whenever a new broadcast arrives.
 watch(
   positions,
-  (map2) => {
+  map2 => {
     if (!map) return
     for (const [profileId, pos] of Object.entries(map2)) {
-      const name = activeSessions.value.find((s) => s.profile_id === profileId)?.display_name ?? '?'
+      const name =
+        activeSessions.value.find(s => s.profile_id === profileId)
+          ?.display_name ?? '?'
       const existing = memberMarkers.get(profileId)
       if (existing) {
         existing.setLatLng([pos.lat, pos.lng])
@@ -289,7 +346,7 @@ watch(
       }
     }
     // Remove markers for profiles that no longer have a session
-    const activeIds = new Set(activeSessions.value.map((s) => s.profile_id))
+    const activeIds = new Set(activeSessions.value.map(s => s.profile_id))
     for (const [id, marker] of memberMarkers) {
       if (!activeIds.has(id)) {
         memberLayer.removeLayer(marker)
@@ -297,7 +354,7 @@ watch(
       }
     }
   },
-  { deep: true },
+  { deep: true }
 )
 
 function memberIcon(label: string): L.DivIcon {
@@ -307,7 +364,7 @@ function memberIcon(label: string): L.DivIcon {
     iconSize: [34, 34],
     iconAnchor: [17, 17],
     popupAnchor: [0, -18],
-    html: `<div class="mapa-member-pin__ring"></div><div class="mapa-member-pin__inner">${initial}</div>`,
+    html: `<div class="mapa-member-pin__ring"></div><div class="mapa-member-pin__inner">${initial}</div>`
   })
 }
 
@@ -324,14 +381,15 @@ async function initMap() {
     if (!map) {
       map = L.map(mapEl.value, {
         zoomControl: false,
-        attributionControl: true,
+        attributionControl: true
       }).setView(DEFAULT_CENTRE, DEFAULT_ZOOM)
 
       L.control.zoom({ position: 'topright' }).addTo(map)
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        maxZoom: 19,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        maxZoom: 19
       }).addTo(map)
 
       placeMarkerLayer.addTo(map)
@@ -340,7 +398,9 @@ async function initMap() {
       memberLayer.addTo(map)
 
       // Long-press on map → add place at that spot
-      map.on('contextmenu', (e: L.LeafletMouseEvent) => openAddPlaceAt(e.latlng))
+      map.on('contextmenu', (e: L.LeafletMouseEvent) =>
+        openAddPlaceAt(e.latlng)
+      )
     }
 
     // Load trip places
@@ -391,7 +451,7 @@ function tripIcon(label: string): L.DivIcon {
     iconSize: [34, 34],
     iconAnchor: [17, 34],
     popupAnchor: [0, -30],
-    html: `<div class="mapa-trip-pin__inner">${initial}</div>`,
+    html: `<div class="mapa-trip-pin__inner">${initial}</div>`
   })
 }
 
@@ -401,12 +461,15 @@ function overpassIcon(): L.DivIcon {
     iconSize: [22, 22],
     iconAnchor: [11, 22],
     popupAnchor: [0, -20],
-    html: `<div class="mapa-overpass-pin__inner"></div>`,
+    html: `<div class="mapa-overpass-pin__inner"></div>`
   })
 }
 
 function buildPlacePopup(name: string): string {
-  const safe = name.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  const safe = name
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
   return `<strong>${safe}</strong>`
 }
 
@@ -458,7 +521,7 @@ interface OverpassElement {
 
 async function doOverpass(key: string) {
   if (!map) return
-  const cat = CATEGORIES.find((c) => c.key === key)
+  const cat = CATEGORIES.find(c => c.key === key)
   if (!cat) return
 
   const bounds = map.getBounds()
@@ -481,10 +544,10 @@ async function doOverpass(key: string) {
     const res = await fetch('https://overpass-api.de/api/interpreter', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: 'data=' + encodeURIComponent(query),
+      body: 'data=' + encodeURIComponent(query)
     })
     if (!res.ok) throw new Error('overpass failed')
-    const json = await res.json() as { elements: OverpassElement[] }
+    const json = (await res.json()) as { elements: OverpassElement[] }
     overpassCache.set(bboxKey, json.elements)
     renderOverpass(json.elements)
   } catch {
@@ -505,8 +568,11 @@ function renderOverpass(elements: OverpassElement[]) {
     marker.bindPopup(buildOverpassPopup(name, lat, lon))
     marker.on('popupopen', () => {
       // Attach handler to the "Add to trip" link inside the popup
-      const btn = document.querySelector(`[data-op-add="${el.id}"]`) as HTMLElement | null
-      if (btn) btn.onclick = () => openAddPlaceAt({ lat, lng: lon } as L.LatLng, name)
+      const btn = document.querySelector(
+        `[data-op-add="${el.id}"]`
+      ) as HTMLElement | null
+      if (btn)
+        btn.onclick = () => openAddPlaceAt({ lat, lng: lon } as L.LatLng, name)
     })
     marker.addTo(overpassLayer)
     count++
@@ -516,7 +582,10 @@ function renderOverpass(elements: OverpassElement[]) {
 }
 
 function buildOverpassPopup(name: string, _lat: number, _lon: number): string {
-  const safe = name.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  const safe = name
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
   return `<strong>${safe}</strong><br><button type="button" data-op-add="${Math.random()}" class="mapa-popup-btn">+ ${t('mapa.addToTrip')}</button>`
 }
 
@@ -535,7 +604,7 @@ async function doAddPlace() {
   const result = await addPlace(tripId, {
     name: addForm.value.name.trim(),
     lat: addForm.value.lat,
-    lng: addForm.value.lng,
+    lng: addForm.value.lng
   })
   adding.value = false
   if (!result) {
@@ -556,7 +625,7 @@ function locateMe() {
   }
   locating.value = true
   navigator.geolocation.getCurrentPosition(
-    (pos) => {
+    pos => {
       locating.value = false
       map!.setView([pos.coords.latitude, pos.coords.longitude], 15)
     },
@@ -564,7 +633,7 @@ function locateMe() {
       locating.value = false
       showOverpassMsg(t('mapa.permissionDenied'))
     },
-    { timeout: 10_000, enableHighAccuracy: false },
+    { timeout: 10_000, enableHighAccuracy: false }
   )
 }
 
@@ -577,12 +646,16 @@ async function shareMyLocation() {
     return
   }
   navigator.geolocation.getCurrentPosition(
-    async (pos) => {
+    async pos => {
       sharingLocation.value = false
       const url = `https://www.openstreetmap.org/?mlat=${pos.coords.latitude}&mlon=${pos.coords.longitude}#map=17/${pos.coords.latitude}/${pos.coords.longitude}`
       const text = `${t('mapa.sos.locationShareText')} ${url}`
       if (navigator.share) {
-        try { await navigator.share({ title: t('mapa.sos.title'), text, url }) } catch { /* cancelled */ }
+        try {
+          await navigator.share({ title: t('mapa.sos.title'), text, url })
+        } catch {
+          /* cancelled */
+        }
       } else {
         try {
           await navigator.clipboard.writeText(text)
@@ -596,7 +669,7 @@ async function shareMyLocation() {
       sharingLocation.value = false
       showSosMsg(t('mapa.permissionDenied'))
     },
-    { timeout: 10_000, enableHighAccuracy: true },
+    { timeout: 10_000, enableHighAccuracy: true }
   )
 }
 
@@ -605,13 +678,17 @@ async function shareMyLocation() {
 function showOverpassMsg(msg: string) {
   overpassMsg.value = msg
   if (overpassMsgTimer) clearTimeout(overpassMsgTimer)
-  overpassMsgTimer = setTimeout(() => { overpassMsg.value = '' }, 4000)
+  overpassMsgTimer = setTimeout(() => {
+    overpassMsg.value = ''
+  }, 4000)
 }
 
 function showSosMsg(msg: string) {
   sosMsg.value = msg
   if (sosMsgTimer) clearTimeout(sosMsgTimer)
-  sosMsgTimer = setTimeout(() => { sosMsg.value = '' }, 4000)
+  sosMsgTimer = setTimeout(() => {
+    sosMsg.value = ''
+  }, 4000)
 }
 </script>
 
@@ -634,7 +711,9 @@ function showSosMsg(msg: string) {
   box-sizing: border-box;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 
-  > * { transform: rotate(45deg); }
+  > * {
+    transform: rotate(45deg);
+  }
 }
 
 .mapa-overpass-pin__inner {
@@ -685,12 +764,21 @@ function showSosMsg(msg: string) {
 }
 
 @keyframes member-pulse {
-  0%   { transform: scale(0.6); opacity: 0.6; }
-  100% { transform: scale(1.4); opacity: 0; }
+  0% {
+    transform: scale(0.6);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mapa-member-pin__ring { animation: none; opacity: 0; }
+  .mapa-member-pin__ring {
+    animation: none;
+    opacity: 0;
+  }
 }
 
 .leaflet-popup-content {
@@ -728,6 +816,43 @@ function showSosMsg(msg: string) {
   z-index: 0;
 }
 
+// Phase 8b: on tablet landscape (≥768px AND wider than tall), reserve a
+// 320px left gutter. The search dropdown + quick-pick chips move into that
+// gutter; the map fills the remainder. On phones + tablet portrait the
+// current full-bleed layout is preserved.
+@media (min-width: 768px) and (orientation: landscape) {
+  .mapa-page {
+    padding-left: 320px;
+  }
+  .mapa-canvas {
+    left: 320px;
+  }
+  .mapa-topbar {
+    max-width: 320px;
+    left: 0 !important;
+  }
+  .mapa-results {
+    max-width: 320px;
+  }
+}
+// At true desktop widths (≥1024px) the gutter stays even in portrait — we
+// have enough horizontal space that a side list is always the better layout.
+@media (min-width: 1024px) {
+  .mapa-page {
+    padding-left: 320px;
+  }
+  .mapa-canvas {
+    left: 320px;
+  }
+  .mapa-topbar {
+    max-width: 320px;
+    left: 0 !important;
+  }
+  .mapa-results {
+    max-width: 320px;
+  }
+}
+
 .mapa-overlay {
   position: absolute;
   inset: 0;
@@ -742,8 +867,13 @@ function showSosMsg(msg: string) {
   padding: 24px;
   text-align: center;
 
-  .ms { font-size: 48px !important; }
-  p { font-size: 0.875rem; margin: 0; }
+  .ms {
+    font-size: 48px !important;
+  }
+  p {
+    font-size: 0.875rem;
+    margin: 0;
+  }
 }
 
 // ── Top search / categories ───────────────────────────────────────────────────
@@ -769,7 +899,10 @@ function showSosMsg(msg: string) {
   min-height: 44px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
 
-  &__icon { color: var(--gala-muted); flex-shrink: 0; }
+  &__icon {
+    color: var(--gala-muted);
+    flex-shrink: 0;
+  }
 
   &__input {
     flex: 1;
@@ -781,7 +914,9 @@ function showSosMsg(msg: string) {
     min-width: 0;
     padding: 10px 4px;
 
-    &:focus { outline: none; }
+    &:focus {
+      outline: none;
+    }
   }
 
   &__clear {
@@ -795,7 +930,11 @@ function showSosMsg(msg: string) {
     color: var(--gala-muted);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 50%; }
+    &:focus-visible {
+      outline: 2px solid var(--gala-dagat);
+      outline-offset: 2px;
+      border-radius: 50%;
+    }
   }
 }
 
@@ -804,7 +943,9 @@ function showSosMsg(msg: string) {
   gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .mapa-chip {
@@ -825,9 +966,17 @@ function showSosMsg(msg: string) {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
   -webkit-tap-highlight-color: transparent;
 
-  &--loading { opacity: 0.6; }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &--loading {
+    opacity: 0.6;
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 // ── Search results dropdown ──────────────────────────────────────────────────
@@ -860,10 +1009,21 @@ function showSosMsg(msg: string) {
   min-height: 48px;
   -webkit-tap-highlight-color: transparent;
 
-  &:last-child { border-bottom: none; }
-  &:hover, &:focus-visible { background: var(--gala-papel); }
-  .ms { color: var(--gala-muted); flex-shrink: 0; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: -2px; }
+  &:last-child {
+    border-bottom: none;
+  }
+  &:hover,
+  &:focus-visible {
+    background: var(--gala-papel);
+  }
+  .ms {
+    color: var(--gala-muted);
+    flex-shrink: 0;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: -2px;
+  }
 }
 
 .mapa-result-name {
@@ -900,9 +1060,17 @@ function showSosMsg(msg: string) {
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
   -webkit-tap-highlight-color: transparent;
 
-  .ms { font-size: 22px; }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  .ms {
+    font-size: 22px;
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 
   &--sos {
     background: var(--gala-jeep);
@@ -933,7 +1101,7 @@ function showSosMsg(msg: string) {
 // ── Sheets ──────────────────────────────────────────────────────────────────
 .mapa-sheet {
   width: 100%;
-  border-radius: 22px 22px 0 0 !important;
+  border-radius: 22px !important;
   padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   background: var(--gala-papel);
   display: flex;
@@ -969,7 +1137,9 @@ function showSosMsg(msg: string) {
   &--sos {
     align-items: stretch;
 
-    .mapa-sheet__heading { text-align: center; }
+    .mapa-sheet__heading {
+      text-align: center;
+    }
   }
 }
 
@@ -993,7 +1163,11 @@ function showSosMsg(msg: string) {
   background: #fff;
   box-sizing: border-box;
 
-  &:focus { outline: 2px solid var(--gala-dagat); outline-offset: -2px; border-color: transparent; }
+  &:focus {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: -2px;
+    border-color: transparent;
+  }
 }
 
 .mapa-coord {
@@ -1043,12 +1217,30 @@ function showSosMsg(msg: string) {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &--primary   { background: var(--gala-jeep); color: #fff; border-color: var(--gala-jeep); }
-  &--secondary { background: var(--gala-tinta); color: #fff; border-color: var(--gala-tinta); }
-  &--share     { background: #fff; color: var(--gala-tinta); border-color: var(--gala-card-border); }
+  &--primary {
+    background: var(--gala-jeep);
+    color: #fff;
+    border-color: var(--gala-jeep);
+  }
+  &--secondary {
+    background: var(--gala-tinta);
+    color: #fff;
+    border-color: var(--gala-tinta);
+  }
+  &--share {
+    background: #fff;
+    color: var(--gala-tinta);
+    border-color: var(--gala-card-border);
+  }
 
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .mapa-sos__msg {

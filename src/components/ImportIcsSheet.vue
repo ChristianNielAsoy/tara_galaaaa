@@ -1,5 +1,5 @@
 <template>
-  <q-dialog v-model="visible" position="bottom">
+  <q-dialog v-model="visible">
     <q-card class="ics-sheet" role="dialog" :aria-label="t('importIcs.title')">
       <div class="ics-sheet__handle" aria-hidden="true" />
       <h2 class="ics-sheet__title">{{ t('importIcs.title') }}</h2>
@@ -20,7 +20,9 @@
       </div>
 
       <div class="ics-field">
-        <label class="ics-label" for="ics-paste">{{ t('importIcs.pasteLabel') }}</label>
+        <label class="ics-label" for="ics-paste">{{
+          t('importIcs.pasteLabel')
+        }}</label>
         <textarea
           id="ics-paste"
           v-model="source"
@@ -76,7 +78,9 @@
         </ul>
       </section>
 
-      <p v-for="err in parseErrors" :key="err" class="ics-warn" role="status">{{ err }}</p>
+      <p v-for="err in parseErrors" :key="err" class="ics-warn" role="status">{{
+        err
+      }}</p>
       <p v-if="importError" class="ics-err" role="alert">{{ importError }}</p>
 
       <div class="ics-sheet__actions">
@@ -94,7 +98,11 @@
           :disabled="importing || pickedCount === 0"
           @click="commitImport"
         >
-          {{ importing ? t('importIcs.importing') : t('importIcs.importN', { n: pickedCount }) }}
+          {{
+            importing
+              ? t('importIcs.importing')
+              : t('importIcs.importN', { n: pickedCount })
+          }}
         </button>
       </div>
     </q-card>
@@ -113,14 +121,14 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:modelValue': [boolean]
-  'imported': [ParsedIcsEvent[]]
+  imported: [ParsedIcsEvent[]]
 }>()
 
 const { t, locale } = useI18n()
 
 const visible = computed({
   get: () => props.modelValue,
-  set: (v) => emit('update:modelValue', v),
+  set: v => emit('update:modelValue', v)
 })
 
 const source = ref('')
@@ -133,7 +141,7 @@ const importError = ref('')
 
 const pickedCount = computed(() => picked.value.filter(Boolean).length)
 
-watch(visible, (open) => {
+watch(visible, open => {
   if (open) {
     source.value = ''
     events.value = []
@@ -178,10 +186,18 @@ function formatIsoDate(iso: string, dateOnly: boolean): string {
   try {
     const d = new Date(dateOnly ? iso + 'T00:00:00' : iso)
     if (dateOnly) {
-      return d.toLocaleDateString(locale.value, { weekday: 'short', month: 'short', day: 'numeric' })
+      return d.toLocaleDateString(locale.value, {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric'
+      })
     }
     return d.toLocaleString(locale.value, {
-      weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit'
     })
   } catch {
     return iso
@@ -191,7 +207,7 @@ function formatIsoDate(iso: string, dateOnly: boolean): string {
 
 <style scoped lang="scss">
 .ics-sheet {
-  border-radius: 22px 22px 0 0 !important;
+  border-radius: 22px !important;
   padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   background: var(--gala-papel);
   display: flex;
@@ -228,11 +244,17 @@ function formatIsoDate(iso: string, dateOnly: boolean): string {
     gap: 10px;
     padding-top: 6px;
 
-    .gala-btn { flex: 1; min-height: 48px; }
+    .gala-btn {
+      flex: 1;
+      min-height: 48px;
+    }
   }
 }
 
-.ics-input-row { display: flex; gap: 8px; }
+.ics-input-row {
+  display: flex;
+  gap: 8px;
+}
 
 .ics-upload {
   display: inline-flex;
@@ -252,7 +274,11 @@ function formatIsoDate(iso: string, dateOnly: boolean): string {
   }
 }
 
-.ics-field { display: flex; flex-direction: column; gap: 6px; }
+.ics-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 
 .ics-label {
   font-size: 0.8125rem;
@@ -305,7 +331,13 @@ function formatIsoDate(iso: string, dateOnly: boolean): string {
     min-width: 32px;
   }
 
-  &__body { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  &__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
 
   &__name {
     font-weight: 600;
@@ -320,7 +352,9 @@ function formatIsoDate(iso: string, dateOnly: boolean): string {
     font-size: 0.75rem;
     color: var(--gala-muted);
 
-    .ms { font-size: 14px !important; }
+    .ms {
+      font-size: 14px !important;
+    }
   }
 }
 

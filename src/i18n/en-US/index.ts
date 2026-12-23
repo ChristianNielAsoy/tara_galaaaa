@@ -4,30 +4,32 @@ export default {
     cancel: 'Cancel',
     back: 'Back',
     tryAgain: 'Try again',
-    formerMember: 'Former member',
+    formerMember: 'Former member'
   },
   offline: {
     syncing: 'Syncing {n} change | Syncing {n} changes',
     offlineN: 'Offline — {n} change pending | Offline — {n} changes pending',
-    cached: 'Showing cached data',
+    cached: 'Showing cached data'
   },
   errorBoundary: {
     title: 'Something went wrong',
     body: 'Gala hit an unexpected error. Your data is safe — try reloading this page.',
     retry: 'Try again',
     report: 'Report this',
-    technical: 'Technical details',
+    technical: 'Technical details'
   },
   legal: {
     privacyTitle: 'Privacy Policy',
-    termsTitle: 'Terms of Service',
+    termsTitle: 'Terms of Service'
   },
   clone: {
     sectionTitle: 'Loop it back',
-    sectionHint: 'Make a fresh trip from this one. Members and places carry over; expenses do not.',
+    sectionHint:
+      'Make a fresh trip from this one. Members and places carry over; expenses do not.',
     cta: 'Clone this trip',
     title: 'Clone this trip',
-    subtitle: 'New trip based on "{name}". Members, places, and itinerary structure carry over.',
+    subtitle:
+      'New trip based on "{name}". Members, places, and itinerary structure carry over.',
     defaultName: '{name} (again)',
     nameLabel: 'New trip name',
     namePlaceholder: 'e.g. Boracay take two',
@@ -37,11 +39,12 @@ export default {
     errStartsPast: 'Pick a future date.',
     errNotFound: 'Could not find the original trip.',
     errNotMember: 'You need to be a member of the original trip to clone it.',
-    errGeneric: 'Could not clone. Try again.',
+    errGeneric: 'Could not clone. Try again.'
   },
   importIcs: {
     title: 'Import itinerary',
-    subtitle: 'Paste calendar text or upload a .ics file. Review before adding.',
+    subtitle:
+      'Paste calendar text or upload a .ics file. Review before adding.',
     upload: 'Upload .ics',
     pasteLabel: 'Or paste calendar text',
     pastePlaceholder: 'BEGIN:VCALENDAR…',
@@ -51,7 +54,7 @@ export default {
     summary: 'Event name',
     importing: 'Adding…',
     importN: 'Add {n} | Add {n}',
-    errGeneric: 'Could not import. Try again.',
+    errGeneric: 'Could not import. Try again.'
   },
   bakit: {
     paidBy: 'Paid by {name}',
@@ -62,7 +65,7 @@ export default {
       justNow: 'just now',
       minutesAgo: '{n}m ago',
       hoursAgo: '{n}h ago',
-      daysAgo: '{n}d ago',
+      daysAgo: '{n}d ago'
     },
     historyError: 'Could not load history.',
     systemAction: 'System',
@@ -70,11 +73,11 @@ export default {
       create: 'Created',
       update: 'Edited',
       delete: 'Deleted',
-      restore: 'Restored',
+      restore: 'Restored'
     },
     voucherSpread: 'Voucher spread across all',
     voucherTarget: 'Voucher for {name}',
-    seniorPwd: 'Senior / PWD — 20% off {name}',
+    seniorPwd: 'Senior / PWD — 20% off {name}'
   },
   pwa: {
     install: {
@@ -85,8 +88,8 @@ export default {
       shortcuts: { title: 'Shortcuts', hint: 'Quick expense · Today · SOS' },
       reminders: { title: 'Reminders', hint: 'Only the ones you choose' },
       cta: 'Install Gala',
-      later: 'Later',
-    },
+      later: 'Later'
+    }
   },
   nav: {
     home: 'Home',
@@ -98,13 +101,30 @@ export default {
     chat: 'Chat',
     mapa: 'Mapa',
     add: 'Add',
+    quickAdd: 'Quick add',
+    railCollapse: 'Collapse nav',
+    railExpand: 'Expand nav',
+    landmark: {
+      app: 'App tabs',
+      trip: 'Trip tabs'
+    }
+  },
+  shortcuts: {
+    title: 'Keyboard shortcuts',
+    global: 'General',
+    navigation: 'Navigation',
+    openPalette: 'Quick expense',
+    toggleHelp: 'Toggle this help',
+    closeSheet: 'Close dialog',
+    submitForm: 'Submit form',
+    hint: 'Shortcuts work on desktop. Touch devices ignore these.'
   },
   pocket: {
     akin: 'Akin',
     group: 'Group',
     section: {
       envelopes: 'Envelopes',
-      recent: 'Recent',
+      recent: 'Recent'
     },
     wallet: {
       title: 'My Budget',
@@ -115,7 +135,7 @@ export default {
       edit: 'Edit budget',
       countGroupShares: 'Count group shares against budget',
       saveError: 'Could not save budget. Try again.',
-      remainingOf: 'of {amount}',
+      remainingOf: 'of {amount}'
     },
     envelope: {
       daily: 'Daily',
@@ -129,7 +149,7 @@ export default {
       kind: 'Kind',
       kindAria: 'Envelope kind',
       deleteAria: 'Delete {name}',
-      namePlaceholder: 'e.g. Food, Pasalubong',
+      namePlaceholder: 'e.g. Food, Pasalubong'
     },
     log: {
       title: 'Log personal expense',
@@ -140,9 +160,9 @@ export default {
       noEnvelope: 'No envelope',
       save: 'Save',
       empty: 'No personal expenses yet',
-      deleteAria: 'Delete {title}',
+      deleteAria: 'Delete {title}'
     },
-    promote: 'Add to group expenses',
+    promote: 'Add to group expenses'
   },
   decide: {
     costEstimator: 'Magkano per head?',
@@ -153,7 +173,7 @@ export default {
       interested: 'Interested',
       going: 'Going!',
       confirmed: 'Confirmed ✓',
-      update: 'Update RSVP',
+      update: 'Update RSVP'
     },
     polls: {
       title: 'Polls',
@@ -171,7 +191,7 @@ export default {
       type: {
         destination: 'Destination',
         date: 'Date',
-        custom: 'Custom',
+        custom: 'Custom'
       },
       votes: '{n} vote | {n} votes',
       noVotes: 'No votes yet',
@@ -186,9 +206,9 @@ export default {
       status: {
         open: 'Open',
         closed: 'Closed',
-        decided: 'Decided',
-      },
-    },
+        decided: 'Decided'
+      }
+    }
   },
   plan: {
     itinerary: {
@@ -207,7 +227,7 @@ export default {
       label: 'Label (optional)',
       labelPlaceholder: 'e.g. Travel day, Beach day',
       deleteDay: 'Delete {date}',
-      deleteSlot: 'Delete slot {title}',
+      deleteSlot: 'Delete slot {title}'
     },
     tasks: {
       title: 'Tasks',
@@ -217,7 +237,7 @@ export default {
       assignTo: 'Assign to',
       dueDate: 'Due date',
       done: 'Done',
-      deleteTask: 'Delete {title}',
+      deleteTask: 'Delete {title}'
     },
     places: {
       title: 'Places',
@@ -228,7 +248,7 @@ export default {
       hoursUnverified: 'Hours unverified',
       opens: 'Opens',
       closes: 'Closes',
-      lastOrder: 'Last order',
+      lastOrder: 'Last order'
     },
     ambagan: {
       title: 'Trip Fund',
@@ -246,8 +266,8 @@ export default {
       pending: 'Pending',
       confirm: 'Confirm receipt',
       labelPlaceholder: 'e.g. Palawan Fund',
-      whoPaid: 'Who paid?',
-    },
+      whoPaid: 'Who paid?'
+    }
   },
   collect: {
     title: 'Collect',
@@ -259,7 +279,7 @@ export default {
     reminder: 'Send reminder',
     amount: 'Amount (₱)',
     whoPaid: 'Who paid?',
-    contribError: 'Could not log payment. Try again.',
+    contribError: 'Could not log payment. Try again.'
   },
   home: {
     noTrips: 'No trips yet',
@@ -268,22 +288,22 @@ export default {
     onThisDay: {
       aria: 'Past trips on this day',
       oneYear: '1 year ago today',
-      nYears: '{n} years ago today',
-    },
+      nYears: '{n} years ago today'
+    }
   },
   ai: {
     hint: {
-      dismiss: 'Dismiss hint',
+      dismiss: 'Dismiss hint'
     },
     smartCat: {
-      suggested: 'Suggested: {label}. Tap a different chip to change.',
+      suggested: 'Suggested: {label}. Tap a different chip to change.'
     },
     describeReceipt: {
       cta: 'Describe with AI',
       running: 'Describing…',
-      error: 'Could not describe the receipt. Try again.',
+      error: 'Could not describe the receipt. Try again.'
     },
-    rateLimited: 'AI quota reached for this hour. Try again later.',
+    rateLimited: 'AI quota reached for this hour. Try again later.'
   },
   trip: {
     create: {
@@ -297,7 +317,7 @@ export default {
       cta: 'Create trip',
       creating: 'Creating…',
       cancel: 'Cancel',
-      error: 'Could not create trip. Try again.',
+      error: 'Could not create trip. Try again.'
     },
     stage: {
       decide: 'Decide',
@@ -305,7 +325,7 @@ export default {
       collect: 'Collect',
       go: 'Go',
       settle: 'Settle',
-      recap: 'Recap',
+      recap: 'Recap'
     },
     menu: {
       members: 'Members',
@@ -314,6 +334,13 @@ export default {
       regenerateLink: 'Regenerate link',
       archive: 'Archive trip',
       delete: 'Delete trip',
+      allTrips: 'All trips',
+      backToHome: 'Back to Home'
+    },
+    header: {
+      backTo: 'Back to {name}',
+      notifications: 'Notifications',
+      menu: 'Trip menu'
     },
     members: {
       title: 'Members',
@@ -325,14 +352,14 @@ export default {
         owner: 'Owner',
         'co-organizer': 'Co-organizer',
         member: 'Member',
-        guest: 'Guest',
+        guest: 'Guest'
       },
       promote: 'Make co-organizer',
       demote: 'Make member',
       joinRequests: 'Join requests',
       approve: 'Approve',
       reject: 'Decline',
-      noRequests: 'No pending join requests.',
+      noRequests: 'No pending join requests.'
     },
     settings: {
       title: 'Trip settings',
@@ -340,12 +367,12 @@ export default {
       destination: 'Destination',
       currency: 'Currency',
       save: 'Save changes',
-      saving: 'Saving…',
+      saving: 'Saving…'
     },
     archive: {
       confirmTitle: 'Archive trip?',
       confirmBody: 'The trip will be read-only. You can restore it later.',
-      cta: 'Archive',
+      cta: 'Archive'
     },
     inviteLink: {
       copied: 'Link copied!',
@@ -354,13 +381,13 @@ export default {
       regenerating: 'Regenerating…',
       regenerated: 'New invite link created',
       regenerateError: 'Could not regenerate link. Try again.',
-      qrAria: 'QR code for this trip\'s invite link',
-      qrHint: 'Scan to join this trip.',
+      qrAria: "QR code for this trip's invite link",
+      qrHint: 'Scan to join this trip.'
     },
     mute: {
       title: 'Mute this trip',
-      hint: 'You won\'t get push reminders from this trip.',
-      error: 'Could not update. Try again.',
+      hint: "You won't get push reminders from this trip.",
+      error: 'Could not update. Try again.'
     },
     templates: {
       pickerAria: 'Pick a trip template',
@@ -371,8 +398,8 @@ export default {
       startsOnRequired: 'Pick a start date for the itinerary.',
       startsOnPast: 'Pick a date today or later.',
       notFound: 'That template is gone. Pick another.',
-      startError: 'Could not start trip. Try again.',
-    },
+      startError: 'Could not start trip. Try again.'
+    }
   },
   join: {
     loading: 'Loading invite…',
@@ -387,13 +414,13 @@ export default {
     yourName: 'What do your barkada call you?',
     yourNamePlaceholder: 'e.g. Bea, Migs, Kat',
     nameRequired: 'Please enter your name.',
-    errorJoin: 'Could not join trip. Try again.',
+    errorJoin: 'Could not join trip. Try again.'
   },
   pera: {
     balance: {
       youOwe: 'You owe',
       owedToYou: 'Owed to you',
-      settled: 'Settled ✓',
+      settled: 'Settled ✓'
     },
     noExpenses: 'No expenses yet',
     noExpensesHint: 'Tap + to log the first gastos.',
@@ -417,19 +444,19 @@ export default {
       ocr: {
         reading: 'Reading receipt…',
         prefilled: 'Filled from receipt — edit anything',
-        lowConfidence: 'Hard to read — add details manually',
+        lowConfidence: 'Hard to read — add details manually'
       },
-      fetchRate: 'Today\'s rate',
+      fetchRate: "Today's rate",
       fetchingRate: 'Fetching…',
       rateAsOf: 'As of {date} UTC',
-      rateError: 'Could not fetch rate. Type one in.',
+      rateError: 'Could not fetch rate. Type one in.'
     },
     editExpense: {
       title: 'Edit Expense',
       cta: 'Save changes',
       saving: 'Saving…',
       delete: 'Delete expense',
-      saveError: 'Could not save changes. Try again.',
+      saveError: 'Could not save changes. Try again.'
     },
     historyEmpty: 'No edits yet',
     deleted: 'Expense removed',
@@ -439,17 +466,17 @@ export default {
     bakit: 'Bakit?',
     bakitHint: 'tap to see the math',
     bakitTitle: 'How this was split',
-    history: 'Edit history',
+    history: 'Edit history'
   },
   category: {
     food: 'Food',
     transport: 'Transport',
     stay: 'Stay',
     activities: 'Activities',
-    other: 'Other',
+    other: 'Other'
   },
   expense: {
-    you: 'You',
+    you: 'You'
   },
   split: {
     title: 'How to split?',
@@ -481,7 +508,8 @@ export default {
     addItem: 'Add item',
     removeItem: 'Remove item',
     noItems: 'No items yet',
-    exclusionHint: 'Skip people from this bill. Their share can be spread or covered by a partner.',
+    exclusionHint:
+      'Skip people from this bill. Their share can be spread or covered by a partner.',
     overflowLabel: 'Who covers skipped shares',
     overflowSpread: 'Spread to others',
     overflowPartner: 'Partner covers',
@@ -494,7 +522,8 @@ export default {
     whoWasHere: 'Who was here?',
     whoWasHereHint: 'Only ticked people share this expense.',
     groupUnits: 'Link as one unit',
-    groupUnitsHint: 'Couples, families, barkada subsets — tap members to link them. The first one bears the shared cost.',
+    groupUnitsHint:
+      'Couples, families, barkada subsets — tap members to link them. The first one bears the shared cost.',
     unitN: 'Unit {n}',
     unitMembersAria: 'Members in this unit',
     addUnit: 'Add unit',
@@ -505,13 +534,13 @@ export default {
     serviceCharge: 'Service %',
     tax: 'Tax %',
     tip: 'Tip (₱)',
-    addOnsHint: 'Added proportionally to each person\'s subtotal.',
-    roomCountHint: 'Split by room count, then pick who\'s in each room.',
+    addOnsHint: "Added proportionally to each person's subtotal.",
+    roomCountHint: "Split by room count, then pick who's in each room.",
     roomCountLabel: 'Rooms',
     roomN: 'Room {n}',
     perRoom: 'per room',
     roomMembersAria: 'Room {n} members',
-    roomCountCaveat: 'Full room picker arrives when Rooms ships (Phase 5d).',
+    roomCountCaveat: 'Full room picker arrives when Rooms ships (Phase 5d).'
   },
   settle: {
     title: 'Bayaran',
@@ -520,7 +549,7 @@ export default {
       pending: 'Pending',
       paid: 'Paid',
       verified: 'Verified ✓',
-      cancelled: 'Cancelled',
+      cancelled: 'Cancelled'
     },
     markPaid: 'Mark as paid',
     verify: 'Verify',
@@ -543,7 +572,7 @@ export default {
       nowLabel: 'Now',
       stillOpen: 'Still open',
       confirmCta: 'Nagbayad na ako {amount}',
-      saveError: 'Could not save partial payment. Try again.',
+      saveError: 'Could not save partial payment. Try again.'
     },
     lastCall: {
       title: 'Last call → Lock balances',
@@ -551,8 +580,8 @@ export default {
       cta: 'Lock balances',
       confirm: 'Lock balances? This cannot be undone.',
       locked: 'Trip is settled and locked.',
-      lockError: 'Could not lock balances. Try again.',
-    },
+      lockError: 'Could not lock balances. Try again.'
+    }
   },
   mapa: {
     title: 'Map',
@@ -566,7 +595,7 @@ export default {
     category: {
       food: 'Food',
       transit: 'Transit',
-      attractions: 'Attractions',
+      attractions: 'Attractions'
     },
     overpassError: 'Could not fetch nearby places.',
     overpassEmpty: 'No results in this area.',
@@ -585,8 +614,8 @@ export default {
       call117: 'Call 117 (PNP)',
       shareLocation: 'Share my location',
       locationShareText: 'SOS — I need help here:',
-      copied: 'Link copied to clipboard',
-    },
+      copied: 'Link copied to clipboard'
+    }
   },
   recap: {
     title: 'Recap',
@@ -603,7 +632,7 @@ export default {
       expensesCount: 'expenses',
       biggestExpense: 'Biggest expense',
       biggestSpender: 'Biggest spender',
-      mostActiveDay: 'Busiest day',
+      mostActiveDay: 'Busiest day'
     },
     export: {
       title: 'Export',
@@ -619,13 +648,14 @@ export default {
       icalEmpty: 'Add arrival times to your itinerary to export a calendar.',
       icalError: 'Could not make the calendar file. Try again.',
       share: 'Share recap card',
-      shareError: 'Could not make the share card. Try again.',
-    },
+      shareError: 'Could not make the share card. Try again.'
+    }
   },
   today: {
     title: 'Today',
     open: 'Open Today',
-    openHint: 'Live trip-day screen: alerts, your current stop, check-in & check-out.',
+    openHint:
+      'Live trip-day screen: alerts, your current stop, check-in & check-out.',
     loadError: 'Could not load today.',
     yourPart: 'Your part',
     nextSlot: 'Next',
@@ -644,21 +674,21 @@ export default {
     permissionDenied: 'Location permission denied — check-in works without it.',
     restDay: {
       title: 'Rest day',
-      hint: 'Nothing planned for today. Enjoy!',
+      hint: 'Nothing planned for today. Enjoy!'
     },
     empty: {
       title: 'No plan yet',
       hint: 'Add days and stops in Plan to see them here.',
-      cta: 'Go to Plan',
+      cta: 'Go to Plan'
     },
     alert: {
-      dismiss: 'Dismiss alert',
+      dismiss: 'Dismiss alert'
     },
     ride: {
       title: 'Your ride',
       aria: 'Your ride for today',
-      leaves: 'leaves {time}',
-    },
+      leaves: 'leaves {time}'
+    }
   },
   chat: {
     placeholder: 'Message…',
@@ -679,8 +709,8 @@ export default {
     unreadAria: '{base}, {n} unread',
     empty: {
       title: 'No messages yet',
-      hint: 'Say "G ka ba?" to kick things off.',
-    },
+      hint: 'Say "G ka ba?" to kick things off.'
+    }
   },
   location: {
     title: 'Live location',
@@ -690,7 +720,7 @@ export default {
     autoStop: 'Auto-stops {time}',
     expired: 'expired',
     inMinutes: 'in {n} min',
-    inHours: 'in {n} h',
+    inHours: 'in {n} h'
   },
   abono: {
     openCta: 'Record abono / pahiram',
@@ -701,10 +731,11 @@ export default {
     amount: 'Amount',
     note: 'Note (optional)',
     notePlaceholder: 'e.g. Breakfast Mon, borrowed tanim',
-    caveat: 'This moves money between two people only. It does not change any expense.',
+    caveat:
+      'This moves money between two people only. It does not change any expense.',
     cta: 'Record',
     saving: 'Saving…',
-    saveError: 'Could not save. Try again.',
+    saveError: 'Could not save. Try again.'
   },
   discount: {
     title: 'Vouchers & discounts',
@@ -714,7 +745,7 @@ export default {
     voucherTarget: 'Who gets the voucher?',
     voucherSpread: 'Spread across all',
     seniorPWD: 'Senior / PWD (20% off their own share)',
-    hint: 'Senior/PWD applies before voucher. Totals are recalculated on save.',
+    hint: 'Senior/PWD applies before voucher. Totals are recalculated on save.'
   },
   docs: {
     heading: 'Docs',
@@ -722,7 +753,7 @@ export default {
     menuHint: 'Passports, bookings, waivers, QR codes',
     uploadCta: 'Upload',
     loading: 'Loading docs…',
-    caveat: 'Don\'t upload passwords, PINs, or card numbers.',
+    caveat: "Don't upload passwords, PINs, or card numbers.",
     openAria: 'Open {title}',
     deleteAria: 'Delete {title}',
     openError: 'Could not open file. Try again.',
@@ -731,14 +762,14 @@ export default {
     undoError: 'Could not undo. Try again.',
     empty: {
       title: 'No docs yet',
-      hint: 'Upload passports, bookings, waivers, or QR codes to share with the barkada.',
+      hint: 'Upload passports, bookings, waivers, or QR codes to share with the barkada.'
     },
     kind: {
       passport: 'Passports & IDs',
       booking: 'Bookings',
       waiver: 'Waivers',
       insurance: 'Insurance',
-      other: 'Other',
+      other: 'Other'
     },
     upload: {
       title: 'Upload to vault',
@@ -756,8 +787,8 @@ export default {
       tooLarge: 'File is bigger than 10 MB. Try a smaller one.',
       emptyFile: 'File is empty.',
       notSignedIn: 'Please sign in to upload.',
-      saveError: 'Could not upload. Try again.',
-    },
+      saveError: 'Could not upload. Try again.'
+    }
   },
   rooms: {
     title: 'Rooms',
@@ -778,7 +809,7 @@ export default {
     remove: 'Delete {label}',
     removeConfirm: 'Delete {label}?',
     saveError: 'Could not save room. Try again.',
-    unassignedN: '{n} member unassigned | {n} members unassigned',
+    unassignedN: '{n} member unassigned | {n} members unassigned'
   },
   rides: {
     title: 'Rides',
@@ -786,7 +817,7 @@ export default {
     loading: 'Loading rides…',
     empty: 'No rides yet. Add vans, cars, or motorbikes to group passengers.',
     labelField: 'Label',
-    labelPlaceholder: 'e.g. Van 1, Kuya Boy\'s car',
+    labelPlaceholder: "e.g. Van 1, Kuya Boy's car",
     driverField: 'Driver (optional)',
     driverNone: 'No driver assigned',
     driver: 'Driver: {name}',
@@ -804,7 +835,7 @@ export default {
     remove: 'Delete {label}',
     removeConfirm: 'Delete {label}?',
     saveError: 'Could not save ride. Try again.',
-    unassignedN: '{n} member no ride | {n} members no ride',
+    unassignedN: '{n} member no ride | {n} members no ride'
   },
   barkada: {
     title: 'Barkada',
@@ -822,7 +853,7 @@ export default {
       trips: '{n} trip | {n} trips',
       daysAway: 'days away',
       totalSpent: 'total spent',
-      biggest: 'Biggest trip: {name} · {amount}',
+      biggest: 'Biggest trip: {name} · {amount}'
     },
     awards: {
       title: 'Awards',
@@ -831,7 +862,7 @@ export default {
       umaabsent: 'Pambansang umaabsent',
       checkinRate: '{pct}% check-in rate',
       alalay: 'Alalay of the year',
-      abonosN: '{n} abono | {n} abonos',
+      abonosN: '{n} abono | {n} abonos'
     },
     noDestination: 'No destination',
     leave: 'Leave',
@@ -846,8 +877,8 @@ export default {
     notFound: 'Barkada not found.',
     empty: {
       title: 'No barkadas yet',
-      hint: 'A barkada is a saved group — handy for recurring trips.',
-    },
+      hint: 'A barkada is a saved group — handy for recurring trips.'
+    }
   },
   ako: {
     nameLabel: 'Your name',
@@ -864,19 +895,19 @@ export default {
         gcash: 'GCash',
         maya: 'Maya',
         bank: 'Bank',
-        cash: 'Cash',
+        cash: 'Cash'
       },
       number: 'Number / Account',
       makeDefault: 'Set as default',
       save: 'Save',
       cancel: 'Cancel',
       delete: 'Remove',
-      default: 'Default',
+      default: 'Default'
     },
     language: {
       title: 'Language',
       en: 'English',
-      fil: 'Taglish',
+      fil: 'Taglish'
     },
     push: {
       title: 'Reminders',
@@ -884,11 +915,13 @@ export default {
       allowLabel: 'Allow reminders',
       on: 'On',
       off: 'Off',
-      blocked: 'Blocked in your browser — enable notifications in settings to turn these on.',
-      unsupported: 'This browser doesn\'t support push notifications.',
-      permissionDenied: 'Permission denied. Enable notifications in browser settings.',
+      blocked:
+        'Blocked in your browser — enable notifications in settings to turn these on.',
+      unsupported: "This browser doesn't support push notifications.",
+      permissionDenied:
+        'Permission denied. Enable notifications in browser settings.',
       noKey: 'Server VAPID key is missing. Ask the organizer to set it up.',
-      toggleError: 'Could not change reminders. Try again.',
+      toggleError: 'Could not change reminders. Try again.'
     },
     ai: {
       title: 'AI assistance',
@@ -897,26 +930,27 @@ export default {
       on: 'On',
       off: 'Off',
       callsLeft: '{n} of 5 AI calls left this hour',
-      hint: 'Free tier. Rate-limited per device. No data leaves without your action.',
+      hint: 'Free tier. Rate-limited per device. No data leaves without your action.'
     },
     openWith: {
       title: 'Open with your barkada',
-      subtitle: 'Running tabs that haven\'t been settled yet.',
+      subtitle: "Running tabs that haven't been settled yet.",
       youOwe: 'You owe {name}',
-      owesYou: '{name} owes you',
+      owesYou: '{name} owes you'
     },
     export: {
       title: 'Your data',
-      subtitle: 'Download a copy of your profile, trips, expenses, and settlements.',
+      subtitle:
+        'Download a copy of your profile, trips, expenses, and settlements.',
       cta: 'Export my data',
       building: 'Preparing…',
-      error: 'Could not build export. Try again.',
+      error: 'Could not build export. Try again.'
     },
     legal: {
       title: 'About & legal',
       privacy: 'Privacy policy',
       terms: 'Terms of service',
-      support: 'Contact support',
+      support: 'Contact support'
     },
     signOut: 'Sign out',
     delete: {
@@ -924,24 +958,27 @@ export default {
       title: 'Delete your account?',
       body: 'This is permanent. We cannot undo it after you confirm.',
       loseTrips: 'You lose access to all your trips.',
-      loseExpenses: 'Your logged expenses and receipts stay in the group but no longer count as yours.',
-      staysAsFormer: 'Your name is replaced by "Former member" in other people\'s trips.',
+      loseExpenses:
+        'Your logged expenses and receipts stay in the group but no longer count as yours.',
+      staysAsFormer:
+        'Your name is replaced by "Former member" in other people\'s trips.',
       acknowledge: 'I understand this is permanent.',
       confirmCta: 'Delete my account',
       deleting: 'Deleting…',
       balanceOpen: 'You still have open balances.',
-      balanceOpenHint: '{n} settlement(s) are not verified yet. Settle up first.',
+      balanceOpenHint:
+        '{n} settlement(s) are not verified yet. Settle up first.',
       goHome: 'Go to my trips',
-      genericError: 'Could not delete the account. Try again.',
-    },
+      genericError: 'Could not delete the account. Try again.'
+    }
   },
   auth: {
     splash: {
-      tagline: 'Plan trips. Split fairly. No drama.',
+      tagline: 'Plan the trip. Split the gastos. Stay friends.',
       subtitle: 'For your barkada: from "G ka ba?" to "bayad na lahat."',
       badgeNoAds: 'No ads',
       badgeFree: 'Free',
-      badgePesoFirst: 'Peso first',
+      badgePesoFirst: 'Peso first'
     },
     continueGoogle: 'Continue with Google',
     continueFacebook: 'Continue with Facebook',
@@ -950,25 +987,36 @@ export default {
       title: 'Save your trips',
       body: "You have expenses and payments recorded. Create an account so you don't lose them.",
       cta: 'Create account',
-      skip: 'Stay as guest',
+      skip: 'Stay as guest'
     },
     pwaInstall: {
       title: 'Add Gala to your home screen',
       body: 'Get the full app experience — works offline too.',
       cta: 'Add to home screen',
-      skip: 'Not now',
+      skip: 'Not now'
     },
     signIn: {
       tab: 'Sign in',
+      tabsLabel: 'Sign in or create account',
+      tabLogin: 'Log in',
+      tabCreate: 'Create account',
       title: 'Sign in to Gala',
       subtitle: 'Enter your email and password.',
-      email: 'Email address',
-      emailPlaceholder: "you{'@'}example.com",
+      email: 'Email',
+      emailPlaceholder: "migs{'@'}email.com",
       password: 'Password',
-      passwordPlaceholder: 'Min. 6 characters',
+      passwordPlaceholder: '••••••••',
+      showPassword: 'Show password',
+      hidePassword: 'Hide password',
+      forgot: 'Forgot password?',
+      forgotNeedEmail: 'Type your email above first.',
+      forgotSent: 'We sent a reset link. Check your inbox.',
+      forgotError: 'Could not send the reset link. Try again.',
+      orContinueWith: 'or continue with',
+      agreement: 'By continuing you agree to the {terms} and {privacy}.',
       cta: 'Sign in',
       sending: 'Signing in…',
-      error: 'Wrong email or password. Try again.',
+      error: 'Wrong email or password. Try again.'
     },
     signUp: {
       tab: 'Sign up',
@@ -982,7 +1030,7 @@ export default {
       passwordMismatch: 'Passwords do not match.',
       sentTitle: 'Check your email',
       sent: 'We sent a confirmation link. Click it to activate your account, then sign in.',
-      error: 'Could not create account. Try again.',
+      error: 'Could not create account. Try again.'
     },
     verify: {
       title: 'Check your email',
@@ -991,7 +1039,7 @@ export default {
       resend: 'Resend link',
       resendIn: 'Resend in {sec}s',
       wrongEmail: 'Wrong email? Go back',
-      waiting: 'Waiting for sign-in…',
+      waiting: 'Waiting for sign-in…'
     },
     setup: {
       title: 'What do your barkada call you?',
@@ -1000,7 +1048,7 @@ export default {
       namePlaceholder: 'e.g. Bea, Migs, Kat',
       cta: 'Continue',
       saving: 'Saving…',
-      nameRequired: 'Please enter your name.',
-    },
-  },
+      nameRequired: 'Please enter your name.'
+    }
+  }
 }

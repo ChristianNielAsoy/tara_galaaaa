@@ -13,7 +13,7 @@ export function roundTo5(c: Centavo): Centavo {
 export function distributeRemainder(
   totalCentavos: Centavo,
   ids: string[],
-  absorberId: string,
+  absorberId: string
 ): Record<string, Centavo> {
   const base = Math.trunc(totalCentavos / ids.length)
   const remainder = totalCentavos - base * ids.length
@@ -25,7 +25,8 @@ export function distributeRemainder(
     result[absorberId] = (result[absorberId] ?? 0) + remainder
   } else if (remainder !== 0) {
     // absorber not in list — last person takes it
-    result[ids[ids.length - 1]!] = (result[ids[ids.length - 1]!] ?? 0) + remainder
+    result[ids[ids.length - 1]!] =
+      (result[ids[ids.length - 1]!] ?? 0) + remainder
   }
   return result
 }

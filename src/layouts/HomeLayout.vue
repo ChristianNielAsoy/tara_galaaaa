@@ -1,40 +1,34 @@
 <template>
-  <q-layout view="lHh lpr lFf">
+  <q-layout
+    view="lHh lpr lFf"
+    class="home-shell"
+    :class="{
+      'home-shell--rail': showRail,
+      'home-shell--rail-collapsed': showRail && railCollapsed
+    }"
+  >
+    <!-- Phase 8c: desktop vertical nav rail. CSS hides it under 1024px. -->
+    <NavRail
+      v-if="showRail"
+      :leading="railLeading"
+      :trailing="railTrailing"
+      :add-label="t('nav.add')"
+      :aria-label="t('nav.home')"
+      :collapse-label="t('nav.railCollapse')"
+      :expand-label="t('nav.railExpand')"
+      :collapsed="railCollapsed"
+      @add="openCreateTrip"
+      @toggle-collapsed="toggleRail"
+    />
+
     <q-page-container>
       <router-view />
     </q-page-container>
 
-    <q-footer :style="{ padding: 0, border: 'none' }">
-      <nav class="gala-tab-bar" :aria-label="t('nav.home')">
-        <router-link to="/" class="gala-tab" exact :aria-label="t('nav.home')">
-          <span class="ms" aria-hidden="true">home</span>
-          <span class="gala-tab-label">{{ t('nav.home') }}</span>
-        </router-link>
-
-        <router-link to="/barkada" class="gala-tab" :aria-label="t('nav.barkada')">
-          <span class="ms" aria-hidden="true">group</span>
-          <span class="gala-tab-label">{{ t('nav.barkada') }}</span>
-        </router-link>
-
-        <button
-          class="gala-tab-add"
-          type="button"
-          :aria-label="t('nav.add')"
-          @click="openCreateTrip"
-        >
-          <span class="ms ms--lg" aria-hidden="true">add</span>
-        </button>
-
-        <router-link to="/inbox" class="gala-tab" :aria-label="t('nav.inbox')">
-          <span class="ms" aria-hidden="true">inbox</span>
-          <span class="gala-tab-label">{{ t('nav.inbox') }}</span>
-        </router-link>
-
-        <router-link to="/ako" class="gala-tab" :aria-label="t('nav.ako')">
-          <span class="ms" aria-hidden="true">person</span>
-          <span class="gala-tab-label">{{ t('nav.ako') }}</span>
-        </router-link>
-      </nav>
+    <!-- Bottom tabs — labelled nav (nav.landmark.app), aria-current on
+         the current tab. Hidden at ≥1024px where the NavRail takes over. -->
+    <q-footer :style="{ padding: 0, border: 'none' }" class="home-bottom-bar">
+      <AppTabs @add="openCreateTrip" />
     </q-footer>
 
     <PwaInstallSheet />
@@ -46,7 +40,7 @@
     />
 
     <!-- Create trip bottom sheet -->
-    <q-dialog v-model="showCreate" position="bottom" :maximized="false">
+    <q-dialog v-model="showCreate" :maximized="false">
       <q-card class="create-sheet">
         <div class="create-sheet__handle" aria-hidden="true" />
 
@@ -54,7 +48,11 @@
 
         <!-- 6a: horizontal template picker above the empty form -->
         <div class="tpl-picker" :aria-label="t('trip.templates.pickerAria')">
-          <div class="tpl-picker__row" role="radiogroup" :aria-label="t('trip.templates.pickerAria')">
+          <div
+            class="tpl-picker__row"
+            role="radiogroup"
+            :aria-label="t('trip.templates.pickerAria')"
+          >
             <!-- Skeletons while loading -->
             <template v-if="tplLoading">
               <div
@@ -77,8 +75,12 @@
               @click="selectTemplate(null)"
             >
               <span class="ms tpl-card__icon" aria-hidden="true">add_box</span>
-              <span class="tpl-card__name">{{ t('trip.templates.blank') }}</span>
-              <span class="tpl-card__sub">{{ t('trip.templates.blankSub') }}</span>
+              <span class="tpl-card__name">{{
+                t('trip.templates.blank')
+              }}</span>
+              <span class="tpl-card__sub">{{
+                t('trip.templates.blankSub')
+              }}</span>
             </button>
 
             <!-- Template cards -->
@@ -95,18 +97,24 @@
               @click="selectTemplate(tpl.id)"
             >
               <span class="tpl-card__gradient" aria-hidden="true" />
-              <span class="tpl-card__days">{{ t('trip.templates.daysN', { n: tpl.days }) }}</span>
+              <span class="tpl-card__days">{{
+                t('trip.templates.daysN', { n: tpl.days })
+              }}</span>
               <span class="tpl-card__name">{{ templateDisplayName(tpl) }}</span>
               <span class="tpl-card__sub">{{ tpl.destination }}</span>
             </button>
           </div>
-          <p v-if="tplError" class="create-error" role="alert">{{ tplError }}</p>
+          <p v-if="tplError" class="create-error" role="alert">{{
+            tplError
+          }}</p>
         </div>
 
         <!-- Starts-on field (only required when a template is picked — the
              RPC seeds itinerary days starting from this date) -->
         <div v-if="selectedTemplateId" class="create-field">
-          <label class="create-label" for="trip-starts-on">{{ t('trip.templates.startsOn') }}</label>
+          <label class="create-label" for="trip-starts-on">{{
+            t('trip.templates.startsOn')
+          }}</label>
           <input
             id="trip-starts-on"
             v-model="form.startsOn"
@@ -115,11 +123,15 @@
             :min="todayIso"
             :disabled="creating"
           />
-          <p v-if="startsOnError" class="create-error" role="alert">{{ startsOnError }}</p>
+          <p v-if="startsOnError" class="create-error" role="alert">{{
+            startsOnError
+          }}</p>
         </div>
 
         <div class="create-field">
-          <label class="create-label" for="trip-name">{{ t('trip.create.name') }}</label>
+          <label class="create-label" for="trip-name">{{
+            t('trip.create.name')
+          }}</label>
           <input
             id="trip-name"
             ref="nameInput"
@@ -131,11 +143,15 @@
             maxlength="60"
             @keydown.enter="handleCreate"
           />
-          <p v-if="nameError" class="create-error" role="alert">{{ nameError }}</p>
+          <p v-if="nameError" class="create-error" role="alert">{{
+            nameError
+          }}</p>
         </div>
 
         <div class="create-field">
-          <label class="create-label" for="trip-destination">{{ t('trip.create.destination') }}</label>
+          <label class="create-label" for="trip-destination">{{
+            t('trip.create.destination')
+          }}</label>
           <input
             id="trip-destination"
             v-model="form.destination"
@@ -148,8 +164,15 @@
         </div>
 
         <div class="create-field">
-          <label class="create-label" for="trip-currency">{{ t('trip.create.currency') }}</label>
-          <select id="trip-currency" v-model="form.currency" class="gala-input gala-select" :disabled="creating">
+          <label class="create-label" for="trip-currency">{{
+            t('trip.create.currency')
+          }}</label>
+          <select
+            id="trip-currency"
+            v-model="form.currency"
+            class="gala-input gala-select"
+            :disabled="creating"
+          >
             <option value="PHP">PHP — Philippine Peso</option>
             <option value="USD">USD — US Dollar</option>
             <option value="SGD">SGD — Singapore Dollar</option>
@@ -181,14 +204,27 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, provide, nextTick, onMounted } from 'vue'
+import {
+  computed,
+  ref,
+  reactive,
+  provide,
+  nextTick,
+  onMounted,
+  onBeforeUnmount
+} from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useTrips } from '@/composables/useTrips'
 import { useAuthStore } from '@/stores/auth'
-import { useTripTemplates, type TripTemplate } from '@/composables/useTripTemplates'
+import {
+  useTripTemplates,
+  type TripTemplate
+} from '@/composables/useTripTemplates'
 import PwaInstallSheet from '@/components/PwaInstallSheet.vue'
 import GuestUpgradeSheet from '@/components/GuestUpgradeSheet.vue'
+import NavRail, { type NavRailItem } from '@/components/NavRail.vue'
+import AppTabs from '@/components/AppTabs.vue'
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -201,10 +237,21 @@ const startsOnError = ref('')
 const nameInput = ref<HTMLInputElement | null>(null)
 
 const todayIso = new Date().toISOString().slice(0, 10)
-const form = reactive({ name: '', destination: '', currency: 'PHP', startsOn: todayIso })
+const form = reactive({
+  name: '',
+  destination: '',
+  currency: 'PHP',
+  startsOn: todayIso
+})
 
 // ── 6a: Templates ──────────────────────────────────────────────────────────
-const { templates, loading: tplLoading, error: tplError, listOfficial, startFromTemplate } = useTripTemplates()
+const {
+  templates,
+  loading: tplLoading,
+  error: tplError,
+  listOfficial,
+  startFromTemplate
+} = useTripTemplates()
 const selectedTemplateId = ref<string | null>(null)
 
 function templateDisplayName(tpl: TripTemplate): string {
@@ -213,7 +260,7 @@ function templateDisplayName(tpl: TripTemplate): string {
 
 function selectTemplate(id: string | null) {
   selectedTemplateId.value = id
-  const tpl = id ? templates.value.find((t2) => t2.id === id) : null
+  const tpl = id ? templates.value.find(t2 => t2.id === id) : null
   if (tpl) {
     // Prefill destination; leave name blank so the user still chooses one.
     if (!form.destination.trim()) form.destination = tpl.destination
@@ -255,7 +302,7 @@ async function handleCreate() {
     const result = await startFromTemplate(
       selectedTemplateId.value,
       form.name,
-      form.startsOn,
+      form.startsOn
     )
     creating.value = false
     if (result.ok) {
@@ -323,11 +370,80 @@ onMounted(() => {
     if (shouldPromptUpgrade()) showGuestUpgrade.value = true
   }, 2500)
 })
+
+// ── 8c: Desktop nav rail ──────────────────────────────────────────────────
+// `showRail` gates the whole rail markup — we use matchMedia so SSR and the
+// first client paint agree. Local storage remembers the collapsed state
+// across visits. The bottom tab bar still lives in the template; CSS hides
+// one or the other based on the same breakpoint.
+
+const RAIL_KEY = 'gala:navRailCollapsed'
+const DESKTOP_MQ = '(min-width: 1024px)'
+
+const showRail = ref(false)
+const railCollapsed = ref(
+  typeof localStorage !== 'undefined' && localStorage.getItem(RAIL_KEY) === '1'
+)
+
+let mq: MediaQueryList | null = null
+
+function syncRail(e?: MediaQueryListEvent | MediaQueryList) {
+  showRail.value = !!e?.matches
+}
+
+function toggleRail() {
+  railCollapsed.value = !railCollapsed.value
+  if (typeof localStorage !== 'undefined') {
+    localStorage.setItem(RAIL_KEY, railCollapsed.value ? '1' : '0')
+  }
+}
+
+const railLeading = computed<NavRailItem[]>(() => [
+  { key: 'home', to: '/', icon: 'home', label: t('nav.home'), exact: true },
+  { key: 'barkada', to: '/barkada', icon: 'group', label: t('nav.barkada') }
+])
+const railTrailing = computed<NavRailItem[]>(() => [
+  { key: 'inbox', to: '/inbox', icon: 'inbox', label: t('nav.inbox') },
+  { key: 'ako', to: '/ako', icon: 'person', label: t('nav.ako') }
+])
+
+onMounted(() => {
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    mq = window.matchMedia(DESKTOP_MQ)
+    syncRail(mq)
+    mq.addEventListener('change', syncRail)
+  }
+})
+onBeforeUnmount(() => {
+  mq?.removeEventListener('change', syncRail)
+})
 </script>
 
 <style scoped lang="scss">
+// ── 8c: Desktop nav rail scaffolding ────────────────────────────────────
+// At ≥1024px we insert a 240px / 72px fixed rail on the left; the
+// page-container shifts right by that width. The bottom bar is hidden
+// at the same breakpoint so the two nav surfaces never co-exist.
+@media (min-width: 1024px) {
+  .home-shell :deep(.q-page-container) {
+    padding-left: var(--gala-nav-rail-w);
+    transition: padding-left 0.18s ease;
+  }
+  .home-shell--rail-collapsed :deep(.q-page-container) {
+    padding-left: var(--gala-nav-rail-collapsed-w);
+  }
+  .home-bottom-bar {
+    display: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-shell :deep(.q-page-container) {
+    transition: none;
+  }
+}
+
 .create-sheet {
-  border-radius: 24px 24px 0 0 !important;
+  border-radius: 24px !important;
   padding: 12px 20px 32px;
   background: var(--gala-papel);
   display: flex;
@@ -386,7 +502,9 @@ onMounted(() => {
   gap: 10px;
   margin-top: 4px;
 
-  .gala-btn { flex: 1; }
+  .gala-btn {
+    flex: 1;
+  }
 }
 
 // ── 6a: Template picker ───────────────────────────────────────────────────
@@ -402,7 +520,9 @@ onMounted(() => {
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
 
-  &::-webkit-scrollbar { display: none; }
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .tpl-card {
@@ -423,10 +543,18 @@ onMounted(() => {
   overflow: hidden;
   scroll-snap-align: start;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.12s, transform 0.12s;
+  transition:
+    border-color 0.12s,
+    transform 0.12s;
 
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 
   &--active {
     border-color: var(--gala-tinta);
@@ -449,7 +577,12 @@ onMounted(() => {
   }
 
   &--skeleton {
-    background: linear-gradient(90deg, var(--gala-papel), var(--gala-card-border), var(--gala-papel));
+    background: linear-gradient(
+      90deg,
+      var(--gala-papel),
+      var(--gala-card-border),
+      var(--gala-papel)
+    );
     background-size: 200% 100%;
     animation: tpl-shimmer 1.2s linear infinite;
     cursor: default;
@@ -458,15 +591,27 @@ onMounted(() => {
   &__gradient {
     position: absolute;
     inset: 0 0 56px 0;
-    background: linear-gradient(135deg, var(--gala-araw) 0%, var(--gala-jeep) 100%);
+    background: linear-gradient(
+      135deg,
+      var(--gala-araw) 0%,
+      var(--gala-jeep) 100%
+    );
     opacity: 0.85;
   }
 
   // Slug-specific tints so cards look different at a glance.
-  &[data-slug="palawan-4d3n"] .tpl-card__gradient { background: linear-gradient(135deg, #2A6FBF 0%, #2E8B57 100%); }
-  &[data-slug="baguio-weekend"] .tpl-card__gradient { background: linear-gradient(135deg, #2E8B57 0%, #22201C 100%); }
-  &[data-slug="sagada-loop"] .tpl-card__gradient { background: linear-gradient(135deg, #6B6458 0%, #22201C 100%); }
-  &[data-slug="siargao-chill"] .tpl-card__gradient { background: linear-gradient(135deg, #F2B21B 0%, #2A6FBF 100%); }
+  &[data-slug='palawan-4d3n'] .tpl-card__gradient {
+    background: linear-gradient(135deg, #2a6fbf 0%, #2e8b57 100%);
+  }
+  &[data-slug='baguio-weekend'] .tpl-card__gradient {
+    background: linear-gradient(135deg, #2e8b57 0%, #22201c 100%);
+  }
+  &[data-slug='sagada-loop'] .tpl-card__gradient {
+    background: linear-gradient(135deg, #6b6458 0%, #22201c 100%);
+  }
+  &[data-slug='siargao-chill'] .tpl-card__gradient {
+    background: linear-gradient(135deg, #f2b21b 0%, #2a6fbf 100%);
+  }
 
   &__days {
     position: absolute;
@@ -503,12 +648,20 @@ onMounted(() => {
 }
 
 @keyframes tpl-shimmer {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tpl-card { transition: border-color 0.12s; }
-  .tpl-card--skeleton { animation: none; }
+  .tpl-card {
+    transition: border-color 0.12s;
+  }
+  .tpl-card--skeleton {
+    animation: none;
+  }
 }
 </style>

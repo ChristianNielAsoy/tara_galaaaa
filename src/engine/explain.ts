@@ -5,7 +5,11 @@ function peso(c: Centavo): string {
 }
 
 // Returns a human-readable explanation of how a person's share was computed.
-export function bakit(line: BillLine, profileId: string, shareCentavos: Centavo): string {
+export function bakit(
+  line: BillLine,
+  profileId: string,
+  shareCentavos: Centavo
+): string {
   const n = line.participants.length
   const names = line.participants.join(', ')
 
@@ -17,7 +21,9 @@ export function bakit(line: BillLine, profileId: string, shareCentavos: Centavo)
       return `Treated by ${line.treaterId ?? 'treater'} — ${peso(0)}`
 
     case 'equal': {
-      const active = line.participants.filter((id) => !(line.skipIds ?? []).includes(id))
+      const active = line.participants.filter(
+        id => !(line.skipIds ?? []).includes(id)
+      )
       return `${peso(line.amountCentavos)} ÷ ${active.length} (${active.join(', ')}) = ${peso(shareCentavos)}`
     }
 
@@ -29,7 +35,10 @@ export function bakit(line: BillLine, profileId: string, shareCentavos: Centavo)
 
     case 'shares': {
       const weight = line.customShares?.[profileId] ?? 0
-      const totalWeight = Object.values(line.customShares ?? {}).reduce((a, b) => a + b, 0)
+      const totalWeight = Object.values(line.customShares ?? {}).reduce(
+        (a, b) => a + b,
+        0
+      )
       return `${weight} of ${totalWeight} shares = ${peso(shareCentavos)}`
     }
 
@@ -43,7 +52,9 @@ export function bakit(line: BillLine, profileId: string, shareCentavos: Centavo)
       return `Voluntary kontri — ${peso(shareCentavos)}`
 
     case 'exclusion': {
-      const active = line.participants.filter((id) => !(line.skipIds ?? []).includes(id))
+      const active = line.participants.filter(
+        id => !(line.skipIds ?? []).includes(id)
+      )
       return `${peso(line.amountCentavos)} ÷ ${active.length} (${active.join(', ')}) = ${peso(shareCentavos)}`
     }
 
@@ -51,5 +62,6 @@ export function bakit(line: BillLine, profileId: string, shareCentavos: Centavo)
       return `${peso(shareCentavos)} (${line.mode})`
   }
 
-  void n; void names // suppress unused warnings for future use
+  void n
+  void names // suppress unused warnings for future use
 }

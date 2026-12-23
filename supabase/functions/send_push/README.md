@@ -12,14 +12,14 @@ Cleans up stale subscriptions on 404/410 responses from the push service.
    npx web-push generate-vapid-keys
    ```
 
-2. Set the *public* key on the client (safe to expose):
+2. Set the _public_ key on the client (safe to expose):
 
    ```
    # .env.local
    VITE_VAPID_PUBLIC_KEY=<public>
    ```
 
-3. Set the *private* key as a Supabase secret (never commit it):
+3. Set the _private_ key as a Supabase secret (never commit it):
 
    ```bash
    supabase secrets set VAPID_PRIVATE_KEY=<private>

@@ -23,7 +23,7 @@ export function applyExclusions(line: BillLine): Record<string, Centavo> {
     }
   } else {
     // spread: re-split among active only
-    const active = line.participants.filter((id) => !skipIds.has(id))
+    const active = line.participants.filter(id => !skipIds.has(id))
     if (active.length > 0) {
       const activeShares = splitEqual(line.amountCentavos, active)
       for (const [id, share] of Object.entries(activeShares)) result[id] = share

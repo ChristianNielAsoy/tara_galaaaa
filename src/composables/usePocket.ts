@@ -40,12 +40,12 @@ export function usePocket() {
   // Total spent across all personal expenses (not deleted, not promoted)
   const totalSpentCentavos = computed(() =>
     personalExpenses.value
-      .filter((e) => !e.deleted_at && !e.promoted_to_expense_id)
-      .reduce((sum, e) => sum + e.amount_centavos, 0),
+      .filter(e => !e.deleted_at && !e.promoted_to_expense_id)
+      .reduce((sum, e) => sum + e.amount_centavos, 0)
   )
 
-  const remainingCentavos = computed(() =>
-    (wallet.value?.total_centavos ?? 0) - totalSpentCentavos.value,
+  const remainingCentavos = computed(
+    () => (wallet.value?.total_centavos ?? 0) - totalSpentCentavos.value
   )
 
   async function loadWallet(tripId: string): Promise<PocketWallet | null> {
@@ -62,7 +62,10 @@ export function usePocket() {
     wallet.value = data as PocketWallet | null
 
     if (wallet.value) {
-      await Promise.all([listEnvelopes(wallet.value.id), listPersonalExpenses(wallet.value.id)])
+      await Promise.all([
+        listEnvelopes(wallet.value.id),
+        listPersonalExpenses(wallet.value.id)
+      ])
     }
     return wallet.value
   }
@@ -71,7 +74,7 @@ export function usePocket() {
     tripId: string,
     totalCentavos: number,
     days: number,
-    countGroupShares = true,
+    countGroupShares = true
   ): Promise<PocketWallet | null> {
     const authStore = useAuthStore()
     if (!authStore.user) return null
@@ -83,7 +86,7 @@ export function usePocket() {
         user_id: authStore.user.id,
         total_centavos: totalCentavos,
         days,
-        count_group_shares: countGroupShares,
+        count_group_shares: countGroupShares
       })
       .select()
       .single()
@@ -97,9 +100,14 @@ export function usePocket() {
 
   async function updateWallet(
     id: string,
-    updates: Partial<Pick<PocketWallet, 'total_centavos' | 'days' | 'count_group_shares'>>,
+    updates: Partial<
+      Pick<PocketWallet, 'total_centavos' | 'days' | 'count_group_shares'>
+    >
   ): Promise<boolean> {
-    const { error } = await supabase.from('pocket_wallets').update(updates).eq('id', id)
+    const { error } = await supabase
+      .from('pocket_wallets')
+      .update(updates)
+      .eq('id', id)
     if (!error && wallet.value) Object.assign(wallet.value, updates)
     return !error
   }
@@ -119,12 +127,18 @@ export function usePocket() {
     walletId: string,
     name: string,
     kind: 'daily' | 'set_aside',
-    plannedCentavos: number,
+    plannedCentavos: number
   ): Promise<PocketEnvelope | null> {
     const nextSort = envelopes.value.length
     const { data, error } = await supabase
       .from('pocket_envelopes')
-      .insert({ wallet_id: walletId, name, kind, planned_centavos: plannedCentavos, sort: nextSort })
+      .insert({
+        wallet_id: walletId,
+        name,
+        kind,
+        planned_centavos: plannedCentavos,
+        sort: nextSort
+      })
       .select()
       .single()
     if (error || !data) return null
@@ -135,19 +149,25 @@ export function usePocket() {
 
   async function updateEnvelope(
     id: string,
-    updates: Partial<Pick<PocketEnvelope, 'name' | 'planned_centavos' | 'sort'>>,
+    updates: Partial<Pick<PocketEnvelope, 'name' | 'planned_centavos' | 'sort'>>
   ): Promise<boolean> {
-    const { error } = await supabase.from('pocket_envelopes').update(updates).eq('id', id)
+    const { error } = await supabase
+      .from('pocket_envelopes')
+      .update(updates)
+      .eq('id', id)
     if (!error) {
-      const e = envelopes.value.find((e) => e.id === id)
+      const e = envelopes.value.find(e => e.id === id)
       if (e) Object.assign(e, updates)
     }
     return !error
   }
 
   async function deleteEnvelope(id: string): Promise<boolean> {
-    const { error } = await supabase.from('pocket_envelopes').delete().eq('id', id)
-    if (!error) envelopes.value = envelopes.value.filter((e) => e.id !== id)
+    const { error } = await supabase
+      .from('pocket_envelopes')
+      .delete()
+      .eq('id', id)
+    if (!error) envelopes.value = envelopes.value.filter(e => e.id !== id)
     return !error
   }
 
@@ -167,7 +187,7 @@ export function usePocket() {
     walletId: string,
     amountCentavos: number,
     title: string,
-    envelopeId?: string,
+    envelopeId?: string
   ): Promise<PersonalExpense | null> {
     const { data, error } = await supabase
       .from('personal_expenses')
@@ -175,7 +195,7 @@ export function usePocket() {
         wallet_id: walletId,
         envelope_id: envelopeId ?? null,
         amount_centavos: amountCentavos,
-        title,
+        title
       })
       .select()
       .single()
@@ -191,18 +211,22 @@ export function usePocket() {
       .from('personal_expenses')
       .update({ deleted_at: now })
       .eq('id', id)
-    if (!error) personalExpenses.value = personalExpenses.value.filter((e) => e.id !== id)
+    if (!error)
+      personalExpenses.value = personalExpenses.value.filter(e => e.id !== id)
     return !error
   }
 
   // Mark a personal expense as promoted to a group expense (audit trail only — no delete)
-  async function promoteToGroupExpense(id: string, groupExpenseId: string): Promise<boolean> {
+  async function promoteToGroupExpense(
+    id: string,
+    groupExpenseId: string
+  ): Promise<boolean> {
     const { error } = await supabase
       .from('personal_expenses')
       .update({ promoted_to_expense_id: groupExpenseId })
       .eq('id', id)
     if (!error) {
-      const e = personalExpenses.value.find((e) => e.id === id)
+      const e = personalExpenses.value.find(e => e.id === id)
       if (e) e.promoted_to_expense_id = groupExpenseId
     }
     return !error
@@ -224,6 +248,6 @@ export function usePocket() {
     listPersonalExpenses,
     logPersonalExpense,
     deletePersonalExpense,
-    promoteToGroupExpense,
+    promoteToGroupExpense
   }
 }

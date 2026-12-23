@@ -13,13 +13,13 @@ const baseLine = (): BillLine => ({
   amountCentavos: 48000,
   mode: 'equal',
   participants: ['bea', 'migs', 'pia', 'kat'],
-  skipOverflow: 'spread',
+  skipOverflow: 'spread'
 })
 
 describe('splitEqual', () => {
   it('splits evenly', () => {
     const r = splitEqual(40000, ['a', 'b', 'c', 'd'])
-    expect(Object.values(r).every((v) => v === 10000)).toBe(true)
+    expect(Object.values(r).every(v => v === 10000)).toBe(true)
     expect(Object.values(r).reduce((a, b) => a + b, 0)).toBe(40000)
   })
 
@@ -70,7 +70,7 @@ describe('splitByItem', () => {
       mode: 'item',
       amountCentavos: 36000,
       quantity: 3,
-      assignments: { bea: 1, migs: 2 },
+      assignments: { bea: 1, migs: 2 }
     }
     const r = splitByItem(line)
     // unitCost = 36000/3 = 12000; bea=12000, migs=24000
@@ -98,7 +98,7 @@ describe('applyExclusions (spread)', () => {
       ...baseLine(),
       mode: 'exclusion',
       skipIds: ['bea'],
-      skipOverflow: 'spread',
+      skipOverflow: 'spread'
     }
     const r = applyExclusions(line)
     expect(r['bea']).toBe(0)
@@ -118,7 +118,7 @@ describe('applyExclusions (partner)', () => {
       mode: 'exclusion',
       skipIds: ['bea'],
       skipOverflow: 'partner',
-      partnerMap: { bea: 'kat' },
+      partnerMap: { bea: 'kat' }
     }
     const r = applyExclusions(line)
     expect(r['bea']).toBe(0)

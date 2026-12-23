@@ -44,9 +44,9 @@ export interface DiscountConfig {
 
 export type SplitConfig =
   | { mode: 'equal' }
-  | { mode: 'custom'; customShares: Record<string, number> }   // centavos per person, must sum to total
-  | { mode: 'shares'; weights: Record<string, number> }         // weight per person
-  | { mode: 'libre'; treaterId: string }                        // treater pays 0, payer fronts it as a gift
+  | { mode: 'custom'; customShares: Record<string, number> } // centavos per person, must sum to total
+  | { mode: 'shares'; weights: Record<string, number> } // weight per person
+  | { mode: 'libre'; treaterId: string } // treater pays 0, payer fronts it as a gift
 
 export function useExpenses() {
   const expenses = ref<Expense[]>([])
@@ -60,7 +60,7 @@ export function useExpenses() {
     const { data, error: sbError } = await supabase
       .from('expenses')
       .select(
-        'id, trip_id, paid_by, amount_centavos, currency, exchange_rate, description, category, expense_date, receipt_url, voucher_centavos, voucher_target_id, discount_metadata, created_at, expense_shares(id, profile_id, final_centavos)',
+        'id, trip_id, paid_by, amount_centavos, currency, exchange_rate, description, category, expense_date, receipt_url, voucher_centavos, voucher_target_id, discount_metadata, created_at, expense_shares(id, profile_id, final_centavos)'
       )
       .eq('trip_id', tripId)
       .eq('is_deleted', false)
@@ -68,7 +68,10 @@ export function useExpenses() {
       .order('created_at', { ascending: false })
 
     loading.value = false
-    if (sbError) { error.value = sbError.message; return }
+    if (sbError) {
+      error.value = sbError.message
+      return
+    }
 
     expenses.value = (data ?? []) as Expense[]
   }
@@ -83,7 +86,7 @@ export function useExpenses() {
     splitConfig: SplitConfig = { mode: 'equal' },
     currency = 'PHP',
     exchangeRate = 1,
-    discount: DiscountConfig = {},
+    discount: DiscountConfig = {}
   ): Promise<Expense | null> {
     const today = new Date().toISOString().split('T')[0]!
     const expenseId = crypto.randomUUID()
@@ -110,44 +113,54 @@ export function useExpenses() {
       created_by: paidBy,
       voucher_centavos: discount.voucherCentavos ?? 0,
       voucher_target_id: discount.voucherTargetId ?? null,
-      discount_metadata: metadata,
+      discount_metadata: metadata
     }
 
-    const shareMap = computeShares(amountCentavos, paidBy, members, splitConfig, discount)
+    const shareMap = computeShares(
+      amountCentavos,
+      paidBy,
+      members,
+      splitConfig,
+      discount
+    )
     const shareRows = Object.entries(shareMap).map(([profileId, centavos]) => ({
       expense_id: expenseId,
       profile_id: profileId,
       raw_centavos: centavos,
       discount_centavos: 0,
-      final_centavos: centavos,
+      final_centavos: centavos
     }))
 
     const expenseResult = await offline.wrapWrite(
       () => supabase.from('expenses').insert(row).select().single(),
       { operation: 'insert', table: 'expenses', payload: row },
-      { idempotencyKey: `expense:${expenseId}`, optimistic: row },
+      { idempotencyKey: `expense:${expenseId}`, optimistic: row }
     )
 
-    if (!expenseResult.queued && (expenseResult.error || !expenseResult.data)) return null
+    if (!expenseResult.queued && (expenseResult.error || !expenseResult.data))
+      return null
 
     const shareResult = await offline.wrapWrite(
       () => supabase.from('expense_shares').insert(shareRows).select(),
       { operation: 'insert', table: 'expense_shares', payload: shareRows },
-      { idempotencyKey: `expense_shares:${expenseId}` },
+      { idempotencyKey: `expense_shares:${expenseId}` }
     )
 
     // Online-only rollback: expense persisted but shares failed → soft-delete.
     // Offline: both calls are queued as a pair; the server processes them in
     // order and either both succeed or flushOnline parks the shares entry.
     if (!shareResult.queued && shareResult.error) {
-      await supabase.from('expenses').update({ is_deleted: true }).eq('id', expenseId)
+      await supabase
+        .from('expenses')
+        .update({ is_deleted: true })
+        .eq('id', expenseId)
       return null
     }
 
-    const synthesizedShares: ExpenseShare[] = shareRows.map((r) => ({
+    const synthesizedShares: ExpenseShare[] = shareRows.map(r => ({
       id: crypto.randomUUID(),
       profile_id: r.profile_id,
-      final_centavos: r.final_centavos,
+      final_centavos: r.final_centavos
     }))
 
     return {
@@ -155,7 +168,7 @@ export function useExpenses() {
       receipt_url: null,
       discount_metadata: metadata,
       created_at: new Date().toISOString(),
-      expense_shares: synthesizedShares,
+      expense_shares: synthesizedShares
     } as Expense
   }
 
@@ -165,7 +178,7 @@ export function useExpenses() {
       .from('expenses')
       .update({ is_deleted: true, deleted_at: now, deleted_by: deletedBy })
       .eq('id', id)
-    expenses.value = expenses.value.filter((e) => e.id !== id)
+    expenses.value = expenses.value.filter(e => e.id !== id)
   }
 
   async function restoreExpense(id: string): Promise<boolean> {
@@ -182,29 +195,41 @@ export function useExpenses() {
   async function editExpense(
     id: string,
     updates: Partial<
-      Pick<Expense, 'description' | 'category' | 'expense_date' | 'amount_centavos' | 'paid_by'>
+      Pick<
+        Expense,
+        | 'description'
+        | 'category'
+        | 'expense_date'
+        | 'amount_centavos'
+        | 'paid_by'
+      >
     >,
     members?: Member[],
-    splitConfig?: SplitConfig,
+    splitConfig?: SplitConfig
   ): Promise<boolean> {
     const offline = useOfflineStore()
     const values = { ...updates, updated_at: new Date().toISOString() }
 
     const result = await offline.wrapWrite(
       () => supabase.from('expenses').update(values).eq('id', id).select(),
-      { operation: 'update', table: 'expenses', payload: { match: { id }, values } },
-      { idempotencyKey: `expense:${id}:edit:${Date.now()}` },
+      {
+        operation: 'update',
+        table: 'expenses',
+        payload: { match: { id }, values }
+      },
+      { idempotencyKey: `expense:${id}:edit:${Date.now()}` }
     )
 
     if (!result.queued && result.error) return false
 
     const reshareNeeded =
-      (updates.amount_centavos !== undefined || updates.paid_by !== undefined) &&
+      (updates.amount_centavos !== undefined ||
+        updates.paid_by !== undefined) &&
       members &&
       splitConfig
 
     if (reshareNeeded) {
-      const existing = expenses.value.find((e) => e.id === id)
+      const existing = expenses.value.find(e => e.id === id)
       const amount = updates.amount_centavos ?? existing?.amount_centavos ?? 0
       const paidBy = updates.paid_by ?? existing?.paid_by ?? ''
 
@@ -218,19 +243,21 @@ export function useExpenses() {
         await supabase.from('expense_shares').delete().eq('expense_id', id)
 
         const shareMap = computeShares(amount, paidBy, members!, splitConfig!)
-        const shareRows = Object.entries(shareMap).map(([profileId, centavos]) => ({
-          expense_id: id,
-          profile_id: profileId,
-          raw_centavos: centavos,
-          discount_centavos: 0,
-          final_centavos: centavos,
-        }))
+        const shareRows = Object.entries(shareMap).map(
+          ([profileId, centavos]) => ({
+            expense_id: id,
+            profile_id: profileId,
+            raw_centavos: centavos,
+            discount_centavos: 0,
+            final_centavos: centavos
+          })
+        )
         await supabase.from('expense_shares').insert(shareRows)
       }
     }
 
     // Reflect update in local reactive list
-    const idx = expenses.value.findIndex((e) => e.id === id)
+    const idx = expenses.value.findIndex(e => e.id === id)
     if (idx !== -1) {
       expenses.value[idx] = { ...expenses.value[idx]!, ...updates }
     }
@@ -238,7 +265,16 @@ export function useExpenses() {
     return true
   }
 
-  return { expenses, loading, error, listExpenses, addExpense, softDelete, restoreExpense, editExpense }
+  return {
+    expenses,
+    loading,
+    error,
+    listExpenses,
+    addExpense,
+    softDelete,
+    restoreExpense,
+    editExpense
+  }
 }
 
 function computeShares(
@@ -246,32 +282,40 @@ function computeShares(
   paidBy: string,
   members: Member[],
   splitConfig: SplitConfig,
-  discount: DiscountConfig = {},
+  discount: DiscountConfig = {}
 ): Record<string, number> {
-  const participants = members.map((m) => m.profile_id)
+  const participants = members.map(m => m.profile_id)
   const discountMods = {
-    voucherCentavos: discount.voucherCentavos && discount.voucherCentavos > 0 ? discount.voucherCentavos : undefined,
+    voucherCentavos:
+      discount.voucherCentavos && discount.voucherCentavos > 0
+        ? discount.voucherCentavos
+        : undefined,
     voucherTargetId: discount.voucherTargetId ?? undefined,
-    seniorPWDIds: discount.seniorPwdIds && discount.seniorPwdIds.length > 0 ? discount.seniorPwdIds : undefined,
+    seniorPWDIds:
+      discount.seniorPwdIds && discount.seniorPwdIds.length > 0
+        ? discount.seniorPwdIds
+        : undefined
   }
 
   if (splitConfig.mode === 'equal') {
     const result = splitMixedBill({
       id: 'tmp',
-      lines: [{
-        id: 'line-1',
-        description: '',
-        amountCentavos,
-        mode: 'equal',
-        participants,
-        skipOverflow: 'spread',
-      }],
+      lines: [
+        {
+          id: 'line-1',
+          description: '',
+          amountCentavos,
+          mode: 'equal',
+          participants,
+          skipOverflow: 'spread'
+        }
+      ],
       allParticipants: participants,
       roundingRule: 'peso',
       roundingAbsorberId: paidBy,
-      ...discountMods,
+      ...discountMods
     })
-    return Object.fromEntries(result.map((s) => [s.profileId, s.shareCentavos]))
+    return Object.fromEntries(result.map(s => [s.profileId, s.shareCentavos]))
   }
 
   if (splitConfig.mode === 'custom') {
@@ -283,32 +327,36 @@ function computeShares(
 
   if (splitConfig.mode === 'shares') {
     const weights = splitConfig.weights
-    const activeIds = Object.keys(weights).filter((id) => (weights[id] ?? 0) > 0)
+    const activeIds = Object.keys(weights).filter(id => (weights[id] ?? 0) > 0)
     if (activeIds.length === 0) return {}
-    const activeWeights = Object.fromEntries(activeIds.map((id) => [id, weights[id]!]))
+    const activeWeights = Object.fromEntries(
+      activeIds.map(id => [id, weights[id]!])
+    )
     const weighted = splitWeighted(amountCentavos, activeWeights)
     // Participants with weight 0 get 0
-    return Object.fromEntries(participants.map((id) => [id, weighted[id] ?? 0]))
+    return Object.fromEntries(participants.map(id => [id, weighted[id] ?? 0]))
   }
 
   if (splitConfig.mode === 'libre') {
     const result = splitMixedBill({
       id: 'tmp',
-      lines: [{
-        id: 'line-1',
-        description: '',
-        amountCentavos,
-        mode: 'libre',
-        participants,
-        treaterId: splitConfig.treaterId,
-        skipOverflow: 'spread',
-      }],
+      lines: [
+        {
+          id: 'line-1',
+          description: '',
+          amountCentavos,
+          mode: 'libre',
+          participants,
+          treaterId: splitConfig.treaterId,
+          skipOverflow: 'spread'
+        }
+      ],
       allParticipants: participants,
       roundingRule: 'none',
       roundingAbsorberId: splitConfig.treaterId,
-      ...discountMods,
+      ...discountMods
     })
-    return Object.fromEntries(result.map((s) => [s.profileId, s.shareCentavos]))
+    return Object.fromEntries(result.map(s => [s.profileId, s.shareCentavos]))
   }
 
   return {}

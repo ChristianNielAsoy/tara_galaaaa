@@ -1,16 +1,23 @@
 <template>
-  <q-dialog :model-value="modelValue" position="bottom" @update:model-value="emit('update:modelValue', $event)">
+  <q-dialog
+    :model-value="modelValue"
+    @update:model-value="emit('update:modelValue', $event)"
+  >
     <q-card class="add-sheet">
       <div class="add-sheet__handle" aria-hidden="true" />
       <h2 class="add-sheet__title">
-        {{ isEditMode ? t('pera.editExpense.title') : t('pera.addExpense.title') }}
+        {{
+          isEditMode ? t('pera.editExpense.title') : t('pera.addExpense.title')
+        }}
       </h2>
 
       <!-- Amount -->
       <div class="add-field">
         <label class="add-label" for="exp-amount">
           {{ t('pera.addExpense.amount') }}
-          <span v-if="form.currency !== 'PHP'" class="add-label__curr-chip">{{ form.currency }}</span>
+          <span v-if="form.currency !== 'PHP'" class="add-label__curr-chip">{{
+            form.currency
+          }}</span>
         </label>
         <AmountInput
           v-model="form.amountCentavos"
@@ -27,23 +34,33 @@
           @click="showCurrencyRow = !showCurrencyRow"
         >
           <span class="ms ms--sm" aria-hidden="true">currency_exchange</span>
-          {{ form.currency === 'PHP' ? t('pera.addExpense.changeCurrency') : `${form.currency} × ${form.exchangeRate}` }}
+          {{
+            form.currency === 'PHP'
+              ? t('pera.addExpense.changeCurrency')
+              : `${form.currency} × ${form.exchangeRate}`
+          }}
         </button>
 
         <div v-if="showCurrencyRow" class="add-currency-row">
           <div class="add-currency-row__col">
-            <label class="add-label add-label--sm" for="exp-curr">{{ t('pera.addExpense.currency') }}</label>
+            <label class="add-label add-label--sm" for="exp-curr">{{
+              t('pera.addExpense.currency')
+            }}</label>
             <select
               id="exp-curr"
               v-model="form.currency"
               class="gala-input gala-select"
               :disabled="saving"
             >
-              <option v-for="c in CURRENCY_OPTIONS" :key="c" :value="c">{{ c }}</option>
+              <option v-for="c in CURRENCY_OPTIONS" :key="c" :value="c">{{
+                c
+              }}</option>
             </select>
           </div>
           <div v-if="form.currency !== 'PHP'" class="add-currency-row__col">
-            <label class="add-label add-label--sm" for="exp-rate">{{ t('pera.addExpense.exchangeRate') }}</label>
+            <label class="add-label add-label--sm" for="exp-rate">{{
+              t('pera.addExpense.exchangeRate')
+            }}</label>
             <div class="rate-row">
               <input
                 id="exp-rate"
@@ -66,8 +83,13 @@
                   class="ms ms--sm"
                   aria-hidden="true"
                   :class="{ 'rate-spin': fxRateStatus === 'fetching' }"
-                >{{ fxRateStatus === 'fetching' ? 'sync' : 'download' }}</span>
-                {{ fxRateStatus === 'fetching' ? t('pera.addExpense.fetchingRate') : t('pera.addExpense.fetchRate') }}
+                  >{{ fxRateStatus === 'fetching' ? 'sync' : 'download' }}</span
+                >
+                {{
+                  fxRateStatus === 'fetching'
+                    ? t('pera.addExpense.fetchingRate')
+                    : t('pera.addExpense.fetchRate')
+                }}
               </button>
             </div>
           </div>
@@ -90,7 +112,11 @@
 
         <!-- Converted amount preview -->
         <p
-          v-if="form.currency !== 'PHP' && form.amountCentavos > 0 && form.exchangeRate > 0"
+          v-if="
+            form.currency !== 'PHP' &&
+            form.amountCentavos > 0 &&
+            form.exchangeRate > 0
+          "
           class="add-currency-preview"
           aria-live="polite"
         >
@@ -100,7 +126,9 @@
 
       <!-- Description -->
       <div class="add-field">
-        <label class="add-label" for="exp-desc">{{ t('pera.addExpense.description') }}</label>
+        <label class="add-label" for="exp-desc">{{
+          t('pera.addExpense.description')
+        }}</label>
         <input
           id="exp-desc"
           v-model="form.description"
@@ -126,19 +154,36 @@
 
       <!-- Receipt photo (optional) -->
       <div class="add-field">
-        <span class="add-label" id="photo-label">{{ previewUrl ? t('pera.addExpense.changePhoto') : t('pera.addExpense.addPhoto') }}</span>
+        <span class="add-label" id="photo-label">{{
+          previewUrl
+            ? t('pera.addExpense.changePhoto')
+            : t('pera.addExpense.addPhoto')
+        }}</span>
         <div class="photo-row" aria-labelledby="photo-label">
           <button
             type="button"
             class="photo-btn"
             :disabled="saving"
-            :aria-label="previewUrl ? t('pera.addExpense.changePhoto') : t('pera.addExpense.addPhoto')"
+            :aria-label="
+              previewUrl
+                ? t('pera.addExpense.changePhoto')
+                : t('pera.addExpense.addPhoto')
+            "
             @click="triggerPhotoPick"
           >
             <span class="ms ms--sm" aria-hidden="true">add_a_photo</span>
-            {{ previewUrl ? t('pera.addExpense.changePhoto') : t('pera.addExpense.addPhoto') }}
+            {{
+              previewUrl
+                ? t('pera.addExpense.changePhoto')
+                : t('pera.addExpense.addPhoto')
+            }}
           </button>
-          <img v-if="previewUrl" :src="previewUrl" class="photo-preview" :alt="t('pera.addExpense.receiptAlt')" />
+          <img
+            v-if="previewUrl"
+            :src="previewUrl"
+            class="photo-preview"
+            :alt="t('pera.addExpense.receiptAlt')"
+          />
         </div>
         <input
           ref="fileInput"
@@ -155,7 +200,11 @@
           <span class="ms ms--sm" aria-hidden="true">auto_fix_high</span>
           {{ t('pera.addExpense.ocr.reading') }}
         </p>
-        <p v-else-if="ocrStatus === 'filled'" class="ocr-status ocr-status--ok" role="status">
+        <p
+          v-else-if="ocrStatus === 'filled'"
+          class="ocr-status ocr-status--ok"
+          role="status"
+        >
           <span class="ms ms--sm" aria-hidden="true">check_circle</span>
           {{ t('pera.addExpense.ocr.prefilled') }}
         </p>
@@ -166,14 +215,22 @@
 
         <!-- 6c-4: Describe-with-AI — appears when OCR couldn't prefill confidently -->
         <button
-          v-if="ai.enabled.value && pendingPhoto && (ocrStatus === 'low' || ocrStatus === 'error')"
+          v-if="
+            ai.enabled.value &&
+            pendingPhoto &&
+            (ocrStatus === 'low' || ocrStatus === 'error')
+          "
           type="button"
           class="describe-ai-btn"
           :disabled="describing"
           @click="describeReceiptWithAI"
         >
           <span class="ms ms--sm" aria-hidden="true">auto_awesome</span>
-          {{ describing ? t('ai.describeReceipt.running') : t('ai.describeReceipt.cta') }}
+          {{
+            describing
+              ? t('ai.describeReceipt.running')
+              : t('ai.describeReceipt.cta')
+          }}
         </button>
         <p v-if="describeError" class="ocr-status ocr-status--err" role="alert">
           <span class="ms ms--sm" aria-hidden="true">error</span>
@@ -189,7 +246,9 @@
 
       <!-- Who paid -->
       <div class="add-field">
-        <label class="add-label" for="exp-paidby">{{ t('pera.addExpense.paidBy') }}</label>
+        <label class="add-label" for="exp-paidby">{{
+          t('pera.addExpense.paidBy')
+        }}</label>
         <select
           id="exp-paidby"
           v-model="form.paidBy"
@@ -197,20 +256,32 @@
           :disabled="saving"
           @change="onPayerChange"
         >
-          <option v-for="m in members" :key="m.profile_id" :value="m.profile_id">
-            {{ m.profile_id === currentUserId
-              ? `${m.display_name} (${t('expense.you')})`
-              : m.display_name }}
+          <option
+            v-for="m in members"
+            :key="m.profile_id"
+            :value="m.profile_id"
+          >
+            {{
+              m.profile_id === currentUserId
+                ? `${m.display_name} (${t('expense.you')})`
+                : m.display_name
+            }}
           </option>
         </select>
       </div>
 
       <!-- Split mode selector -->
       <div class="add-field">
-        <span class="add-label" id="split-mode-label">{{ t('split.title') }}</span>
+        <span class="add-label" id="split-mode-label">{{
+          t('split.title')
+        }}</span>
 
         <!-- Primary modes row (Pantay + Per item) -->
-        <div class="split-mode-chips" role="group" aria-labelledby="split-mode-label">
+        <div
+          class="split-mode-chips"
+          role="group"
+          aria-labelledby="split-mode-label"
+        >
           <button
             v-for="mode in PRIMARY_SPLIT_MODES"
             :key="mode.value"
@@ -232,13 +303,19 @@
             :aria-expanded="showMoreModes"
             @click="toggleMoreModes"
           >
-            <span class="ms ms--sm" aria-hidden="true">{{ showMoreModes ? 'expand_less' : 'more_horiz' }}</span>
+            <span class="ms ms--sm" aria-hidden="true">{{
+              showMoreModes ? 'expand_less' : 'more_horiz'
+            }}</span>
             {{ showMoreModes ? t('split.fewerModes') : t('split.moreModes') }}
           </button>
         </div>
 
         <!-- Expanded: custom / shares / libre -->
-        <div v-if="showMoreModes" class="split-mode-chips split-mode-chips--more" role="group">
+        <div
+          v-if="showMoreModes"
+          class="split-mode-chips split-mode-chips--more"
+          role="group"
+        >
           <button
             v-for="mode in MORE_SPLIT_MODES"
             :key="mode.value"
@@ -257,7 +334,10 @@
       <!-- Mode sub-forms -->
 
       <!-- PANTAY: equal -->
-      <div v-if="form.splitMode === 'equal'" class="split-subform split-subform--info">
+      <div
+        v-if="form.splitMode === 'equal'"
+        class="split-subform split-subform--info"
+      >
         <span class="ms ms--sm" aria-hidden="true">groups</span>
         {{ t('split.splitAmong', { n: members.length }) }}
         <span v-if="perPersonEqual > 0" class="split-subform__per-person">
@@ -271,7 +351,11 @@
           <li v-for="m in members" :key="m.profile_id" class="split-member-row">
             <MemberAvatar :name="m.display_name" size="sm" />
             <span class="split-member-name">
-              {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+              {{
+                m.profile_id === currentUserId
+                  ? `${m.display_name} (${t('expense.you')})`
+                  : m.display_name
+              }}
             </span>
             <div class="split-amount-wrap">
               <span class="split-currency" aria-hidden="true">₱</span>
@@ -291,7 +375,9 @@
         <div class="split-remaining" :class="remainingClass">
           <span class="ms ms--sm" aria-hidden="true">{{ remainingIcon }}</span>
           <span v-if="remaining === 0">{{ t('split.balanced') }}</span>
-          <span v-else-if="remaining > 0">{{ formatPHP(remaining) }} {{ t('split.unassigned') }}</span>
+          <span v-else-if="remaining > 0"
+            >{{ formatPHP(remaining) }} {{ t('split.unassigned') }}</span
+          >
           <span v-else>{{ formatPHP(-remaining) }} {{ t('split.over') }}</span>
         </div>
       </div>
@@ -302,7 +388,11 @@
           <li v-for="m in members" :key="m.profile_id" class="split-member-row">
             <MemberAvatar :name="m.display_name" size="sm" />
             <span class="split-member-name">
-              {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+              {{
+                m.profile_id === currentUserId
+                  ? `${m.display_name} (${t('expense.you')})`
+                  : m.display_name
+              }}
             </span>
             <div class="split-weight-wrap">
               <button
@@ -311,17 +401,25 @@
                 :aria-label="`Decrease ${m.display_name} share`"
                 :disabled="(form.weights[m.profile_id] ?? 1) <= 0"
                 @click="adjustWeight(m.profile_id, -1)"
-              >−</button>
-              <span class="split-weight-val">{{ form.weights[m.profile_id] ?? 1 }}</span>
+                >−</button
+              >
+              <span class="split-weight-val">{{
+                form.weights[m.profile_id] ?? 1
+              }}</span>
               <button
                 type="button"
                 class="split-stepper"
                 :aria-label="`Increase ${m.display_name} share`"
                 @click="adjustWeight(m.profile_id, 1)"
-              >+</button>
+                >+</button
+              >
             </div>
             <span class="split-computed-amount">
-              {{ computedShares[m.profile_id] ? formatPHP(computedShares[m.profile_id]!) : '—' }}
+              {{
+                computedShares[m.profile_id]
+                  ? formatPHP(computedShares[m.profile_id]!)
+                  : '—'
+              }}
             </span>
           </li>
         </ul>
@@ -331,7 +429,11 @@
       <div v-if="form.splitMode === 'item'" class="split-subform">
         <p class="split-subform__hint">{{ t('split.perItemHint') }}</p>
         <ul class="item-list" role="list">
-          <li v-for="(line, idx) in form.lineItems" :key="line.id" class="item-row">
+          <li
+            v-for="(line, idx) in form.lineItems"
+            :key="line.id"
+            class="item-row"
+          >
             <div class="item-row__top">
               <input
                 v-model="line.description"
@@ -349,7 +451,17 @@
                   :value="toDisplay(line.amountCentavos)"
                   class="split-amount-input"
                   :aria-label="t('split.itemAmountAria', { n: idx + 1 })"
-                  @input="(e) => line.amountCentavos = Math.round((parseFloat(((e.target as HTMLInputElement).value).replace(/[^\d.]/g, '')) || 0) * 100)"
+                  @input="
+                    e =>
+                      (line.amountCentavos = Math.round(
+                        (parseFloat(
+                          (e.target as HTMLInputElement).value.replace(
+                            /[^\d.]/g,
+                            ''
+                          )
+                        ) || 0) * 100
+                      ))
+                  "
                 />
               </div>
               <button
@@ -361,17 +473,27 @@
                 <span class="ms ms--sm" aria-hidden="true">close</span>
               </button>
             </div>
-            <div class="item-row__members" role="group" :aria-label="t('split.itemMembersAria')">
+            <div
+              class="item-row__members"
+              role="group"
+              :aria-label="t('split.itemMembersAria')"
+            >
               <button
                 v-for="m in attendingMembers"
                 :key="m.profile_id"
                 type="button"
                 class="item-member-chip"
-                :class="{ 'item-member-chip--on': line.memberIds.includes(m.profile_id) }"
+                :class="{
+                  'item-member-chip--on': line.memberIds.includes(m.profile_id)
+                }"
                 :aria-pressed="line.memberIds.includes(m.profile_id)"
                 @click="toggleItemMember(line, m.profile_id)"
               >
-                {{ m.profile_id === currentUserId ? t('expense.you') : m.display_name }}
+                {{
+                  m.profile_id === currentUserId
+                    ? t('expense.you')
+                    : m.display_name
+                }}
               </button>
             </div>
           </li>
@@ -380,17 +502,34 @@
           <span class="ms ms--sm" aria-hidden="true">add</span>
           {{ t('split.addItem') }}
         </button>
-        <div class="split-remaining" :class="{
-          'split-remaining--ok':   lineItemsRemaining === 0 && form.lineItems.length > 0,
-          'split-remaining--warn': lineItemsRemaining > 0,
-          'split-remaining--over': lineItemsRemaining < 0,
-        }">
+        <div
+          class="split-remaining"
+          :class="{
+            'split-remaining--ok':
+              lineItemsRemaining === 0 && form.lineItems.length > 0,
+            'split-remaining--warn': lineItemsRemaining > 0,
+            'split-remaining--over': lineItemsRemaining < 0
+          }"
+        >
           <span class="ms ms--sm" aria-hidden="true">
-            {{ lineItemsRemaining === 0 ? 'check_circle' : lineItemsRemaining > 0 ? 'info' : 'warning' }}
+            {{
+              lineItemsRemaining === 0
+                ? 'check_circle'
+                : lineItemsRemaining > 0
+                  ? 'info'
+                  : 'warning'
+            }}
           </span>
-          <span v-if="lineItemsRemaining === 0 && form.lineItems.length > 0">{{ t('split.balanced') }}</span>
-          <span v-else-if="lineItemsRemaining > 0">{{ formatPHP(lineItemsRemaining) }} {{ t('split.unassigned') }}</span>
-          <span v-else-if="lineItemsRemaining < 0">{{ formatPHP(-lineItemsRemaining) }} {{ t('split.over') }}</span>
+          <span v-if="lineItemsRemaining === 0 && form.lineItems.length > 0">{{
+            t('split.balanced')
+          }}</span>
+          <span v-else-if="lineItemsRemaining > 0"
+            >{{ formatPHP(lineItemsRemaining) }}
+            {{ t('split.unassigned') }}</span
+          >
+          <span v-else-if="lineItemsRemaining < 0"
+            >{{ formatPHP(-lineItemsRemaining) }} {{ t('split.over') }}</span
+          >
           <span v-else>{{ t('split.noItems') }}</span>
         </div>
       </div>
@@ -399,28 +538,50 @@
       <div v-if="form.splitMode === 'exclusion'" class="split-subform">
         <p class="split-subform__hint">{{ t('split.exclusionHint') }}</p>
         <ul class="split-member-list" role="list">
-          <li v-for="m in attendingMembers" :key="m.profile_id" class="split-member-row split-exc-row">
+          <li
+            v-for="m in attendingMembers"
+            :key="m.profile_id"
+            class="split-member-row split-exc-row"
+          >
             <input
               :id="`exc-${m.profile_id}`"
               type="checkbox"
               class="disc-check"
               :checked="form.skipIds.includes(m.profile_id)"
-              @change="form.skipIds.includes(m.profile_id)
-                ? form.skipIds = form.skipIds.filter((x) => x !== m.profile_id)
-                : form.skipIds = [...form.skipIds, m.profile_id]"
+              @change="
+                form.skipIds.includes(m.profile_id)
+                  ? (form.skipIds = form.skipIds.filter(
+                      x => x !== m.profile_id
+                    ))
+                  : (form.skipIds = [...form.skipIds, m.profile_id])
+              "
             />
-            <label :for="`exc-${m.profile_id}`" class="split-member-name split-exc-label">
-              {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+            <label
+              :for="`exc-${m.profile_id}`"
+              class="split-member-name split-exc-label"
+            >
+              {{
+                m.profile_id === currentUserId
+                  ? `${m.display_name} (${t('expense.you')})`
+                  : m.display_name
+              }}
             </label>
             <select
-              v-if="form.skipIds.includes(m.profile_id) && form.skipOverflow === 'partner'"
+              v-if="
+                form.skipIds.includes(m.profile_id) &&
+                form.skipOverflow === 'partner'
+              "
               v-model="form.partnerMap[m.profile_id]"
               class="gala-input gala-select split-partner-select"
               :aria-label="t('split.partnerFor', { name: m.display_name })"
             >
               <option value="">{{ t('split.partnerPick') }}</option>
               <option
-                v-for="p in attendingMembers.filter((x) => x.profile_id !== m.profile_id && !form.skipIds.includes(x.profile_id))"
+                v-for="p in attendingMembers.filter(
+                  x =>
+                    x.profile_id !== m.profile_id &&
+                    !form.skipIds.includes(x.profile_id)
+                )"
                 :key="p.profile_id"
                 :value="p.profile_id"
               >
@@ -429,7 +590,11 @@
             </select>
           </li>
         </ul>
-        <div class="exc-overflow" role="radiogroup" :aria-label="t('split.overflowLabel')">
+        <div
+          class="exc-overflow"
+          role="radiogroup"
+          :aria-label="t('split.overflowLabel')"
+        >
           <label class="exc-overflow__opt">
             <input type="radio" value="spread" v-model="form.skipOverflow" />
             {{ t('split.overflowSpread') }}
@@ -445,10 +610,18 @@
       <div v-if="form.splitMode === 'pasalo'" class="split-subform">
         <p class="split-subform__hint">{{ t('split.pasaloHint') }}</p>
         <ul class="split-member-list" role="list">
-          <li v-for="m in attendingMembers" :key="m.profile_id" class="split-member-row">
+          <li
+            v-for="m in attendingMembers"
+            :key="m.profile_id"
+            class="split-member-row"
+          >
             <MemberAvatar :name="m.display_name" size="sm" />
             <span class="split-member-name">
-              {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+              {{
+                m.profile_id === currentUserId
+                  ? `${m.display_name} (${t('expense.you')})`
+                  : m.display_name
+              }}
             </span>
             <div class="split-amount-wrap">
               <span class="split-currency" aria-hidden="true">₱</span>
@@ -458,7 +631,17 @@
                 :value="toDisplay(form.pledges[m.profile_id] ?? 0)"
                 class="split-amount-input"
                 :aria-label="t('split.pledgeAria', { name: m.display_name })"
-                @input="(e) => form.pledges[m.profile_id] = Math.round((parseFloat(((e.target as HTMLInputElement).value).replace(/[^\d.]/g, '')) || 0) * 100)"
+                @input="
+                  e =>
+                    (form.pledges[m.profile_id] = Math.round(
+                      (parseFloat(
+                        (e.target as HTMLInputElement).value.replace(
+                          /[^\d.]/g,
+                          ''
+                        )
+                      ) || 0) * 100
+                    ))
+                "
               />
             </div>
           </li>
@@ -473,21 +656,38 @@
         >
           <div
             class="pledge-bar__fill"
-            :class="{ 'pledge-bar__fill--full': totalPledgedCentavos >= form.amountCentavos && form.amountCentavos > 0 }"
+            :class="{
+              'pledge-bar__fill--full':
+                totalPledgedCentavos >= form.amountCentavos &&
+                form.amountCentavos > 0
+            }"
             :style="{ width: pledgeRatio + '%' }"
           />
         </div>
-        <p class="pledge-status" :class="{
-          'pledge-status--full': totalPledgedCentavos === form.amountCentavos && form.amountCentavos > 0,
-          'pledge-status--over': totalPledgedCentavos > form.amountCentavos,
-        }">
+        <p
+          class="pledge-status"
+          :class="{
+            'pledge-status--full':
+              totalPledgedCentavos === form.amountCentavos &&
+              form.amountCentavos > 0,
+            'pledge-status--over': totalPledgedCentavos > form.amountCentavos
+          }"
+        >
           <span class="ms ms--sm" aria-hidden="true">
-            {{ totalPledgedCentavos === form.amountCentavos ? 'check_circle' : totalPledgedCentavos > form.amountCentavos ? 'warning' : 'savings' }}
+            {{
+              totalPledgedCentavos === form.amountCentavos
+                ? 'check_circle'
+                : totalPledgedCentavos > form.amountCentavos
+                  ? 'warning'
+                  : 'savings'
+            }}
           </span>
-          {{ t('split.pledgedOf', {
-            pledged: formatPHP(totalPledgedCentavos),
-            total: formatPHP(form.amountCentavos),
-          }) }}
+          {{
+            t('split.pledgedOf', {
+              pledged: formatPHP(totalPledgedCentavos),
+              total: formatPHP(form.amountCentavos)
+            })
+          }}
         </p>
       </div>
 
@@ -495,7 +695,9 @@
       <div v-if="form.splitMode === 'roomCount'" class="split-subform">
         <p class="split-subform__hint">{{ t('split.roomCountHint') }}</p>
         <div class="room-count-row">
-          <label class="add-label--sm" for="exp-rooms">{{ t('split.roomCountLabel') }}</label>
+          <label class="add-label--sm" for="exp-rooms">{{
+            t('split.roomCountLabel')
+          }}</label>
           <input
             id="exp-rooms"
             v-model.number="form.roomCount"
@@ -506,13 +708,32 @@
             step="1"
             inputmode="numeric"
           />
-          <span class="room-cost-hint" v-if="form.amountCentavos > 0 && form.roomCount > 0">
-            ≈ {{ formatPHP(Math.floor(form.amountCentavos / Math.max(1, form.roomCount))) }} {{ t('split.perRoom') }}
+          <span
+            class="room-cost-hint"
+            v-if="form.amountCentavos > 0 && form.roomCount > 0"
+          >
+            ≈
+            {{
+              formatPHP(
+                Math.floor(form.amountCentavos / Math.max(1, form.roomCount))
+              )
+            }}
+            {{ t('split.perRoom') }}
           </span>
         </div>
-        <div v-for="(room, idx) in form.roomMembers" :key="`room-${idx}`" class="room-slot">
-          <span class="room-slot__label">{{ t('split.roomN', { n: idx + 1 }) }}</span>
-          <div class="item-row__members" role="group" :aria-label="t('split.roomMembersAria', { n: idx + 1 })">
+        <div
+          v-for="(room, idx) in form.roomMembers"
+          :key="`room-${idx}`"
+          class="room-slot"
+        >
+          <span class="room-slot__label">{{
+            t('split.roomN', { n: idx + 1 })
+          }}</span>
+          <div
+            class="item-row__members"
+            role="group"
+            :aria-label="t('split.roomMembersAria', { n: idx + 1 })"
+          >
             <button
               v-for="m in attendingMembers"
               :key="m.profile_id"
@@ -522,7 +743,11 @@
               :aria-pressed="room.includes(m.profile_id)"
               @click="toggleRoomMember(idx, m.profile_id)"
             >
-              {{ m.profile_id === currentUserId ? t('expense.you') : m.display_name }}
+              {{
+                m.profile_id === currentUserId
+                  ? t('expense.you')
+                  : m.display_name
+              }}
             </button>
           </div>
         </div>
@@ -532,8 +757,16 @@
       <!-- LIBRE: one person treats -->
       <div v-if="form.splitMode === 'libre'" class="split-subform">
         <p class="split-subform__hint">{{ t('split.whoTreats') }}</p>
-        <ul class="split-member-list" role="radiogroup" :aria-label="t('split.whoTreats')">
-          <li v-for="m in members" :key="m.profile_id" class="split-member-row split-libre-row">
+        <ul
+          class="split-member-list"
+          role="radiogroup"
+          :aria-label="t('split.whoTreats')"
+        >
+          <li
+            v-for="m in members"
+            :key="m.profile_id"
+            class="split-member-row split-libre-row"
+          >
             <label class="split-libre-label">
               <input
                 type="radio"
@@ -544,7 +777,11 @@
               />
               <MemberAvatar :name="m.display_name" size="sm" />
               <span class="split-member-name">
-                {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+                {{
+                  m.profile_id === currentUserId
+                    ? `${m.display_name} (${t('expense.you')})`
+                    : m.display_name
+                }}
               </span>
             </label>
           </li>
@@ -567,12 +804,16 @@
             {{ showDiscounts ? 'expand_less' : 'local_offer' }}
           </span>
           {{ t('discount.title') }}
-          <span v-if="hasActiveDiscount" class="disc-toggle__badge">{{ t('discount.active') }}</span>
+          <span v-if="hasActiveDiscount" class="disc-toggle__badge">{{
+            t('discount.active')
+          }}</span>
         </button>
 
         <div v-if="showDiscounts" class="disc-panel">
           <!-- Voucher -->
-          <label class="disc-label" for="disc-voucher">{{ t('discount.voucher') }}</label>
+          <label class="disc-label" for="disc-voucher">{{
+            t('discount.voucher')
+          }}</label>
           <div class="disc-voucher-row">
             <input
               id="disc-voucher"
@@ -592,8 +833,16 @@
               :aria-label="t('discount.voucherTarget')"
             >
               <option value="">{{ t('discount.voucherSpread') }}</option>
-              <option v-for="m in members" :key="m.profile_id" :value="m.profile_id">
-                {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+              <option
+                v-for="m in members"
+                :key="m.profile_id"
+                :value="m.profile_id"
+              >
+                {{
+                  m.profile_id === currentUserId
+                    ? `${m.display_name} (${t('expense.you')})`
+                    : m.display_name
+                }}
               </option>
             </select>
           </div>
@@ -601,7 +850,11 @@
           <!-- Senior / PWD -->
           <label class="disc-label">{{ t('discount.seniorPWD') }}</label>
           <ul class="disc-member-list" role="list">
-            <li v-for="m in members" :key="m.profile_id" class="disc-member-row">
+            <li
+              v-for="m in members"
+              :key="m.profile_id"
+              class="disc-member-row"
+            >
               <input
                 :id="`disc-sr-${m.profile_id}`"
                 v-model="form.seniorPWDIds"
@@ -611,7 +864,11 @@
                 :disabled="saving"
               />
               <label :for="`disc-sr-${m.profile_id}`" class="disc-member-label">
-                {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+                {{
+                  m.profile_id === currentUserId
+                    ? `${m.display_name} (${t('expense.you')})`
+                    : m.display_name
+                }}
               </label>
             </li>
           </ul>
@@ -635,23 +892,36 @@
           <span
             v-if="form.attendingIds.length !== members.length"
             class="disc-toggle__badge"
-          >{{ form.attendingIds.length }}/{{ members.length }}</span>
+            >{{ form.attendingIds.length }}/{{ members.length }}</span
+          >
         </button>
         <div v-if="showAttendance" class="disc-panel">
           <p class="disc-hint">{{ t('split.whoWasHereHint') }}</p>
           <ul class="disc-member-list" role="list">
-            <li v-for="m in members" :key="m.profile_id" class="disc-member-row">
+            <li
+              v-for="m in members"
+              :key="m.profile_id"
+              class="disc-member-row"
+            >
               <input
                 :id="`att-${m.profile_id}`"
                 type="checkbox"
                 class="disc-check"
                 :checked="form.attendingIds.includes(m.profile_id)"
-                @change="form.attendingIds.includes(m.profile_id)
-                  ? form.attendingIds = form.attendingIds.filter((x) => x !== m.profile_id)
-                  : form.attendingIds = [...form.attendingIds, m.profile_id]"
+                @change="
+                  form.attendingIds.includes(m.profile_id)
+                    ? (form.attendingIds = form.attendingIds.filter(
+                        x => x !== m.profile_id
+                      ))
+                    : (form.attendingIds = [...form.attendingIds, m.profile_id])
+                "
               />
               <label :for="`att-${m.profile_id}`" class="disc-member-label">
-                {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+                {{
+                  m.profile_id === currentUserId
+                    ? `${m.display_name} (${t('expense.you')})`
+                    : m.display_name
+                }}
               </label>
             </li>
           </ul>
@@ -670,16 +940,21 @@
             {{ showGroupUnits ? 'expand_less' : 'family_restroom' }}
           </span>
           {{ t('split.groupUnits') }}
-          <span
-            v-if="form.groupUnits.length > 0"
-            class="disc-toggle__badge"
-          >{{ form.groupUnits.length }}</span>
+          <span v-if="form.groupUnits.length > 0" class="disc-toggle__badge">{{
+            form.groupUnits.length
+          }}</span>
         </button>
         <div v-if="showGroupUnits" class="disc-panel">
           <p class="disc-hint">{{ t('split.groupUnitsHint') }}</p>
-          <div v-for="(unit, uIdx) in form.groupUnits" :key="`gu-${uIdx}`" class="group-unit">
+          <div
+            v-for="(unit, uIdx) in form.groupUnits"
+            :key="`gu-${uIdx}`"
+            class="group-unit"
+          >
             <div class="group-unit__header">
-              <span class="group-unit__label">{{ t('split.unitN', { n: uIdx + 1 }) }}</span>
+              <span class="group-unit__label">{{
+                t('split.unitN', { n: uIdx + 1 })
+              }}</span>
               <button
                 type="button"
                 class="group-unit__remove"
@@ -689,7 +964,11 @@
                 <span class="ms ms--sm" aria-hidden="true">close</span>
               </button>
             </div>
-            <div class="item-row__members" role="group" :aria-label="t('split.unitMembersAria')">
+            <div
+              class="item-row__members"
+              role="group"
+              :aria-label="t('split.unitMembersAria')"
+            >
               <button
                 v-for="m in attendingMembers"
                 :key="m.profile_id"
@@ -697,13 +976,22 @@
                 class="item-member-chip"
                 :class="{
                   'item-member-chip--on': unit.includes(m.profile_id),
-                  'item-member-chip--disabled': !unit.includes(m.profile_id) && memberInAnyGroup(m.profile_id, uIdx),
+                  'item-member-chip--disabled':
+                    !unit.includes(m.profile_id) &&
+                    memberInAnyGroup(m.profile_id, uIdx)
                 }"
                 :aria-pressed="unit.includes(m.profile_id)"
-                :disabled="!unit.includes(m.profile_id) && memberInAnyGroup(m.profile_id, uIdx)"
+                :disabled="
+                  !unit.includes(m.profile_id) &&
+                  memberInAnyGroup(m.profile_id, uIdx)
+                "
                 @click="toggleGroupMember(uIdx, m.profile_id)"
               >
-                {{ m.profile_id === currentUserId ? t('expense.you') : m.display_name }}
+                {{
+                  m.profile_id === currentUserId
+                    ? t('expense.you')
+                    : m.display_name
+                }}
               </button>
             </div>
           </div>
@@ -713,9 +1001,15 @@
           </button>
 
           <!-- Kids pay 0 -->
-          <label class="disc-label" style="margin-top: 8px">{{ t('split.kidsLabel') }}</label>
+          <label class="disc-label" style="margin-top: 8px">{{
+            t('split.kidsLabel')
+          }}</label>
           <ul class="disc-member-list" role="list">
-            <li v-for="m in attendingMembers" :key="`kid-${m.profile_id}`" class="disc-member-row">
+            <li
+              v-for="m in attendingMembers"
+              :key="`kid-${m.profile_id}`"
+              class="disc-member-row"
+            >
               <input
                 :id="`kid-${m.profile_id}`"
                 type="checkbox"
@@ -724,7 +1018,11 @@
                 @change="toggleKid(m.profile_id)"
               />
               <label :for="`kid-${m.profile_id}`" class="disc-member-label">
-                {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+                {{
+                  m.profile_id === currentUserId
+                    ? `${m.display_name} (${t('expense.you')})`
+                    : m.display_name
+                }}
               </label>
             </li>
           </ul>
@@ -745,14 +1043,21 @@
           </span>
           {{ t('split.addOns') }}
           <span
-            v-if="form.serviceChargePct > 0 || form.taxPct > 0 || form.tipCentavos > 0"
+            v-if="
+              form.serviceChargePct > 0 ||
+              form.taxPct > 0 ||
+              form.tipCentavos > 0
+            "
             class="disc-toggle__badge"
-          >{{ t('discount.active') }}</span>
+            >{{ t('discount.active') }}</span
+          >
         </button>
         <div v-if="showAddOns" class="disc-panel">
           <div class="addon-grid">
             <div class="addon-col">
-              <label class="add-label--sm" for="addon-svc">{{ t('split.serviceCharge') }}</label>
+              <label class="add-label--sm" for="addon-svc">{{
+                t('split.serviceCharge')
+              }}</label>
               <div class="addon-input-wrap">
                 <input
                   id="addon-svc"
@@ -768,7 +1073,9 @@
               </div>
             </div>
             <div class="addon-col">
-              <label class="add-label--sm" for="addon-tax">{{ t('split.tax') }}</label>
+              <label class="add-label--sm" for="addon-tax">{{
+                t('split.tax')
+              }}</label>
               <div class="addon-input-wrap">
                 <input
                   id="addon-tax"
@@ -784,9 +1091,15 @@
               </div>
             </div>
             <div class="addon-col">
-              <label class="add-label--sm" for="addon-tip">{{ t('split.tip') }}</label>
+              <label class="add-label--sm" for="addon-tip">{{
+                t('split.tip')
+              }}</label>
               <div class="addon-input-wrap">
-                <span class="addon-input-unit addon-input-unit--leading" aria-hidden="true">₱</span>
+                <span
+                  class="addon-input-unit addon-input-unit--leading"
+                  aria-hidden="true"
+                  >₱</span
+                >
                 <input
                   id="addon-tip"
                   v-model.number="tipPesos"
@@ -822,9 +1135,13 @@
           :disabled="saving || !canSave"
           @click="handleSave"
         >
-          {{ saving
-            ? t('pera.addExpense.saving')
-            : isEditMode ? t('pera.editExpense.cta') : t('pera.addExpense.cta') }}
+          {{
+            saving
+              ? t('pera.addExpense.saving')
+              : isEditMode
+                ? t('pera.editExpense.cta')
+                : t('pera.addExpense.cta')
+          }}
         </button>
       </div>
 
@@ -834,7 +1151,10 @@
         type="button"
         class="add-sheet__delete"
         :disabled="saving"
-        @click="emit('deleted', props.expense!.id); emit('update:modelValue', false)"
+        @click="
+          emit('deleted', props.expense!.id);
+          emit('update:modelValue', false)
+        "
       >
         <span class="ms ms--sm" aria-hidden="true">delete</span>
         {{ t('pera.editExpense.delete') }}
@@ -849,7 +1169,12 @@ import { useI18n } from 'vue-i18n'
 import { splitWeighted } from '@/engine/split/weighted'
 import { splitMixedBill } from '@/engine'
 import type { MixedBill } from '@/engine/types'
-import { useExpenses, type SplitConfig, type DiscountConfig, type Expense } from '@/composables/useExpenses'
+import {
+  useExpenses,
+  type SplitConfig,
+  type DiscountConfig,
+  type Expense
+} from '@/composables/useExpenses'
 import { useAI } from '@/composables/useAI'
 import type { Member } from '@/composables/useMembers'
 import AmountInput from '@/components/AmountInput.vue'
@@ -878,27 +1203,47 @@ const { addExpense, editExpense } = useExpenses()
 
 const isEditMode = computed(() => !!props.expense)
 
-type SplitMode = 'equal' | 'item' | 'custom' | 'shares' | 'libre' | 'exclusion' | 'pasalo' | 'roomCount'
+type SplitMode =
+  | 'equal'
+  | 'item'
+  | 'custom'
+  | 'shares'
+  | 'libre'
+  | 'exclusion'
+  | 'pasalo'
+  | 'roomCount'
 
 // Primary split modes shown above "More ways"
 const PRIMARY_SPLIT_MODES = computed(() => [
-  { value: 'equal' as SplitMode, icon: 'group',   label: t('split.pantay') },
-  { value: 'item'  as SplitMode, icon: 'list_alt', label: t('split.perItem') },
+  { value: 'equal' as SplitMode, icon: 'group', label: t('split.pantay') },
+  { value: 'item' as SplitMode, icon: 'list_alt', label: t('split.perItem') }
 ])
 
 // "More ways" modes live under a toggle
 const MORE_SPLIT_MODES = computed(() => [
-  { value: 'custom'    as SplitMode, icon: 'edit',               label: t('split.custom') },
-  { value: 'shares'    as SplitMode, icon: 'bar_chart',          label: t('split.byShares') },
-  { value: 'pasalo'    as SplitMode, icon: 'savings',            label: t('split.pasalo') },
-  { value: 'exclusion' as SplitMode, icon: 'person_remove',      label: t('split.exclusion') },
-  { value: 'libre'     as SplitMode, icon: 'volunteer_activism', label: t('split.libre') },
-  { value: 'roomCount' as SplitMode, icon: 'bed',                label: t('split.roomCount') },
+  { value: 'custom' as SplitMode, icon: 'edit', label: t('split.custom') },
+  {
+    value: 'shares' as SplitMode,
+    icon: 'bar_chart',
+    label: t('split.byShares')
+  },
+  { value: 'pasalo' as SplitMode, icon: 'savings', label: t('split.pasalo') },
+  {
+    value: 'exclusion' as SplitMode,
+    icon: 'person_remove',
+    label: t('split.exclusion')
+  },
+  {
+    value: 'libre' as SplitMode,
+    icon: 'volunteer_activism',
+    label: t('split.libre')
+  },
+  { value: 'roomCount' as SplitMode, icon: 'bed', label: t('split.roomCount') }
 ])
 
 const showMoreModes = ref(false)
-const isMoreMode = computed(() =>
-  form.splitMode !== 'equal' && form.splitMode !== 'item',
+const isMoreMode = computed(
+  () => form.splitMode !== 'equal' && form.splitMode !== 'item'
 )
 
 interface LineItem {
@@ -948,18 +1293,36 @@ const form = reactive({
   // 5f-9 Service charge / tax / tip add-ons (whole-bill proportional)
   serviceChargePct: 0,
   taxPct: 0,
-  tipCentavos: 0,
+  tipCentavos: 0
 })
 
-const CURRENCY_OPTIONS = ['PHP', 'USD', 'EUR', 'JPY', 'KRW', 'THB', 'SGD', 'HKD', 'MYR', 'IDR', 'VND', 'TWD', 'CNY', 'AUD', 'GBP']
+const CURRENCY_OPTIONS = [
+  'PHP',
+  'USD',
+  'EUR',
+  'JPY',
+  'KRW',
+  'THB',
+  'SGD',
+  'HKD',
+  'MYR',
+  'IDR',
+  'VND',
+  'TWD',
+  'CNY',
+  'AUD',
+  'GBP'
+]
 const showCurrencyRow = ref(false)
 
 // ── Discounts (voucher + senior/PWD) ─────────────────────────────────────────
 const voucherPesos = ref(0)
 const showDiscounts = ref(false)
-const voucherCentavos = computed(() => Math.max(0, Math.round(voucherPesos.value * 100)))
-const hasActiveDiscount = computed(() =>
-  voucherCentavos.value > 0 || form.seniorPWDIds.length > 0,
+const voucherCentavos = computed(() =>
+  Math.max(0, Math.round(voucherPesos.value * 100))
+)
+const hasActiveDiscount = computed(
+  () => voucherCentavos.value > 0 || form.seniorPWDIds.length > 0
 )
 
 // ── Phase 5f UI toggles ───────────────────────────────────────────────────────
@@ -991,7 +1354,7 @@ async function maybeSmartCategorize() {
   if (form.category) return // user may have tapped during the roundtrip
   form.category = suggested
   smartCategoryText.value = t('ai.smartCat.suggested', {
-    label: t(`category.${suggested}`),
+    label: t(`category.${suggested}`)
   })
 }
 
@@ -1007,11 +1370,15 @@ async function describeReceiptWithAI() {
   describeError.value = ''
   try {
     const dataUrl = await blobToDataUrl(pendingPhoto.value)
-    const result = await ai.describeReceipt(dataUrl, pendingPhoto.value.type || 'image/jpeg')
+    const result = await ai.describeReceipt(
+      dataUrl,
+      pendingPhoto.value.type || 'image/jpeg'
+    )
     if (!result.ok) {
-      describeError.value = result.reason === 'rate_limited'
-        ? t('ai.rateLimited')
-        : t('ai.describeReceipt.error')
+      describeError.value =
+        result.reason === 'rate_limited'
+          ? t('ai.rateLimited')
+          : t('ai.describeReceipt.error')
       return
     }
     const { amount_candidates, description_candidates } = result.value
@@ -1050,18 +1417,22 @@ const totalPledgedCentavos = computed(() => {
 
 const pledgeRatio = computed(() => {
   if (form.amountCentavos === 0) return 0
-  return Math.min(100, Math.round((totalPledgedCentavos.value / form.amountCentavos) * 100))
+  return Math.min(
+    100,
+    Math.round((totalPledgedCentavos.value / form.amountCentavos) * 100)
+  )
 })
 
 // Members who count for the current expense — "who was here?" picker filter.
 const attendingMembers = computed(() => {
   const set = new Set(form.attendingIds)
-  return props.members.filter((m) => set.has(m.profile_id))
+  return props.members.filter(m => set.has(m.profile_id))
 })
 
 // Keep tipCentavos in sync with the display input
-watch(tipPesos, (v) => { form.tipCentavos = Math.max(0, Math.round(v * 100)) })
-
+watch(tipPesos, v => {
+  form.tipCentavos = Math.max(0, Math.round(v * 100))
+})
 
 const saving = ref(false)
 const saveError = ref('')
@@ -1074,7 +1445,9 @@ const previewUrl = ref<string | null>(null)
 // OCR state: null | 'reading' | 'filled' | 'low' | 'error'
 const ocrStatus = ref<null | 'reading' | 'filled' | 'low' | 'error'>(null)
 
-function triggerPhotoPick() { fileInput.value?.click() }
+function triggerPhotoPick() {
+  fileInput.value?.click()
+}
 
 async function onFileChange(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0]
@@ -1101,7 +1474,10 @@ async function runOcr(blob: Blob) {
     const text = data.text ?? ''
     const confidence = data.confidence ?? 0
 
-    if (confidence < 40) { ocrStatus.value = 'low'; return }
+    if (confidence < 40) {
+      ocrStatus.value = 'low'
+      return
+    }
 
     const prefilled = prefillFromOcr(text)
     ocrStatus.value = prefilled ? 'filled' : 'low'
@@ -1118,7 +1494,8 @@ function prefillFromOcr(text: string): boolean {
   // Amount: look for the largest ₱/PHP/total pattern.
   const amountCandidates: number[] = []
   const lines = text.split(/\r?\n/)
-  const amtRe = /(?:₱|PHP|P)?\s*([0-9]{1,3}(?:[,.][0-9]{3})*(?:[.,][0-9]{2})?)/gi
+  const amtRe =
+    /(?:₱|PHP|P)?\s*([0-9]{1,3}(?:[,.][0-9]{3})*(?:[.,][0-9]{2})?)/gi
   const totalLineRe = /\b(total|amount due|grand total|total amount)\b/i
 
   for (const line of lines) {
@@ -1155,37 +1532,52 @@ function prefillFromOcr(text: string): boolean {
 }
 
 function compressImage(file: File, maxDim = 1200): Promise<Blob> {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const img = new Image()
     const src = URL.createObjectURL(file)
     img.onload = () => {
       URL.revokeObjectURL(src)
       let { width, height } = img
       if (width > maxDim || height > maxDim) {
-        if (width >= height) { height = Math.round(height * maxDim / width); width = maxDim }
-        else { width = Math.round(width * maxDim / height); height = maxDim }
+        if (width >= height) {
+          height = Math.round((height * maxDim) / width)
+          width = maxDim
+        } else {
+          width = Math.round((width * maxDim) / height)
+          height = maxDim
+        }
       }
       const canvas = document.createElement('canvas')
-      canvas.width = width; canvas.height = height
+      canvas.width = width
+      canvas.height = height
       canvas.getContext('2d')!.drawImage(img, 0, 0, width, height)
-      canvas.toBlob((blob) => resolve(blob!), 'image/jpeg', 0.82)
+      canvas.toBlob(blob => resolve(blob!), 'image/jpeg', 0.82)
     }
     img.src = src
   })
 }
 
-async function uploadReceiptPhoto(tripId: string, expenseId: string): Promise<string | null> {
+async function uploadReceiptPhoto(
+  tripId: string,
+  expenseId: string
+): Promise<string | null> {
   if (!pendingPhoto.value) return null
   const path = `${tripId}/${expenseId}`
   const { error } = await supabase.storage
     .from('proof-photos')
-    .upload(path, pendingPhoto.value, { contentType: 'image/jpeg', upsert: true })
+    .upload(path, pendingPhoto.value, {
+      contentType: 'image/jpeg',
+      upsert: true
+    })
   if (error) return null
   return supabase.storage.from('proof-photos').getPublicUrl(path).data.publicUrl
 }
 
 function clearPhoto() {
-  if (previewUrl.value) { URL.revokeObjectURL(previewUrl.value); previewUrl.value = null }
+  if (previewUrl.value) {
+    URL.revokeObjectURL(previewUrl.value)
+    previewUrl.value = null
+  }
   pendingPhoto.value = null
   ocrStatus.value = null
 }
@@ -1195,15 +1587,20 @@ function detectSplitMode(expense: Expense): SplitMode {
   const n = props.members.length
   if (n === 0 || expense.expense_shares.length === 0) return 'equal'
   const perPerson = expense.amount_centavos / n
-  const allEqual = expense.expense_shares.every((s) => Math.abs(s.final_centavos - perPerson) <= 1)
+  const allEqual = expense.expense_shares.every(
+    s => Math.abs(s.final_centavos - perPerson) <= 1
+  )
   return allEqual ? 'equal' : 'custom'
 }
 
 // Reset / pre-fill form when dialog opens
 watch(
   () => props.modelValue,
-  (open) => {
-    if (!open) { clearPhoto(); return }
+  open => {
+    if (!open) {
+      clearPhoto()
+      return
+    }
     saveError.value = ''
     showMoreModes.value = false
 
@@ -1223,7 +1620,9 @@ watch(
       const vc = props.expense.voucher_centavos ?? 0
       voucherPesos.value = vc > 0 ? Math.round(vc / 100) : 0
       form.voucherTargetId = props.expense.voucher_target_id ?? ''
-      form.seniorPWDIds = [...(props.expense.discount_metadata?.seniorPwdIds ?? [])]
+      form.seniorPWDIds = [
+        ...(props.expense.discount_metadata?.seniorPwdIds ?? [])
+      ]
       showDiscounts.value = vc > 0 || form.seniorPWDIds.length > 0
 
       initMemberData()
@@ -1262,7 +1661,7 @@ watch(
     form.pledges = {}
     form.groupUnits = []
     form.kidsIds = []
-    form.attendingIds = props.members.map((m) => m.profile_id)
+    form.attendingIds = props.members.map(m => m.profile_id)
     form.roomCount = 2
     form.roomMembers = []
     form.serviceChargePct = 0
@@ -1274,7 +1673,7 @@ watch(
     tipPesos.value = 0
     fxRateStatus.value = null
     fxRateAsOf.value = null
-  },
+  }
 )
 
 // Also init when members change
@@ -1287,7 +1686,7 @@ function initMemberData() {
     form.pledges[m.profile_id] ??= 0
   }
   if (form.attendingIds.length === 0) {
-    form.attendingIds = props.members.map((m) => m.profile_id)
+    form.attendingIds = props.members.map(m => m.profile_id)
   }
 }
 
@@ -1297,12 +1696,12 @@ function addLineItem() {
     id: `li-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
     description: '',
     amountCentavos: 0,
-    memberIds: attendingMembers.value.map((m) => m.profile_id),
+    memberIds: attendingMembers.value.map(m => m.profile_id)
   })
 }
 
 function removeLineItem(id: string) {
-  form.lineItems = form.lineItems.filter((l) => l.id !== id)
+  form.lineItems = form.lineItems.filter(l => l.id !== id)
 }
 
 function toggleItemMember(line: LineItem, profileId: string) {
@@ -1311,15 +1710,25 @@ function toggleItemMember(line: LineItem, profileId: string) {
   else line.memberIds.splice(idx, 1)
 }
 
-const lineItemsTotal = computed(() => form.lineItems.reduce((a, l) => a + l.amountCentavos, 0))
-const lineItemsRemaining = computed(() => form.amountCentavos - lineItemsTotal.value)
+const lineItemsTotal = computed(() =>
+  form.lineItems.reduce((a, l) => a + l.amountCentavos, 0)
+)
+const lineItemsRemaining = computed(
+  () => form.amountCentavos - lineItemsTotal.value
+)
 
 // ── 5f-4 Group units helpers ────────────────────────────────────────────────
-function startGroupUnit() { form.groupUnits.push([]) }
-function removeGroupUnit(idx: number) { form.groupUnits.splice(idx, 1) }
+function startGroupUnit() {
+  form.groupUnits.push([])
+}
+function removeGroupUnit(idx: number) {
+  form.groupUnits.splice(idx, 1)
+}
 
 function memberInAnyGroup(profileId: string, exceptIdx = -1): boolean {
-  return form.groupUnits.some((g, i) => i !== exceptIdx && g.includes(profileId))
+  return form.groupUnits.some(
+    (g, i) => i !== exceptIdx && g.includes(profileId)
+  )
 }
 
 function toggleGroupMember(unitIdx: number, profileId: string) {
@@ -1328,7 +1737,7 @@ function toggleGroupMember(unitIdx: number, profileId: string) {
   const pos = unit.indexOf(profileId)
   if (pos >= 0) {
     unit.splice(pos, 1)
-    form.kidsIds = form.kidsIds.filter((k) => k !== profileId)
+    form.kidsIds = form.kidsIds.filter(k => k !== profileId)
   } else if (!memberInAnyGroup(profileId, unitIdx)) {
     unit.push(profileId)
   }
@@ -1361,7 +1770,12 @@ function toggleRoomMember(roomIdx: number, profileId: string) {
   else room.push(profileId)
 }
 
-watch(() => form.roomCount, (n) => { if (form.splitMode === 'roomCount') ensureRoomSlots(Math.max(1, n)) })
+watch(
+  () => form.roomCount,
+  n => {
+    if (form.splitMode === 'roomCount') ensureRoomSlots(Math.max(1, n))
+  }
+)
 
 // ── 5f-5 Multi-currency rate fetch ──────────────────────────────────────────
 // Free, no key: open.er-api.com. Returns rates with USD base; we pivot to PHP.
@@ -1381,10 +1795,16 @@ async function fetchFxRate() {
   try {
     const res = await fetch(`https://open.er-api.com/v6/latest/${key}`)
     if (!res.ok) throw new Error('fx http ' + res.status)
-    const data = await res.json() as { rates?: Record<string, number>; time_last_update_utc?: string }
+    const data = (await res.json()) as {
+      rates?: Record<string, number>
+      time_last_update_utc?: string
+    }
     const phpRate = data.rates?.['PHP']
     if (!phpRate || phpRate <= 0) throw new Error('no php rate')
-    const asOf = (data.time_last_update_utc ?? new Date().toUTCString()).slice(0, 16)
+    const asOf = (data.time_last_update_utc ?? new Date().toUTCString()).slice(
+      0,
+      16
+    )
     form.exchangeRate = Math.round(phpRate * 10000) / 10000
     fxRateAsOf.value = asOf
     fxCache.set(key, { rate: form.exchangeRate, asOf })
@@ -1430,7 +1850,9 @@ function distributeEqually() {
 // Watch amount change to re-distribute if in custom mode
 watch(
   () => form.amountCentavos,
-  () => { if (form.splitMode === 'custom') distributeEqually() },
+  () => {
+    if (form.splitMode === 'custom') distributeEqually()
+  }
 )
 
 // Computed values
@@ -1446,9 +1868,9 @@ const remaining = computed(() => {
 })
 
 const remainingClass = computed(() => ({
-  'split-remaining--ok':   remaining.value === 0,
+  'split-remaining--ok': remaining.value === 0,
   'split-remaining--warn': remaining.value > 0,
-  'split-remaining--over': remaining.value < 0,
+  'split-remaining--over': remaining.value < 0
 }))
 
 const remainingIcon = computed(() => {
@@ -1463,14 +1885,17 @@ const computedShares = computed(() => {
     const w = form.weights[m.profile_id] ?? 1
     if (w > 0) activeWeights[m.profile_id] = w
   }
-  if (form.amountCentavos === 0 || Object.keys(activeWeights).length === 0) return {}
+  if (form.amountCentavos === 0 || Object.keys(activeWeights).length === 0)
+    return {}
   return splitWeighted(form.amountCentavos, activeWeights)
 })
 
 const treaterName = computed(() => {
-  const m = props.members.find((m) => m.profile_id === form.treaterId)
+  const m = props.members.find(m => m.profile_id === form.treaterId)
   if (!m) return '?'
-  return m.profile_id === props.currentUserId ? t('expense.you') : m.display_name
+  return m.profile_id === props.currentUserId
+    ? t('expense.you')
+    : m.display_name
 })
 
 const canSave = computed(() => {
@@ -1483,18 +1908,23 @@ const canSave = computed(() => {
   if (form.splitMode === 'item') {
     if (form.lineItems.length === 0) return false
     if (lineItemsRemaining.value !== 0) return false
-    if (form.lineItems.some((l) => l.memberIds.length === 0 || l.amountCentavos <= 0)) return false
+    if (
+      form.lineItems.some(
+        l => l.memberIds.length === 0 || l.amountCentavos <= 0
+      )
+    )
+      return false
   }
   if (form.splitMode === 'pasalo') {
     if (totalPledgedCentavos.value !== form.amountCentavos) return false
   }
   if (form.splitMode === 'exclusion' && form.skipOverflow === 'partner') {
-    if (form.skipIds.some((id) => !form.partnerMap[id])) return false
+    if (form.skipIds.some(id => !form.partnerMap[id])) return false
   }
   if (form.splitMode === 'roomCount') {
     if (form.roomCount < 1) return false
     const assigned = new Set<string>()
-    for (const r of form.roomMembers) r.forEach((id) => assigned.add(id))
+    for (const r of form.roomMembers) r.forEach(id => assigned.add(id))
     if (assigned.size === 0) return false
   }
   return true
@@ -1523,19 +1953,20 @@ function adjustWeight(profileId: string, delta: number) {
 
 // True when any Phase 5f modifier is in play on top of a base mode.
 // Triggers engine-run-locally → custom shares so the composable gets final numbers.
-const hasEngineOnlyModifiers = computed(() =>
-  form.lineItems.length > 0 ||
-  form.skipIds.length > 0 ||
-  form.groupUnits.length > 0 ||
-  form.kidsIds.length > 0 ||
-  form.attendingIds.length !== props.members.length ||
-  form.serviceChargePct > 0 ||
-  form.taxPct > 0 ||
-  form.tipCentavos > 0 ||
-  form.splitMode === 'item' ||
-  form.splitMode === 'exclusion' ||
-  form.splitMode === 'pasalo' ||
-  form.splitMode === 'roomCount',
+const hasEngineOnlyModifiers = computed(
+  () =>
+    form.lineItems.length > 0 ||
+    form.skipIds.length > 0 ||
+    form.groupUnits.length > 0 ||
+    form.kidsIds.length > 0 ||
+    form.attendingIds.length !== props.members.length ||
+    form.serviceChargePct > 0 ||
+    form.taxPct > 0 ||
+    form.tipCentavos > 0 ||
+    form.splitMode === 'item' ||
+    form.splitMode === 'exclusion' ||
+    form.splitMode === 'pasalo' ||
+    form.splitMode === 'roomCount'
 )
 
 function buildSplitConfig(): SplitConfig {
@@ -1559,17 +1990,18 @@ function buildSplitConfig(): SplitConfig {
 // Phase 5f modifier (line items, group units, exclusions, service/tax/tip,
 // discounts). Any mode not caught here falls back to a single equal line.
 function buildEngineCustomShares(): SplitConfig {
-  const allMembers = props.members.map((m) => m.profile_id)
-  const attending = form.attendingIds.length > 0
-    ? form.attendingIds.filter((id) => allMembers.includes(id))
-    : allMembers
+  const allMembers = props.members.map(m => m.profile_id)
+  const attending =
+    form.attendingIds.length > 0
+      ? form.attendingIds.filter(id => allMembers.includes(id))
+      : allMembers
 
   const lines: MixedBill['lines'] = []
 
   if (form.splitMode === 'item' && form.lineItems.length > 0) {
     // Each line item becomes its own BillLine split equally among its members.
     for (const li of form.lineItems) {
-      const participants = li.memberIds.filter((id) => attending.includes(id))
+      const participants = li.memberIds.filter(id => attending.includes(id))
       if (participants.length === 0 || li.amountCentavos <= 0) continue
       lines.push({
         id: li.id,
@@ -1577,7 +2009,7 @@ function buildEngineCustomShares(): SplitConfig {
         amountCentavos: li.amountCentavos,
         mode: 'equal',
         participants,
-        skipOverflow: 'spread',
+        skipOverflow: 'spread'
       })
     }
   } else if (form.splitMode === 'exclusion') {
@@ -1589,12 +2021,13 @@ function buildEngineCustomShares(): SplitConfig {
       participants: attending,
       skipIds: [...form.skipIds],
       skipOverflow: form.skipOverflow,
-      partnerMap: { ...form.partnerMap },
+      partnerMap: { ...form.partnerMap }
     })
   } else if (form.splitMode === 'pasalo') {
     // Pledges act as exact amounts per contributor. Anyone not pledging owes 0.
     const customShares: Record<string, number> = {}
-    for (const id of attending) customShares[id] = Math.max(0, form.pledges[id] ?? 0)
+    for (const id of attending)
+      customShares[id] = Math.max(0, form.pledges[id] ?? 0)
     lines.push({
       id: 'pasalo-1',
       description: form.description || '',
@@ -1602,7 +2035,7 @@ function buildEngineCustomShares(): SplitConfig {
       mode: 'custom',
       participants: attending,
       skipOverflow: 'spread',
-      customShares,
+      customShares
     })
   } else if (form.splitMode === 'roomCount') {
     // Split the bill into N equal room buckets, then each bucket equally among its members.
@@ -1611,7 +2044,9 @@ function buildEngineCustomShares(): SplitConfig {
     const remainder = form.amountCentavos - perRoom * nRooms
     for (let i = 0; i < nRooms; i++) {
       const roomAmt = perRoom + (i === 0 ? remainder : 0)
-      const occupants = (form.roomMembers[i] ?? []).filter((id) => attending.includes(id))
+      const occupants = (form.roomMembers[i] ?? []).filter(id =>
+        attending.includes(id)
+      )
       if (occupants.length === 0) continue
       lines.push({
         id: `room-${i}`,
@@ -1619,7 +2054,7 @@ function buildEngineCustomShares(): SplitConfig {
         amountCentavos: roomAmt,
         mode: 'equal',
         participants: occupants,
-        skipOverflow: 'spread',
+        skipOverflow: 'spread'
       })
     }
   } else if (form.splitMode === 'custom') {
@@ -1630,7 +2065,7 @@ function buildEngineCustomShares(): SplitConfig {
       mode: 'custom',
       participants: attending,
       skipOverflow: 'spread',
-      customShares: { ...form.customAmounts },
+      customShares: { ...form.customAmounts }
     })
   } else if (form.splitMode === 'shares') {
     lines.push({
@@ -1640,7 +2075,7 @@ function buildEngineCustomShares(): SplitConfig {
       mode: 'shares',
       participants: attending,
       skipOverflow: 'spread',
-      customShares: { ...form.weights },
+      customShares: { ...form.weights }
     })
   } else if (form.splitMode === 'libre') {
     lines.push({
@@ -1650,7 +2085,7 @@ function buildEngineCustomShares(): SplitConfig {
       mode: 'libre',
       participants: attending,
       treaterId: form.treaterId,
-      skipOverflow: 'spread',
+      skipOverflow: 'spread'
     })
   } else {
     lines.push({
@@ -1659,7 +2094,7 @@ function buildEngineCustomShares(): SplitConfig {
       amountCentavos: form.amountCentavos,
       mode: 'equal',
       participants: attending,
-      skipOverflow: 'spread',
+      skipOverflow: 'spread'
     })
   }
 
@@ -1667,18 +2102,20 @@ function buildEngineCustomShares(): SplitConfig {
     id: 'tmp',
     lines,
     allParticipants: allMembers,
-    serviceChargeCentavos: form.serviceChargePct > 0
-      ? Math.round(form.amountCentavos * (form.serviceChargePct / 100))
-      : 0,
-    taxCentavos: form.taxPct > 0
-      ? Math.round(form.amountCentavos * (form.taxPct / 100))
-      : 0,
+    serviceChargeCentavos:
+      form.serviceChargePct > 0
+        ? Math.round(form.amountCentavos * (form.serviceChargePct / 100))
+        : 0,
+    taxCentavos:
+      form.taxPct > 0
+        ? Math.round(form.amountCentavos * (form.taxPct / 100))
+        : 0,
     tipCentavos: form.tipCentavos,
     seniorPWDIds: [...form.seniorPWDIds],
     voucherCentavos: voucherCentavos.value || undefined,
     voucherTargetId: form.voucherTargetId || null,
     roundingRule: 'peso',
-    roundingAbsorberId: form.paidBy,
+    roundingAbsorberId: form.paidBy
   }
 
   const result = splitMixedBill(bill)
@@ -1688,17 +2125,15 @@ function buildEngineCustomShares(): SplitConfig {
 
   // Group units: redistribute within each unit — one head bears the unit's
   // whole burden, kids (opt-in) are forced to 0.
-  if (form.groupUnits.length > 0) {
-    for (const unit of form.groupUnits) {
-      if (unit.length < 2) continue
-      const headId = unit[0]!
-      let sum = 0
-      for (const id of unit) {
-        sum += shares[id] ?? 0
-        if (id !== headId) shares[id] = 0
-      }
-      shares[headId] = sum
+  for (const unit of form.groupUnits) {
+    if (unit.length < 2) continue
+    const headId = unit[0]!
+    let sum = 0
+    for (const id of unit) {
+      sum += shares[id] ?? 0
+      if (id !== headId) shares[id] = 0
     }
+    shares[headId] = sum
   }
   // Kids pay 0: strip remaining to others proportionally
   if (form.kidsIds.length > 0) {
@@ -1708,7 +2143,9 @@ function buildEngineCustomShares(): SplitConfig {
       shares[id] = 0
     }
     if (kidSum > 0) {
-      const adults = allMembers.filter((id) => !form.kidsIds.includes(id) && (shares[id] ?? 0) > 0)
+      const adults = allMembers.filter(
+        id => !form.kidsIds.includes(id) && (shares[id] ?? 0) > 0
+      )
       const n = adults.length
       if (n > 0) {
         const perAdult = Math.floor(kidSum / n)
@@ -1731,7 +2168,8 @@ function buildDiscountConfig(): DiscountConfig {
   return {
     voucherCentavos: voucherCentavos.value || undefined,
     voucherTargetId: form.voucherTargetId || null,
-    seniorPwdIds: form.seniorPWDIds.length > 0 ? [...form.seniorPWDIds] : undefined,
+    seniorPwdIds:
+      form.seniorPWDIds.length > 0 ? [...form.seniorPWDIds] : undefined
   }
 }
 
@@ -1748,26 +2186,32 @@ async function handleSave() {
         description: form.description,
         category: form.category,
         amount_centavos: form.amountCentavos,
-        paid_by: form.paidBy,
+        paid_by: form.paidBy
       },
       props.members,
-      editSplitConfig,
+      editSplitConfig
     )
     saving.value = false
-    if (!ok) { saveError.value = t('pera.editExpense.saveError'); return }
+    if (!ok) {
+      saveError.value = t('pera.editExpense.saveError')
+      return
+    }
 
     // Currency + discount columns aren't in editExpense's typed updates —
     // patch directly so BakitSheet can show them on next load.
     const patch: Record<string, unknown> = {}
-    if (form.currency !== (props.expense.currency ?? 'PHP')) patch['currency'] = form.currency
-    if (form.exchangeRate !== (props.expense.exchange_rate ?? 1)) patch['exchange_rate'] = form.exchangeRate
+    if (form.currency !== (props.expense.currency ?? 'PHP'))
+      patch['currency'] = form.currency
+    if (form.exchangeRate !== (props.expense.exchange_rate ?? 1))
+      patch['exchange_rate'] = form.exchangeRate
 
     const discount = buildDiscountConfig()
     patch['voucher_centavos'] = discount.voucherCentavos ?? 0
     patch['voucher_target_id'] = discount.voucherTargetId ?? null
-    patch['discount_metadata'] = discount.seniorPwdIds && discount.seniorPwdIds.length > 0
-      ? { seniorPwdIds: discount.seniorPwdIds }
-      : {}
+    patch['discount_metadata'] =
+      discount.seniorPwdIds && discount.seniorPwdIds.length > 0
+        ? { seniorPwdIds: discount.seniorPwdIds }
+        : {}
 
     if (Object.keys(patch).length > 0) {
       await supabase.from('expenses').update(patch).eq('id', props.expense.id)
@@ -1775,7 +2219,10 @@ async function handleSave() {
     if (pendingPhoto.value) {
       const url = await uploadReceiptPhoto(props.tripId, props.expense.id)
       if (url) {
-        const { error: urlErr } = await supabase.from('expenses').update({ receipt_url: url }).eq('id', props.expense.id)
+        const { error: urlErr } = await supabase
+          .from('expenses')
+          .update({ receipt_url: url })
+          .eq('id', props.expense.id)
         if (urlErr) saveError.value = t('pera.addExpense.photoError')
       } else {
         saveError.value = t('pera.addExpense.photoError')
@@ -1793,14 +2240,20 @@ async function handleSave() {
       buildSplitConfig(),
       form.currency,
       form.exchangeRate,
-      discount,
+      discount
     )
     saving.value = false
-    if (!exp) { saveError.value = t('pera.addExpense.saveError'); return }
+    if (!exp) {
+      saveError.value = t('pera.addExpense.saveError')
+      return
+    }
     if (pendingPhoto.value) {
       const url = await uploadReceiptPhoto(props.tripId, exp.id)
       if (url) {
-        const { error: urlErr } = await supabase.from('expenses').update({ receipt_url: url }).eq('id', exp.id)
+        const { error: urlErr } = await supabase
+          .from('expenses')
+          .update({ receipt_url: url })
+          .eq('id', exp.id)
         if (urlErr) saveError.value = t('pera.addExpense.photoError')
       } else {
         saveError.value = t('pera.addExpense.photoError')
@@ -1812,12 +2265,11 @@ async function handleSave() {
   emit('update:modelValue', false)
   emit('saved')
 }
-
 </script>
 
 <style scoped lang="scss">
 .add-sheet {
-  border-radius: 24px 24px 0 0 !important;
+  border-radius: 24px !important;
   padding: 12px 20px 32px;
   background: var(--gala-papel);
   display: flex;
@@ -1825,6 +2277,20 @@ async function handleSave() {
   gap: 16px;
   max-height: 92vh;
   overflow-y: auto;
+}
+
+// Phase 8c: on desktop the sheet widens and the "More ways" fold-out expands
+// by default (no space pressure). The grab-bar handle also hides — we are no
+// longer dragging anything on a mouse-driven desktop.
+@media (min-width: 1024px) {
+  .add-sheet {
+    width: min(640px, calc(100vw - 48px));
+    padding: 20px 28px 32px;
+    gap: 18px;
+  }
+  .add-sheet__handle {
+    display: none;
+  }
 }
 
 .add-sheet__handle {
@@ -1900,7 +2366,10 @@ async function handleSave() {
   font-weight: 600;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.12s, background 0.12s, color 0.12s;
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    color 0.12s;
 
   &--active {
     border-color: var(--gala-tinta);
@@ -1919,7 +2388,10 @@ async function handleSave() {
     color: var(--gala-dagat);
   }
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 // Sub-form container
@@ -1975,7 +2447,9 @@ async function handleSave() {
   min-height: 44px;
   border-bottom: 1px solid var(--gala-card-border);
 
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 }
 
 .split-member-name {
@@ -2017,7 +2491,9 @@ async function handleSave() {
   outline: none;
   background: var(--gala-papel);
 
-  &:focus { border-color: var(--gala-dagat); }
+  &:focus {
+    border-color: var(--gala-dagat);
+  }
 }
 
 // Remaining indicator
@@ -2029,11 +2505,19 @@ async function handleSave() {
   font-weight: 600;
   padding: 4px 0;
 
-  .ms { font-size: 16px !important; }
+  .ms {
+    font-size: 16px !important;
+  }
 
-  &--ok   { color: var(--gala-dahon-text); }
-  &--warn { color: var(--gala-warn-text); }
-  &--over { color: var(--gala-danger-text); }
+  &--ok {
+    color: var(--gala-dahon-text);
+  }
+  &--warn {
+    color: var(--gala-warn-text);
+  }
+  &--over {
+    color: var(--gala-danger-text);
+  }
 }
 
 // Shares stepper
@@ -2059,8 +2543,14 @@ async function handleSave() {
   align-items: center;
   justify-content: center;
 
-  &:disabled { opacity: 0.35; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .split-weight-val {
@@ -2081,7 +2571,12 @@ async function handleSave() {
 }
 
 // Libre radio rows
-.split-libre-row { border-bottom: 1px solid var(--gala-card-border); &:last-child { border-bottom: none; } }
+.split-libre-row {
+  border-bottom: 1px solid var(--gala-card-border);
+  &:last-child {
+    border-bottom: none;
+  }
+}
 
 .split-libre-label {
   display: flex;
@@ -2104,7 +2599,9 @@ async function handleSave() {
   display: flex;
   gap: 10px;
   margin-top: 4px;
-  .gala-btn { flex: 1; }
+  .gala-btn {
+    flex: 1;
+  }
 }
 
 // Receipt photo
@@ -2124,11 +2621,19 @@ async function handleSave() {
   color: var(--gala-muted);
   margin: 6px 0 0;
 
-  .ms { color: inherit; }
+  .ms {
+    color: inherit;
+  }
 
-  &--ok    { color: var(--gala-dahon-text); }
-  &--muted { color: var(--gala-muted); }
-  &--err   { color: var(--gala-danger-text); }
+  &--ok {
+    color: var(--gala-dahon-text);
+  }
+  &--muted {
+    color: var(--gala-muted);
+  }
+  &--err {
+    color: var(--gala-danger-text);
+  }
 }
 
 // 6c-3: Smart category hint
@@ -2140,7 +2645,9 @@ async function handleSave() {
   color: var(--gala-dahon-text);
   margin: 6px 0 0;
 
-  .ms { color: inherit; }
+  .ms {
+    color: inherit;
+  }
 }
 
 // 6c-4: Describe-with-AI button
@@ -2161,8 +2668,14 @@ async function handleSave() {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .photo-btn {
@@ -2182,9 +2695,17 @@ async function handleSave() {
   -webkit-tap-highlight-color: transparent;
   transition: border-color 0.12s;
 
-  &:hover { border-color: var(--gala-muted); }
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:hover {
+    border-color: var(--gala-muted);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .photo-preview {
@@ -2221,8 +2742,15 @@ async function handleSave() {
   -webkit-tap-highlight-color: transparent;
   transition: opacity 0.15s;
 
-  &:disabled { opacity: 0.4; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 3px; border-radius: 4px; }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
 }
 
 // ── Currency (multi-currency expense) ─────────────────────────────────────────
@@ -2262,8 +2790,15 @@ async function handleSave() {
   align-self: flex-start;
   -webkit-tap-highlight-color: transparent;
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
-  &:disabled { opacity: 0.4; cursor: not-allowed; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
 }
 
 .add-currency-row {
@@ -2303,7 +2838,11 @@ async function handleSave() {
   padding: 4px 0;
   -webkit-tap-highlight-color: transparent;
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 
   &__badge {
     font-size: 0.6875rem;
@@ -2339,8 +2878,14 @@ async function handleSave() {
   gap: 8px;
 }
 
-.disc-input { flex: 1; min-width: 0; }
-.disc-select { flex: 1.3; min-width: 0; }
+.disc-input {
+  flex: 1;
+  min-width: 0;
+}
+.disc-select {
+  flex: 1.3;
+  min-width: 0;
+}
 
 .disc-member-list {
   list-style: none;
@@ -2359,7 +2904,9 @@ async function handleSave() {
   min-height: 44px;
   border-bottom: 1px solid var(--gala-card-border);
 
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 }
 
 .disc-check {
@@ -2438,8 +2985,14 @@ async function handleSave() {
   justify-content: center;
   flex-shrink: 0;
 
-  &:hover { color: var(--gala-danger-text); border-color: var(--gala-danger-text); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:hover {
+    color: var(--gala-danger-text);
+    border-color: var(--gala-danger-text);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .item-row__members {
@@ -2460,7 +3013,10 @@ async function handleSave() {
   font-weight: 600;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.12s, background 0.12s, color 0.12s;
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    color 0.12s;
 
   &--on {
     border-color: var(--gala-tinta);
@@ -2473,7 +3029,10 @@ async function handleSave() {
     cursor: not-allowed;
   }
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .item-add-btn {
@@ -2493,8 +3052,14 @@ async function handleSave() {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:hover { border-color: var(--gala-tinta); color: var(--gala-tinta); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:hover {
+    border-color: var(--gala-tinta);
+    color: var(--gala-tinta);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 // ── 5f-2 Exclusion ───────────────────────────────────────────────────────────
@@ -2527,7 +3092,11 @@ async function handleSave() {
   cursor: pointer;
   min-height: 44px;
 
-  input[type="radio"] { accent-color: var(--gala-jeep); width: 18px; height: 18px; }
+  input[type='radio'] {
+    accent-color: var(--gala-jeep);
+    width: 18px;
+    height: 18px;
+  }
 }
 
 // ── 5f-3 Pasalo (kontri) bar ─────────────────────────────────────────────────
@@ -2542,7 +3111,9 @@ async function handleSave() {
   height: 100%;
   background: var(--gala-araw);
   transition: width 0.18s ease-out;
-  &--full { background: var(--gala-dahon-fill); }
+  &--full {
+    background: var(--gala-dahon-fill);
+  }
 }
 .pledge-status {
   display: flex;
@@ -2553,10 +3124,16 @@ async function handleSave() {
   margin: 0;
   color: var(--gala-muted);
 
-  &--full { color: var(--gala-dahon-text); }
-  &--over { color: var(--gala-danger-text); }
+  &--full {
+    color: var(--gala-dahon-text);
+  }
+  &--over {
+    color: var(--gala-danger-text);
+  }
 
-  .ms { font-size: 16px !important; }
+  .ms {
+    font-size: 16px !important;
+  }
 }
 
 // ── 5f-4 Group units ────────────────────────────────────────────────────────
@@ -2594,8 +3171,14 @@ async function handleSave() {
   align-items: center;
   justify-content: center;
 
-  &:hover { color: var(--gala-danger-text); background: var(--gala-papel); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:hover {
+    color: var(--gala-danger-text);
+    background: var(--gala-papel);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 // ── 5f-5 FX fetch ────────────────────────────────────────────────────────────
@@ -2604,7 +3187,10 @@ async function handleSave() {
   gap: 6px;
   align-items: stretch;
 
-  .gala-input { flex: 1; min-width: 0; }
+  .gala-input {
+    flex: 1;
+    min-width: 0;
+  }
 }
 .rate-fetch-btn {
   display: inline-flex;
@@ -2623,18 +3209,35 @@ async function handleSave() {
   -webkit-tap-highlight-color: transparent;
   flex-shrink: 0;
 
-  &:hover { color: var(--gala-tinta); border-color: var(--gala-tinta); }
-  &:disabled { opacity: 0.4; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:hover {
+    color: var(--gala-tinta);
+    border-color: var(--gala-tinta);
+  }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 .rate-spin {
   animation: rate-rot 1s linear infinite;
 }
-@keyframes rate-rot { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) {
-  .rate-spin { animation: none; }
+@keyframes rate-rot {
+  to {
+    transform: rotate(360deg);
+  }
 }
-.add-currency-preview--err { color: var(--gala-danger-text); }
+@media (prefers-reduced-motion: reduce) {
+  .rate-spin {
+    animation: none;
+  }
+}
+.add-currency-preview--err {
+  color: var(--gala-danger-text);
+}
 
 // ── 5f-8 Room count ──────────────────────────────────────────────────────────
 .room-count-row {
@@ -2696,7 +3299,10 @@ async function handleSave() {
   padding-right: 28px;
   min-height: 44px;
 
-  &--leading { padding-right: 8px; padding-left: 28px; }
+  &--leading {
+    padding-right: 8px;
+    padding-left: 28px;
+  }
 }
 .addon-input-unit {
   position: absolute;
@@ -2705,6 +3311,9 @@ async function handleSave() {
   color: var(--gala-muted);
   pointer-events: none;
 
-  &--leading { left: 10px; right: auto; }
+  &--leading {
+    left: 10px;
+    right: auto;
+  }
 }
 </style>

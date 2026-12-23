@@ -38,7 +38,9 @@ const MAX_ATTEMPTS = 5
 
 export const useOfflineStore = defineStore('offline', () => {
   const queue = ref<QueuedWrite[]>([])
-  const isOnline = ref(typeof navigator !== 'undefined' ? navigator.onLine : true)
+  const isOnline = ref(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  )
   const flushing = ref(false)
 
   const queueLength = computed(() => queue.value.length)
@@ -47,27 +49,34 @@ export const useOfflineStore = defineStore('offline', () => {
   // ── Persistence ────────────────────────────────────────────────────────
 
   async function persist() {
-    try { await set(STORAGE_KEY, queue.value) }
-    catch { /* IndexedDB can be blocked (private mode); queue stays in-memory */ }
+    try {
+      await set(STORAGE_KEY, queue.value)
+    } catch {
+      /* IndexedDB can be blocked (private mode); queue stays in-memory */
+    }
   }
 
   async function load() {
     try {
       const stored = await get<QueuedWrite[]>(STORAGE_KEY)
       if (Array.isArray(stored)) queue.value = stored
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
   }
 
   // ── Queue API ──────────────────────────────────────────────────────────
 
   async function enqueue(
     write: QueuedInsert | QueuedUpdate | QueuedDelete,
-    opts: { idempotencyKey?: string } = {},
+    opts: { idempotencyKey?: string } = {}
   ): Promise<QueuedWrite> {
     // Dedupe if a write with the same idempotency key already waits in the
     // queue (same user tapping save twice offline, boot re-queue, etc.).
     if (opts.idempotencyKey) {
-      const existing = queue.value.find((w) => w.idempotencyKey === opts.idempotencyKey)
+      const existing = queue.value.find(
+        w => w.idempotencyKey === opts.idempotencyKey
+      )
       if (existing) return existing
     }
 
@@ -76,7 +85,7 @@ export const useOfflineStore = defineStore('offline', () => {
       id: crypto.randomUUID(),
       createdAt: Date.now(),
       attempts: 0,
-      idempotencyKey: opts.idempotencyKey,
+      idempotencyKey: opts.idempotencyKey
     }
     queue.value.push(entry)
     await persist()
@@ -101,16 +110,19 @@ export const useOfflineStore = defineStore('offline', () => {
   async function wrapWrite<T>(
     // PromiseLike so Supabase PostgrestBuilder (thenable, not Promise) is
     // accepted directly without wrapping call sites in async arrow functions.
-    run: () => PromiseLike<{ data: T | null; error: { message: string } | null }>,
+    run: () => PromiseLike<{
+      data: T | null
+      error: { message: string } | null
+    }>,
     queued: QueuedInsert | QueuedUpdate | QueuedDelete,
-    opts: { idempotencyKey?: string; optimistic?: T } = {},
+    opts: { idempotencyKey?: string; optimistic?: T } = {}
   ): Promise<{ queued: boolean; data: T | null; error?: string }> {
     if (isOnline.value) {
       const { data, error: sbError } = await run()
       return {
         queued: false,
         data,
-        error: sbError?.message,
+        error: sbError?.message
       }
     }
 
@@ -119,7 +131,7 @@ export const useOfflineStore = defineStore('offline', () => {
   }
 
   async function dequeue(id: string) {
-    queue.value = queue.value.filter((w) => w.id !== id)
+    queue.value = queue.value.filter(w => w.id !== id)
     await persist()
   }
 
@@ -141,12 +153,15 @@ export const useOfflineStore = defineStore('offline', () => {
     let failed = 0
 
     // Snapshot ids in order so insertions during flush don't reshuffle.
-    const ids = queue.value.map((w) => w.id)
+    const ids = queue.value.map(w => w.id)
 
     for (const id of ids) {
-      const entry = queue.value.find((w) => w.id === id)
+      const entry = queue.value.find(w => w.id === id)
       if (!entry) continue
-      if (entry.attempts >= MAX_ATTEMPTS) { failed++; continue }
+      if (entry.attempts >= MAX_ATTEMPTS) {
+        failed++
+        continue
+      }
 
       const err = await dispatch(entry)
       if (err) {
@@ -198,7 +213,9 @@ export const useOfflineStore = defineStore('offline', () => {
       // Fire-and-forget: UI can watch queueLength to show a syncing chip.
       void flushOnline()
     })
-    window.addEventListener('offline', () => { isOnline.value = false })
+    window.addEventListener('offline', () => {
+      isOnline.value = false
+    })
   }
 
   // Load persisted queue on store creation.
@@ -214,6 +231,6 @@ export const useOfflineStore = defineStore('offline', () => {
     dequeue,
     clear,
     flushOnline,
-    wrapWrite,
+    wrapWrite
   }
 })

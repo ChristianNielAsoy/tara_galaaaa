@@ -18,7 +18,7 @@ describe('splitMixedBill — golden test', () => {
         mode: 'own',
         participants: ['bea', 'migs', 'pia', 'kat'],
         skipOverflow: 'spread',
-        customShares: { bea: 42000, migs: 38000, pia: 35000, kat: 45000 },
+        customShares: { bea: 42000, migs: 38000, pia: 35000, kat: 45000 }
       },
       {
         id: 'sisig',
@@ -27,7 +27,7 @@ describe('splitMixedBill — golden test', () => {
         mode: 'libre',
         participants: ['bea', 'migs', 'pia', 'kat'],
         treaterId: 'bea',
-        skipOverflow: 'spread',
+        skipOverflow: 'spread'
       },
       {
         id: 'dessert',
@@ -36,14 +36,14 @@ describe('splitMixedBill — golden test', () => {
         mode: 'equal',
         participants: ['bea', 'migs', 'pia', 'kat'],
         skipIds: ['bea'],
-        skipOverflow: 'spread',
-      },
-    ],
+        skipOverflow: 'spread'
+      }
+    ]
   }
 
   it('returns correct netCentavos for each person', () => {
     const result = splitMixedBill(bill)
-    const byId = Object.fromEntries(result.map((p) => [p.profileId, p]))
+    const byId = Object.fromEntries(result.map(p => [p.profileId, p]))
 
     // Mains: own shares
     // Sisig: bea treats (share=36000, paid=36000); others share=0
@@ -103,9 +103,9 @@ describe('splitMixedBill — service charge', () => {
           amountCentavos: 10000,
           mode: 'equal',
           participants: ['a', 'b'],
-          skipOverflow: 'spread',
-        },
-      ],
+          skipOverflow: 'spread'
+        }
+      ]
     }
     const result = splitMixedBill(bill)
     const total = result.reduce((a, p) => a + p.shareCentavos, 0)

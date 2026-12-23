@@ -5,7 +5,8 @@ import type { Centavo, PersonShare, Settlement } from './types'
 export function netBalances(shares: PersonShare[]): Record<string, Centavo> {
   const balances: Record<string, Centavo> = {}
   for (const s of shares) {
-    balances[s.profileId] = (balances[s.profileId] ?? 0) + s.paidCentavos - s.shareCentavos
+    balances[s.profileId] =
+      (balances[s.profileId] ?? 0) + s.paidCentavos - s.shareCentavos
   }
   return balances
 }
@@ -33,7 +34,11 @@ export function minTransfers(balances: Record<string, Centavo>): Settlement[] {
     const [debtorId, debt] = debtors[di]!
     const amount = Math.min(credit, debt)
 
-    settlements.push({ fromId: debtorId, toId: creditorId, amountCentavos: amount })
+    settlements.push({
+      fromId: debtorId,
+      toId: creditorId,
+      amountCentavos: amount
+    })
 
     creditors[ci] = [creditorId, credit - amount]
     debtors[di] = [debtorId, debt - amount]

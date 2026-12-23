@@ -1,17 +1,37 @@
 // Gala design tokens — copied from repo-root quasar.variables.scss.
 // Confirm values against design/project pages while building each screen.
 
-$primary   : #C8402F; // Jeep: primary, "you owe"
-$secondary : #F2B21B; // Araw: accent, "current"
-$accent    : #2A6FBF; // Dagat: info, links
-$dark      : #22201C; // Tinta: text, dark buttons
-$positive  : #2E8B57; // Dahon: paid fills. Small text: #1F6B43. White-on-green: #267A4C
-$negative  : #C8402F; // same as primary — danger / owe
-$info      : #2A6FBF;
-$warning   : #F2B21B;
+$primary: #c8402f; // Jeep: primary, "you owe"
+$secondary: #f2b21b; // Araw: accent, "current"
+$accent: #2a6fbf; // Dagat: info, links
+$dark: #22201c; // Tinta: text, dark buttons
+$positive: #2e8b57; // Dahon: paid fills. Small text: #1F6B43. White-on-green: #267A4C
+$negative: #c8402f; // same as primary — danger / owe
+$info: #2a6fbf;
+$warning: #f2b21b;
 
 // Extra tokens — also defined as CSS custom properties in app.scss.
 // Never use deprecated values #7A7266 or #8F8676 (audit failure).
 
 $typography-font-family: 'Figtree', system-ui, sans-serif;
 $button-border-radius: 12px;
+
+// ── Breakpoints (Phase 8a) ────────────────────────────────────────────────
+// Aligned with Quasar's own grid: xs < 600 < sm < 1024 < md < 1440 < lg.
+// We use max-/min-width here (not Quasar's $q.screen.gt-sm etc.) because:
+//   1. the SCSS vars let us author `@media (min-width: $gala-bp-desktop-min)`
+//      directly without JS, so SSR + SW-rendered pages don't flicker;
+//   2. the CSS custom props mirror the values for the rare runtime JS checks
+//      (container-query fallbacks, Playwright probes).
+// Decision noted in TODO_BUGS.md under "Breakpoint source of truth".
+
+$gala-bp-phone-max: 599px; // Quasar xs ceiling
+$gala-bp-tablet-min: 600px; // Quasar sm floor
+$gala-bp-tablet-max: 1023px; // Quasar sm + lower md
+$gala-bp-desktop-min: 1024px; // Quasar md ceiling / our desktop floor
+$gala-bp-wide-min: 1440px; // Quasar lg floor
+$gala-bp-content-max: 720px; // long-form reading width cap
+
+// Fluid-type anchors — min/preferred/max feed into clamp() in app.scss.
+$gala-fluid-vp-min: 320px;
+$gala-fluid-vp-max: 1280px;

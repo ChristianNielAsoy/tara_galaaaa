@@ -46,9 +46,12 @@ export function useCheckins() {
       .eq('slot.day.trip_id', tripId)
 
     loading.value = false
-    if (sbError) { error.value = sbError.message; return }
+    if (sbError) {
+      error.value = sbError.message
+      return
+    }
 
-    checkins.value = (data ?? []).map((row) => {
+    checkins.value = (data ?? []).map(row => {
       // Supabase nested select returns untyped — no static shape for joins.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const p = (row as any).profiles
@@ -57,7 +60,7 @@ export function useCheckins() {
         profile_id: row.profile_id,
         display_name: p?.display_name ?? '?',
         checked_in_at: row.checked_in_at,
-        checked_out_at: row.checked_out_at,
+        checked_out_at: row.checked_out_at
       }
     })
   }
@@ -68,11 +71,16 @@ export function useCheckins() {
 
     const { error: sbError } = await supabase
       .from('slot_checkins')
-      .upsert({ slot_id: slotId, profile_id: authStore.user.id, checked_in_at: new Date().toISOString(), checked_out_at: null })
+      .upsert({
+        slot_id: slotId,
+        profile_id: authStore.user.id,
+        checked_in_at: new Date().toISOString(),
+        checked_out_at: null
+      })
 
     if (!sbError) {
       const existing = checkins.value.find(
-        (c) => c.slot_id === slotId && c.profile_id === authStore.user!.id,
+        c => c.slot_id === slotId && c.profile_id === authStore.user!.id
       )
       const now = new Date().toISOString()
       if (existing) {
@@ -84,7 +92,7 @@ export function useCheckins() {
           profile_id: authStore.user.id,
           display_name: authStore.profile?.display_name ?? '?',
           checked_in_at: now,
-          checked_out_at: null,
+          checked_out_at: null
         })
       }
     }
@@ -104,7 +112,7 @@ export function useCheckins() {
 
     if (!sbError) {
       const existing = checkins.value.find(
-        (c) => c.slot_id === slotId && c.profile_id === authStore.user!.id,
+        c => c.slot_id === slotId && c.profile_id === authStore.user!.id
       )
       if (existing) existing.checked_out_at = now
     }
@@ -120,16 +128,14 @@ export function useCheckins() {
     const myId = authStore.user?.id
     if (!myId) return null
     const mine = checkins.value.find(
-      (c) => c.profile_id === myId && !c.checked_out_at,
+      c => c.profile_id === myId && !c.checked_out_at
     )
     return mine?.slot_id ?? null
   })
 
   // Given a `slotId`, who else from the group is also currently there.
   function peersInSlot(slotId: string): SlotCheckin[] {
-    return checkins.value.filter(
-      (c) => c.slot_id === slotId && !c.checked_out_at,
-    )
+    return checkins.value.filter(c => c.slot_id === slotId && !c.checked_out_at)
   }
 
   return {
@@ -140,6 +146,6 @@ export function useCheckins() {
     checkIn,
     checkOut,
     currentSlotId,
-    peersInSlot,
+    peersInSlot
   }
 }

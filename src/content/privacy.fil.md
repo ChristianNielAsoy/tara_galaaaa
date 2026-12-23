@@ -3,7 +3,7 @@
 **Huling na-update: Disyembre 23, 2026**
 
 Personal trip-planning app ang Gala para sa mga barkada. Ginawa namin ito para
-*hindi* katulad ng mga app na nagma-monitor sa'yo — kaya maiksi lang ang
+_hindi_ katulad ng mga app na nagma-monitor sa'yo — kaya maiksi lang ang
 patakarang ito, at nakakalkal sa code mismo ang mga tuntunin.
 
 ## 1. Ano ang kinokolekta namin

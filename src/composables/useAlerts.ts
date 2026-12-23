@@ -70,7 +70,10 @@ export function useAlerts() {
       .order('priority', { ascending: false })
 
     loading.value = false
-    if (sbError) { error.value = sbError.message; return }
+    if (sbError) {
+      error.value = sbError.message
+      return
+    }
 
     persisted.value = (data ?? []) as PersistedAlert[]
   }
@@ -79,14 +82,20 @@ export function useAlerts() {
     tripId: string,
     kind: AlertKind,
     body: string,
-    priority = 50,
+    priority = 50
   ): Promise<PersistedAlert | null> {
     const authStore = useAuthStore()
     if (!authStore.user) return null
 
     const { data, error: sbError } = await supabase
       .from('trip_alerts')
-      .insert({ trip_id: tripId, kind, body, priority, created_by: authStore.user.id })
+      .insert({
+        trip_id: tripId,
+        kind,
+        body,
+        priority,
+        created_by: authStore.user.id
+      })
       .select()
       .single()
 
@@ -106,11 +115,14 @@ export function useAlerts() {
     const authStore = useAuthStore()
     const { error: sbError } = await supabase
       .from('trip_alerts')
-      .update({ dismissed_at: new Date().toISOString(), dismissed_by: authStore.user?.id })
+      .update({
+        dismissed_at: new Date().toISOString(),
+        dismissed_by: authStore.user?.id
+      })
       .eq('id', alertId)
 
     if (!sbError) {
-      persisted.value = persisted.value.filter((a) => a.id !== alertId)
+      persisted.value = persisted.value.filter(a => a.id !== alertId)
     }
     return !sbError
   }
@@ -126,7 +138,9 @@ export function useAlerts() {
     // Upcoming slot (next 30 min)
     for (const slot of inputs.slots ?? []) {
       if (!slot.arrival_time || !slot.day?.date) continue
-      const arrival = new Date(`${slot.day.date}T${slot.arrival_time}`).getTime()
+      const arrival = new Date(
+        `${slot.day.date}T${slot.arrival_time}`
+      ).getTime()
       const minsAway = Math.round((arrival - now) / 60000)
       if (minsAway > 0 && minsAway <= 30) {
         out.push({
@@ -135,7 +149,7 @@ export function useAlerts() {
           body: `${slot.title ?? 'Next stop'} in ${minsAway} min`,
           priority: 70,
           source: 'derived',
-          createdAt: new Date().toISOString(),
+          createdAt: new Date().toISOString()
         })
       }
     }
@@ -151,15 +165,16 @@ export function useAlerts() {
           body: `Overdue: ${task.title}`,
           priority: 60,
           source: 'derived',
-          createdAt: new Date().toISOString(),
+          createdAt: new Date().toISOString()
         })
       }
     }
 
     // You owe someone
     if (myId) {
-      const owed = (inputs.settlements ?? [])
-        .filter((s) => s.from_id === myId && s.status === 'pending')
+      const owed = (inputs.settlements ?? []).filter(
+        s => s.from_id === myId && s.status === 'pending'
+      )
       for (const s of owed) {
         out.push({
           id: `derived:you-owe:${s.id}`,
@@ -167,26 +182,27 @@ export function useAlerts() {
           body: `You owe ₱${(s.amount_centavos / 100).toFixed(2)}`,
           priority: 80,
           source: 'derived',
-          createdAt: s.id, // stable-ish for dedupe
+          createdAt: s.id // stable-ish for dedupe
         })
       }
     }
 
-    return out.filter((a) => !dismissedDerivedIds.value.has(a.id))
+    return out.filter(a => !dismissedDerivedIds.value.has(a.id))
   }
 
   // Merged view — pass derived inputs when calling; nothing re-fetches.
   function allAlerts(inputs: DerivedInputs = {}): Alert[] {
-    const persistedAlerts: Alert[] = persisted.value.map((p) => ({
+    const persistedAlerts: Alert[] = persisted.value.map(p => ({
       id: p.id,
       kind: p.kind,
       body: p.body,
       priority: p.priority,
       source: 'persisted',
-      createdAt: p.created_at,
+      createdAt: p.created_at
     }))
-    return [...persistedAlerts, ...derivedAlerts(inputs)]
-      .sort((a, b) => b.priority - a.priority)
+    return [...persistedAlerts, ...derivedAlerts(inputs)].sort(
+      (a, b) => b.priority - a.priority
+    )
   }
 
   // The "one alert at a time" for Today screen (CLAUDE.md 5ad). Returns the
@@ -205,7 +221,7 @@ export function useAlerts() {
       body: p.body,
       priority: p.priority,
       source: 'persisted',
-      createdAt: p.created_at,
+      createdAt: p.created_at
     }
   })
 
@@ -219,6 +235,6 @@ export function useAlerts() {
     derivedAlerts,
     allAlerts,
     topAlert,
-    topPersisted,
+    topPersisted
   }
 }

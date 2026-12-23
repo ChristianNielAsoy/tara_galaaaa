@@ -9,14 +9,15 @@ const line = (): BillLine => ({
   mode: 'libre',
   participants: ['bea', 'migs', 'pia', 'kat'],
   treaterId: 'bea',
-  skipOverflow: 'spread',
+  skipOverflow: 'spread'
 })
 
 describe('compareSkips', () => {
   const result = compareSkips(line(), 'bea', 'migs')
 
   it('all 4 scenarios sum to the same total', () => {
-    const sum = (r: Record<string, number>) => Object.values(r).reduce((a, b) => a + b, 0)
+    const sum = (r: Record<string, number>) =>
+      Object.values(r).reduce((a, b) => a + b, 0)
     expect(sum(result.allIn)).toBe(36000)
     expect(sum(result.skipTreater)).toBe(36000)
     expect(sum(result.skipJowa)).toBe(36000)
@@ -47,7 +48,7 @@ describe('compareSkips', () => {
 
   it('skipBoth: treater absorbs, jowa 0, others 0', () => {
     expect(result.skipBoth['bea']).toBe(36000) // treater
-    expect(result.skipBoth['migs']).toBe(0)    // jowa
+    expect(result.skipBoth['migs']).toBe(0) // jowa
     expect(result.skipBoth['pia']).toBe(0)
     expect(result.skipBoth['kat']).toBe(0)
   })

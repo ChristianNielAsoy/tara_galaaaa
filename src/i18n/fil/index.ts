@@ -4,30 +4,32 @@ export default {
     cancel: 'Kanselahin',
     back: 'Bumalik',
     tryAgain: 'Subukan ulit',
-    formerMember: 'Dating miyembro',
+    formerMember: 'Dating miyembro'
   },
   offline: {
     syncing: 'Sine-save ang {n} pagbabago | Sine-save ang {n} pagbabago',
     offlineN: 'Offline — {n} pending | Offline — {n} pending',
-    cached: 'Naka-cache na data ang pinapakita',
+    cached: 'Naka-cache na data ang pinapakita'
   },
   errorBoundary: {
     title: 'May nangyaring problema',
     body: 'May hindi inaasahang error. Ligtas ang data mo — subukang i-reload ang pahinang ito.',
     retry: 'Subukan ulit',
     report: 'I-report ito',
-    technical: 'Technical details',
+    technical: 'Technical details'
   },
   legal: {
     privacyTitle: 'Patakaran sa Pagkapribado',
-    termsTitle: 'Mga Tuntunin ng Paggamit',
+    termsTitle: 'Mga Tuntunin ng Paggamit'
   },
   clone: {
     sectionTitle: 'Ulitin ito',
-    sectionHint: 'Gumawa ng bagong trip base dito. Sumasama ang miyembro at mga lugar; hindi sumasama ang gastos.',
+    sectionHint:
+      'Gumawa ng bagong trip base dito. Sumasama ang miyembro at mga lugar; hindi sumasama ang gastos.',
     cta: 'I-clone ang trip na ito',
     title: 'I-clone ang trip',
-    subtitle: 'Bagong trip base sa "{name}". Sumasama ang miyembro, lugar, at istraktura ng itinerary.',
+    subtitle:
+      'Bagong trip base sa "{name}". Sumasama ang miyembro, lugar, at istraktura ng itinerary.',
     defaultName: '{name} (ulit)',
     nameLabel: 'Pangalan ng bagong trip',
     namePlaceholder: 'hal. Boracay take two',
@@ -37,11 +39,12 @@ export default {
     errStartsPast: 'Pumili ng future na petsa.',
     errNotFound: 'Hindi nakita ang orihinal na trip.',
     errNotMember: 'Kailangan kang miyembro ng orihinal na trip para ma-clone.',
-    errGeneric: 'Hindi ma-clone. Subukan ulit.',
+    errGeneric: 'Hindi ma-clone. Subukan ulit.'
   },
   importIcs: {
     title: 'I-import ang itinerary',
-    subtitle: 'I-paste ang calendar text o mag-upload ng .ics file. Tingnan bago idagdag.',
+    subtitle:
+      'I-paste ang calendar text o mag-upload ng .ics file. Tingnan bago idagdag.',
     upload: 'Mag-upload ng .ics',
     pasteLabel: 'O i-paste ang calendar text',
     pastePlaceholder: 'BEGIN:VCALENDAR…',
@@ -51,7 +54,7 @@ export default {
     summary: 'Pangalan ng event',
     importing: 'Idinadagdag…',
     importN: 'Idagdag ang {n} | Idagdag ang {n}',
-    errGeneric: 'Hindi ma-import. Subukan ulit.',
+    errGeneric: 'Hindi ma-import. Subukan ulit.'
   },
   bakit: {
     paidBy: 'Binayaran ni {name}',
@@ -62,7 +65,7 @@ export default {
       justNow: 'ngayon lang',
       minutesAgo: '{n}m na ang nakalipas',
       hoursAgo: '{n}h na ang nakalipas',
-      daysAgo: '{n}d na ang nakalipas',
+      daysAgo: '{n}d na ang nakalipas'
     },
     historyError: 'Hindi ma-load ang kasaysayan.',
     systemAction: 'Sistema',
@@ -70,23 +73,26 @@ export default {
       create: 'Ginawa',
       update: 'In-edit',
       delete: 'Binura',
-      restore: 'Na-restore',
+      restore: 'Na-restore'
     },
     voucherSpread: 'Voucher paghati-hati sa lahat',
     voucherTarget: 'Voucher kay {name}',
-    seniorPwd: 'Senior / PWD — 20% off kay {name}',
+    seniorPwd: 'Senior / PWD — 20% off kay {name}'
   },
   pwa: {
     install: {
       title: 'Ilagay sa home screen?',
       appInfo: 'Gala · 1.2 MB · walang ads',
       appHint: 'Parang app, galing sa browser mo',
-      offline: { title: 'Gumagana kahit offline', hint: 'Itinerary, ID, mapa — naka-save' },
+      offline: {
+        title: 'Gumagana kahit offline',
+        hint: 'Itinerary, ID, mapa — naka-save'
+      },
       shortcuts: { title: 'Shortcuts', hint: 'Quick expense · Today · SOS' },
       reminders: { title: 'Reminders', hint: 'Ikaw ang magpipili' },
       cta: 'I-install ang Gala',
-      later: 'Mamaya na',
-    },
+      later: 'Mamaya na'
+    }
   },
   nav: {
     home: 'Home',
@@ -98,13 +104,30 @@ export default {
     chat: 'Chat',
     mapa: 'Mapa',
     add: 'Idagdag',
+    quickAdd: 'Mabilisang dagdag',
+    railCollapse: 'I-collapse ang nav',
+    railExpand: 'I-expand ang nav',
+    landmark: {
+      app: 'App tabs',
+      trip: 'Trip tabs'
+    }
+  },
+  shortcuts: {
+    title: 'Mga keyboard shortcut',
+    global: 'Pangkalahatan',
+    navigation: 'Nabigasyon',
+    openPalette: 'Mabilisang gastos',
+    toggleHelp: 'I-toggle ang tulong',
+    closeSheet: 'Isara ang dialog',
+    submitForm: 'I-submit',
+    hint: 'Gumagana ang shortcuts sa desktop. Hindi ginagamit ng touch.'
   },
   pocket: {
     akin: 'Akin',
     group: 'Group',
     section: {
       envelopes: 'Mga envelope',
-      recent: 'Kamakailan',
+      recent: 'Kamakailan'
     },
     wallet: {
       title: 'Budget Ko',
@@ -115,7 +138,7 @@ export default {
       edit: 'I-edit ang budget',
       countGroupShares: 'Isama ang group shares sa budget',
       saveError: 'Hindi na-save ang budget. Subukan ulit.',
-      remainingOf: 'sa {amount}',
+      remainingOf: 'sa {amount}'
     },
     envelope: {
       daily: 'Pang-araw-araw',
@@ -129,7 +152,7 @@ export default {
       kind: 'Uri',
       kindAria: 'Uri ng envelope',
       deleteAria: 'Burahin ang {name}',
-      namePlaceholder: 'hal. Pagkain, Pasalubong',
+      namePlaceholder: 'hal. Pagkain, Pasalubong'
     },
     log: {
       title: 'I-log ang personal na gastos',
@@ -140,9 +163,9 @@ export default {
       noEnvelope: 'Walang envelope',
       save: 'I-save',
       empty: 'Wala pang personal na gastos',
-      deleteAria: 'Burahin ang {title}',
+      deleteAria: 'Burahin ang {title}'
     },
-    promote: 'Idagdag sa group expenses',
+    promote: 'Idagdag sa group expenses'
   },
   decide: {
     costEstimator: 'Magkano per head?',
@@ -153,7 +176,7 @@ export default {
       interested: 'Interesado',
       going: 'Pumupunta!',
       confirmed: 'Confirmed ✓',
-      update: 'I-update ang RSVP',
+      update: 'I-update ang RSVP'
     },
     polls: {
       title: 'Mga Poll',
@@ -171,7 +194,7 @@ export default {
       type: {
         destination: 'Destination',
         date: 'Petsa',
-        custom: 'Custom',
+        custom: 'Custom'
       },
       votes: '{n} boto | {n} mga boto',
       noVotes: 'Wala pang boto',
@@ -186,9 +209,9 @@ export default {
       status: {
         open: 'Bukas',
         closed: 'Sarado',
-        decided: 'Napagpasyahan',
-      },
-    },
+        decided: 'Napagpasyahan'
+      }
+    }
   },
   plan: {
     itinerary: {
@@ -207,7 +230,7 @@ export default {
       label: 'Label (opsyonal)',
       labelPlaceholder: 'hal. Travel day, Beach day',
       deleteDay: 'Burahin ang {date}',
-      deleteSlot: 'Burahin ang slot {title}',
+      deleteSlot: 'Burahin ang slot {title}'
     },
     tasks: {
       title: 'Mga Gawain',
@@ -217,7 +240,7 @@ export default {
       assignTo: 'Italaga kay',
       dueDate: 'Deadline',
       done: 'Tapos na',
-      deleteTask: 'Burahin ang {title}',
+      deleteTask: 'Burahin ang {title}'
     },
     places: {
       title: 'Mga Lugar',
@@ -228,7 +251,7 @@ export default {
       hoursUnverified: 'Hindi pa na-verify ang oras',
       opens: 'Bumubukas',
       closes: 'Nagsasara',
-      lastOrder: 'Huling order',
+      lastOrder: 'Huling order'
     },
     ambagan: {
       title: 'Trip Fund',
@@ -246,8 +269,8 @@ export default {
       pending: 'Hindi pa na-confirm',
       confirm: 'I-confirm ang resibo',
       labelPlaceholder: 'hal. Palawan Fund',
-      whoPaid: 'Sino ang nagbayad?',
-    },
+      whoPaid: 'Sino ang nagbayad?'
+    }
   },
   collect: {
     title: 'Kolekta',
@@ -259,7 +282,7 @@ export default {
     reminder: 'Magpadala ng reminder',
     amount: 'Halaga (₱)',
     whoPaid: 'Sino ang nagbayad?',
-    contribError: 'Hindi na-log ang bayad. Subukan ulit.',
+    contribError: 'Hindi na-log ang bayad. Subukan ulit.'
   },
   home: {
     noTrips: 'Wala pang trip',
@@ -268,22 +291,22 @@ export default {
     onThisDay: {
       aria: 'Mga trip noong araw na ito',
       oneYear: '1 taon na ang nakalipas',
-      nYears: '{n} taon na ang nakalipas',
-    },
+      nYears: '{n} taon na ang nakalipas'
+    }
   },
   ai: {
     hint: {
-      dismiss: 'I-dismiss ang hint',
+      dismiss: 'I-dismiss ang hint'
     },
     smartCat: {
-      suggested: 'Mungkahi: {label}. Tap ng ibang chip kung gusto mo.',
+      suggested: 'Mungkahi: {label}. Tap ng ibang chip kung gusto mo.'
     },
     describeReceipt: {
       cta: 'Ilarawan gamit ang AI',
       running: 'Inilalarawan…',
-      error: 'Hindi mailarawan ang resibo. Subukan ulit.',
+      error: 'Hindi mailarawan ang resibo. Subukan ulit.'
     },
-    rateLimited: 'Nasaid na ang quota ng AI nitong oras. Subukan ulit mamaya.',
+    rateLimited: 'Nasaid na ang quota ng AI nitong oras. Subukan ulit mamaya.'
   },
   trip: {
     create: {
@@ -297,7 +320,7 @@ export default {
       cta: 'Gumawa ng trip',
       creating: 'Ginagawa…',
       cancel: 'Kanselahin',
-      error: 'Hindi nagawa ang trip. Subukan ulit.',
+      error: 'Hindi nagawa ang trip. Subukan ulit.'
     },
     stage: {
       decide: 'Decide',
@@ -305,7 +328,7 @@ export default {
       collect: 'Kolekta',
       go: 'Go',
       settle: 'Bayaran',
-      recap: 'Recap',
+      recap: 'Recap'
     },
     menu: {
       members: 'Mga miyembro',
@@ -314,6 +337,13 @@ export default {
       regenerateLink: 'Gumawa ng bagong link',
       archive: 'I-archive ang trip',
       delete: 'Burahin ang trip',
+      allTrips: 'Lahat ng trip',
+      backToHome: 'Bumalik sa Home'
+    },
+    header: {
+      backTo: 'Bumalik sa {name}',
+      notifications: 'Mga notification',
+      menu: 'Trip menu'
     },
     members: {
       title: 'Mga miyembro',
@@ -325,14 +355,14 @@ export default {
         owner: 'May-ari',
         'co-organizer': 'Co-organizer',
         member: 'Miyembro',
-        guest: 'Guest',
+        guest: 'Guest'
       },
       promote: 'Gawing co-organizer',
       demote: 'Gawing miyembro',
       joinRequests: 'Mga kahilingang sumali',
       approve: 'Aprubahan',
       reject: 'Tanggihan',
-      noRequests: 'Walang kahilingang naghihintay.',
+      noRequests: 'Walang kahilingang naghihintay.'
     },
     settings: {
       title: 'Mga setting ng trip',
@@ -340,12 +370,13 @@ export default {
       destination: 'Destination',
       currency: 'Pera',
       save: 'I-save ang mga pagbabago',
-      saving: 'Sine-save…',
+      saving: 'Sine-save…'
     },
     archive: {
       confirmTitle: 'I-archive ang trip?',
-      confirmBody: 'Magiging read-only ang trip. Maaari mo itong ibalik mamaya.',
-      cta: 'I-archive',
+      confirmBody:
+        'Magiging read-only ang trip. Maaari mo itong ibalik mamaya.',
+      cta: 'I-archive'
     },
     inviteLink: {
       copied: 'Nakopya ang link!',
@@ -355,12 +386,12 @@ export default {
       regenerated: 'Bagong invite link na',
       regenerateError: 'Hindi nagawa ang bagong link. Subukan ulit.',
       qrAria: 'QR code para sa invite link ng trip na ito',
-      qrHint: 'I-scan para sumali sa trip.',
+      qrHint: 'I-scan para sumali sa trip.'
     },
     mute: {
       title: 'I-mute ang trip na ito',
       hint: 'Walang mga push reminder galing sa trip na ito.',
-      error: 'Hindi na-update. Subukan ulit.',
+      error: 'Hindi na-update. Subukan ulit.'
     },
     templates: {
       pickerAria: 'Pumili ng template ng trip',
@@ -371,8 +402,8 @@ export default {
       startsOnRequired: 'Pumili ng petsa para sa itinerary.',
       startsOnPast: 'Pumili ng petsa ngayon o mamaya.',
       notFound: 'Wala na ang template na iyan. Pumili ng iba.',
-      startError: 'Hindi masimulan ang trip. Subukan ulit.',
-    },
+      startError: 'Hindi masimulan ang trip. Subukan ulit.'
+    }
   },
   join: {
     loading: 'Nilo-load…',
@@ -387,13 +418,13 @@ export default {
     yourName: 'Paano ka tinatawag ng barkada mo?',
     yourNamePlaceholder: 'hal. Bea, Migs, Kat',
     nameRequired: 'Ilagay ang iyong pangalan.',
-    errorJoin: 'Hindi makasali. Subukan ulit.',
+    errorJoin: 'Hindi makasali. Subukan ulit.'
   },
   pera: {
     balance: {
       youOwe: 'Utang mo',
       owedToYou: 'Utang sa iyo',
-      settled: 'Settled ✓',
+      settled: 'Settled ✓'
     },
     noExpenses: 'Wala pang gastos',
     noExpensesHint: 'I-tap ang + para i-log ang unang gastos.',
@@ -409,7 +440,8 @@ export default {
       addPhoto: 'Magdagdag ng resibo',
       changePhoto: 'Palitan ang resibo',
       receiptAlt: 'Preview ng resibo',
-      photoError: 'Hindi na-upload ang resibo. Na-save ang gastos nang walang litrato.',
+      photoError:
+        'Hindi na-upload ang resibo. Na-save ang gastos nang walang litrato.',
       saveError: 'Hindi ma-save. Subukan ulit.',
       changeCurrency: 'Palitan ang pera',
       currency: 'Pera',
@@ -417,19 +449,19 @@ export default {
       ocr: {
         reading: 'Binabasa ang resibo…',
         prefilled: 'Napuno mula sa resibo — pwede mo pang baguhin',
-        lowConfidence: 'Mahirap basahin — ilagay nang manu-mano',
+        lowConfidence: 'Mahirap basahin — ilagay nang manu-mano'
       },
       fetchRate: 'Palitan ngayon',
       fetchingRate: 'Kinukuha…',
       rateAsOf: 'Simula {date} UTC',
-      rateError: 'Hindi makuha ang palitan. I-type na lang.',
+      rateError: 'Hindi makuha ang palitan. I-type na lang.'
     },
     editExpense: {
       title: 'I-edit ang Gastos',
       cta: 'I-save ang mga pagbabago',
       saving: 'Sine-save…',
       delete: 'Burahin ang gastos',
-      saveError: 'Hindi ma-save ang mga pagbabago. Subukan ulit.',
+      saveError: 'Hindi ma-save ang mga pagbabago. Subukan ulit.'
     },
     historyEmpty: 'Wala pang mga pagbabago',
     deleted: 'Natanggal ang gastos',
@@ -439,17 +471,17 @@ export default {
     bakit: 'Bakit?',
     bakitHint: 'i-tap para makita ang matematika',
     bakitTitle: 'Paano hinati-hati ito',
-    history: 'Kasaysayan ng pagbabago',
+    history: 'Kasaysayan ng pagbabago'
   },
   category: {
     food: 'Pagkain',
     transport: 'Byahe',
     stay: 'Tulugan',
     activities: 'Aktibidad',
-    other: 'Iba pa',
+    other: 'Iba pa'
   },
   expense: {
-    you: 'Ikaw',
+    you: 'Ikaw'
   },
   split: {
     title: 'Paano hahati-hatiin?',
@@ -472,7 +504,8 @@ export default {
     over: 'sobra sa total',
     whoTreats: 'Sino ang mag-li-libre?',
     libreInfo: 'ang mag-li-libre. Walang utang.',
-    sharesHint: 'Mag-set ng weight bawat tao. Ang total ay hahatiin nang proporsyonal.',
+    sharesHint:
+      'Mag-set ng weight bawat tao. Ang total ay hahatiin nang proporsyonal.',
     perItemHint: 'Idagdag ang bawat item, tapos tap ang mga kumain.',
     itemDescPlaceholder: 'hal. Sinigang na baboy',
     itemDescAria: 'Deskripsiyon ng item {n}',
@@ -481,7 +514,8 @@ export default {
     addItem: 'Magdagdag ng item',
     removeItem: 'Tanggalin ang item',
     noItems: 'Wala pang items',
-    exclusionHint: 'Laktawan ang ilang tao. Pwedeng i-spread o sagot ng partner.',
+    exclusionHint:
+      'Laktawan ang ilang tao. Pwedeng i-spread o sagot ng partner.',
     overflowLabel: 'Sino ang sasagot sa nilaktawan',
     overflowSpread: 'I-spread sa iba',
     overflowPartner: 'Sagot ng partner',
@@ -494,7 +528,8 @@ export default {
     whoWasHere: 'Sinong nandito?',
     whoWasHereHint: 'Ang naka-check lang ang hati sa gastos na ito.',
     groupUnits: 'Pagsamahin bilang isa',
-    groupUnitsHint: 'Mag-asawa, pamilya, barkada subset — tap ang mga tao para pagsamahin. Ang una ang sasagot sa buong hati.',
+    groupUnitsHint:
+      'Mag-asawa, pamilya, barkada subset — tap ang mga tao para pagsamahin. Ang una ang sasagot sa buong hati.',
     unitN: 'Unit {n}',
     unitMembersAria: 'Mga tao sa unit na ito',
     addUnit: 'Magdagdag ng unit',
@@ -506,12 +541,14 @@ export default {
     tax: 'Buwis %',
     tip: 'Tip (₱)',
     addOnsHint: 'Idinadagdag nang proporsyonal sa subtotal ng bawat isa.',
-    roomCountHint: 'Hatiin sa bilang ng kwarto, tapos piliin ang nasa bawat kwarto.',
+    roomCountHint:
+      'Hatiin sa bilang ng kwarto, tapos piliin ang nasa bawat kwarto.',
     roomCountLabel: 'Mga kwarto',
     roomN: 'Kwarto {n}',
     perRoom: 'bawat kwarto',
     roomMembersAria: 'Mga nasa kwarto {n}',
-    roomCountCaveat: 'Darating ang full picker kapag na-ship na ang Rooms (Phase 5d).',
+    roomCountCaveat:
+      'Darating ang full picker kapag na-ship na ang Rooms (Phase 5d).'
   },
   settle: {
     title: 'Bayaran',
@@ -520,7 +557,7 @@ export default {
       pending: 'Hindi pa',
       paid: 'Bayad na',
       verified: 'Verified ✓',
-      cancelled: 'Cancelled',
+      cancelled: 'Cancelled'
     },
     markPaid: 'Markahan bilang bayad',
     verify: 'I-verify',
@@ -543,7 +580,7 @@ export default {
       nowLabel: 'Ngayon',
       stillOpen: 'Natitira',
       confirmCta: 'Nagbayad na ako {amount}',
-      saveError: 'Hindi ma-save ang bahaging bayad. Subukan ulit.',
+      saveError: 'Hindi ma-save ang bahaging bayad. Subukan ulit.'
     },
     lastCall: {
       title: 'Last call → I-lock ang balances',
@@ -551,8 +588,8 @@ export default {
       cta: 'I-lock ang balances',
       confirm: 'I-lock na ba ang balances? Hindi na ito maibabalik.',
       locked: 'Settled na at naka-lock ang trip.',
-      lockError: 'Hindi ma-lock ang balances. Subukan ulit.',
-    },
+      lockError: 'Hindi ma-lock ang balances. Subukan ulit.'
+    }
   },
   mapa: {
     title: 'Mapa',
@@ -566,7 +603,7 @@ export default {
     category: {
       food: 'Pagkain',
       transit: 'Byahe',
-      attractions: 'Attraction',
+      attractions: 'Attraction'
     },
     overpassError: 'Hindi makuha ang mga malapit na lugar.',
     overpassEmpty: 'Walang nakita sa paligid.',
@@ -585,8 +622,8 @@ export default {
       call117: 'Tawagan ang 117 (PNP)',
       shareLocation: 'I-share ang aking lokasyon',
       locationShareText: 'SOS — kailangan ko ng tulong dito:',
-      copied: 'Nakopya ang link',
-    },
+      copied: 'Nakopya ang link'
+    }
   },
   recap: {
     title: 'Recap',
@@ -603,7 +640,7 @@ export default {
       expensesCount: 'gastos',
       biggestExpense: 'Pinakamalaking gastos',
       biggestSpender: 'Pinakamalaking gumastos',
-      mostActiveDay: 'Pinaka-abalang araw',
+      mostActiveDay: 'Pinaka-abalang araw'
     },
     export: {
       title: 'I-export',
@@ -619,13 +656,14 @@ export default {
       icalEmpty: 'Magdagdag ng oras ng dating sa itinerary para ma-export.',
       icalError: 'Hindi nagawa ang calendar file. Subukan ulit.',
       share: 'I-share ang recap card',
-      shareError: 'Hindi nagawa ang share card. Subukan ulit.',
-    },
+      shareError: 'Hindi nagawa ang share card. Subukan ulit.'
+    }
   },
   today: {
     title: 'Ngayon',
     open: 'Buksan ang Today',
-    openHint: 'Live trip-day screen: alerts, current stop, check-in at check-out.',
+    openHint:
+      'Live trip-day screen: alerts, current stop, check-in at check-out.',
     loadError: 'Hindi ma-load ang today.',
     yourPart: 'Sa iyo',
     nextSlot: 'Susunod',
@@ -641,24 +679,25 @@ export default {
     inMinutes: 'sa {n} min',
     inHoursMinutes: 'sa {h}h {m}m',
     laterToday: 'Mamayang hapon',
-    permissionDenied: 'Hindi pinayagan ang location — pwede pa rin mag-check in.',
+    permissionDenied:
+      'Hindi pinayagan ang location — pwede pa rin mag-check in.',
     restDay: {
       title: 'Rest day',
-      hint: 'Walang planado ngayon. Enjoy!',
+      hint: 'Walang planado ngayon. Enjoy!'
     },
     empty: {
       title: 'Wala pang plano',
       hint: 'Magdagdag ng araw at stops sa Plan para makita dito.',
-      cta: 'Pumunta sa Plan',
+      cta: 'Pumunta sa Plan'
     },
     alert: {
-      dismiss: 'I-dismiss ang alert',
+      dismiss: 'I-dismiss ang alert'
     },
     ride: {
       title: 'Ang sasakyan mo',
       aria: 'Ang sasakyan mo para ngayon',
-      leaves: 'alis {time}',
-    },
+      leaves: 'alis {time}'
+    }
   },
   chat: {
     placeholder: 'Mensahe…',
@@ -679,8 +718,8 @@ export default {
     unreadAria: '{base}, {n} hindi pa nabasa',
     empty: {
       title: 'Wala pang mensahe',
-      hint: 'Mag-"G ka ba?" para masimulan.',
-    },
+      hint: 'Mag-"G ka ba?" para masimulan.'
+    }
   },
   location: {
     title: 'Live location',
@@ -690,7 +729,7 @@ export default {
     autoStop: 'Auto-stop {time}',
     expired: 'expired',
     inMinutes: 'sa {n} min',
-    inHours: 'sa {n} h',
+    inHours: 'sa {n} h'
   },
   abono: {
     openCta: 'I-record ang abono / pahiram',
@@ -704,7 +743,7 @@ export default {
     caveat: 'Dalawang tao lang ang kasali. Walang gastos na binabago.',
     cta: 'I-record',
     saving: 'Sine-save…',
-    saveError: 'Hindi ma-save. Subukan ulit.',
+    saveError: 'Hindi ma-save. Subukan ulit.'
   },
   discount: {
     title: 'Voucher at discounts',
@@ -714,7 +753,7 @@ export default {
     voucherTarget: 'Para kanino ang voucher?',
     voucherSpread: 'Paghatiin sa lahat',
     seniorPWD: 'Senior / PWD (20% off sa kanyang share)',
-    hint: 'Senior/PWD muna bago voucher. Ia-adjust ang totals kapag na-save.',
+    hint: 'Senior/PWD muna bago voucher. Ia-adjust ang totals kapag na-save.'
   },
   docs: {
     heading: 'Docs',
@@ -731,14 +770,14 @@ export default {
     undoError: 'Hindi na-undo. Subukan ulit.',
     empty: {
       title: 'Wala pang docs',
-      hint: 'Mag-upload ng pasaporte, booking, waiver, o QR para sa barkada.',
+      hint: 'Mag-upload ng pasaporte, booking, waiver, o QR para sa barkada.'
     },
     kind: {
       passport: 'Pasaporte at ID',
       booking: 'Mga booking',
       waiver: 'Waiver',
       insurance: 'Insurance',
-      other: 'Iba pa',
+      other: 'Iba pa'
     },
     upload: {
       title: 'I-upload sa vault',
@@ -756,8 +795,8 @@ export default {
       tooLarge: 'Masyadong malaki — higit 10 MB.',
       emptyFile: 'Walang laman ang file.',
       notSignedIn: 'Mag-sign in muna para mag-upload.',
-      saveError: 'Hindi na-upload. Subukan ulit.',
-    },
+      saveError: 'Hindi na-upload. Subukan ulit.'
+    }
   },
   rooms: {
     title: 'Mga kwarto',
@@ -778,7 +817,7 @@ export default {
     remove: 'Burahin ang {label}',
     removeConfirm: 'Burahin ang {label}?',
     saveError: 'Hindi na-save ang kwarto. Subukan ulit.',
-    unassignedN: '{n} walang kwarto | {n} walang kwarto',
+    unassignedN: '{n} walang kwarto | {n} walang kwarto'
   },
   rides: {
     title: 'Mga sasakyan',
@@ -804,7 +843,7 @@ export default {
     remove: 'Burahin ang {label}',
     removeConfirm: 'Burahin ang {label}?',
     saveError: 'Hindi na-save ang sasakyan. Subukan ulit.',
-    unassignedN: '{n} walang sasakyan | {n} walang sasakyan',
+    unassignedN: '{n} walang sasakyan | {n} walang sasakyan'
   },
   barkada: {
     title: 'Barkada',
@@ -822,7 +861,7 @@ export default {
       trips: '{n} trip | {n} trip',
       daysAway: 'araw na lakad',
       totalSpent: 'kabuuang gastos',
-      biggest: 'Pinakamalaking trip: {name} · {amount}',
+      biggest: 'Pinakamalaking trip: {name} · {amount}'
     },
     awards: {
       title: 'Mga parangal',
@@ -831,7 +870,7 @@ export default {
       umaabsent: 'Pambansang umaabsent',
       checkinRate: '{pct}% na nag-check in',
       alalay: 'Alalay ng taon',
-      abonosN: '{n} abono | {n} mga abono',
+      abonosN: '{n} abono | {n} mga abono'
     },
     noDestination: 'Walang destinasyon',
     leave: 'Umalis',
@@ -846,8 +885,8 @@ export default {
     notFound: 'Barkada hindi mahanap.',
     empty: {
       title: 'Wala pang barkada',
-      hint: 'Ang barkada ay saved na grupo — convenient para sa regular na trips.',
-    },
+      hint: 'Ang barkada ay saved na grupo — convenient para sa regular na trips.'
+    }
   },
   ako: {
     nameLabel: 'Iyong pangalan',
@@ -857,66 +896,72 @@ export default {
     cancelEdit: 'Kanselahin',
     paymentHandles: {
       title: 'Paano magbayad sa akin',
-      subtitle: 'Ibahagi ang iyong payment details para malaman ng grupo kung paano ka bayaran.',
+      subtitle:
+        'Ibahagi ang iyong payment details para malaman ng grupo kung paano ka bayaran.',
       empty: 'Wala pang paraan ng pagbabayad.',
       add: '+ Magdagdag ng paraan',
       methods: {
         gcash: 'GCash',
         maya: 'Maya',
         bank: 'Bank',
-        cash: 'Cash',
+        cash: 'Cash'
       },
       number: 'Numero / Account',
       makeDefault: 'Itakda bilang default',
       save: 'I-save',
       cancel: 'Kanselahin',
       delete: 'Alisin',
-      default: 'Default',
+      default: 'Default'
     },
     language: {
       title: 'Wika',
       en: 'English',
-      fil: 'Taglish',
+      fil: 'Taglish'
     },
     push: {
       title: 'Mga reminder',
-      subtitle: 'Mapapadala sa iyo pag may deadline, overdue na task, o mention sa chat.',
+      subtitle:
+        'Mapapadala sa iyo pag may deadline, overdue na task, o mention sa chat.',
       allowLabel: 'Payagan ang mga reminder',
       on: 'Bukas',
       off: 'Sarado',
-      blocked: 'Naka-block sa browser mo — paganahin ang notifications sa settings.',
-      unsupported: 'Hindi sinusuportahan ng browser na ito ang push notifications.',
+      blocked:
+        'Naka-block sa browser mo — paganahin ang notifications sa settings.',
+      unsupported:
+        'Hindi sinusuportahan ng browser na ito ang push notifications.',
       permissionDenied: 'Hindi pinayagan. Paganahin sa browser settings.',
       noKey: 'Kulang ang VAPID key sa server. Pakitingnan ng organizer.',
-      toggleError: 'Hindi na-change ang reminders. Subukan ulit.',
+      toggleError: 'Hindi na-change ang reminders. Subukan ulit.'
     },
     ai: {
       title: 'AI assistance',
-      subtitle: 'Opt-in. Hindi nag-co-commit ang mungkahi — ikaw ang nag-confirm.',
+      subtitle:
+        'Opt-in. Hindi nag-co-commit ang mungkahi — ikaw ang nag-confirm.',
       allowLabel: 'Payagan ang AI suggestions',
       on: 'Bukas',
       off: 'Sarado',
       callsLeft: '{n} sa 5 AI calls na natitira ngayong oras',
-      hint: 'Free tier. May rate limit bawat device. Walang lumalabas na data kung hindi mo ini-trigger.',
+      hint: 'Free tier. May rate limit bawat device. Walang lumalabas na data kung hindi mo ini-trigger.'
     },
     openWith: {
       title: 'Buksan kasama ang barkada',
-      subtitle: 'Mga hindi pa settled sa iba\'t ibang trip.',
+      subtitle: "Mga hindi pa settled sa iba't ibang trip.",
       youOwe: 'May utang ka kay {name}',
-      owesYou: 'May utang si {name} sa iyo',
+      owesYou: 'May utang si {name} sa iyo'
     },
     export: {
       title: 'Data mo',
-      subtitle: 'Mag-download ng kopya ng profile, trips, expenses, at settlements mo.',
+      subtitle:
+        'Mag-download ng kopya ng profile, trips, expenses, at settlements mo.',
       cta: 'I-export ang data ko',
       building: 'Hinahanda…',
-      error: 'Hindi nagawa ang export. Subukan ulit.',
+      error: 'Hindi nagawa ang export. Subukan ulit.'
     },
     legal: {
       title: 'Tungkol & legal',
       privacy: 'Patakaran sa pagkapribado',
       terms: 'Mga tuntunin ng paggamit',
-      support: 'Makipag-ugnayan sa support',
+      support: 'Makipag-ugnayan sa support'
     },
     signOut: 'Mag-sign out',
     delete: {
@@ -924,24 +969,26 @@ export default {
       title: 'Burahin ang iyong account?',
       body: 'Permanente ito. Hindi na maibabalik kapag na-confirm mo.',
       loseTrips: 'Mawawalan ka ng access sa lahat ng trips mo.',
-      loseExpenses: 'Ang mga nalog na gastos at resibo ay mananatili sa grupo pero hindi na magiging sa iyo.',
-      staysAsFormer: 'Papalitan ng "Former member" ang pangalan mo sa trips ng iba.',
+      loseExpenses:
+        'Ang mga nalog na gastos at resibo ay mananatili sa grupo pero hindi na magiging sa iyo.',
+      staysAsFormer:
+        'Papalitan ng "Former member" ang pangalan mo sa trips ng iba.',
       acknowledge: 'Naiintindihan ko na permanente ito.',
       confirmCta: 'Burahin ang account ko',
       deleting: 'Bina-burang…',
       balanceOpen: 'May bukas ka pang balanse.',
       balanceOpenHint: '{n} settlement ang hindi pa verified. Mag-settle muna.',
       goHome: 'Pumunta sa mga trip ko',
-      genericError: 'Hindi maalis ang account. Subukan ulit.',
-    },
+      genericError: 'Hindi maalis ang account. Subukan ulit.'
+    }
   },
   auth: {
     splash: {
-      tagline: 'Mag-plano. Mag-split nang tama. Walang drama.',
+      tagline: 'Mag-plano ng trip. Hati-hatiin ang gastos. Magkaibigan pa rin.',
       subtitle: 'Para sa barkada: mula "G ka ba?" hanggang "bayad na lahat."',
       badgeNoAds: 'Walang ads',
       badgeFree: 'Libre',
-      badgePesoFirst: 'Peso muna',
+      badgePesoFirst: 'Peso muna'
     },
     continueGoogle: 'Ituloy gamit ang Google',
     continueFacebook: 'Ituloy gamit ang Facebook',
@@ -950,25 +997,36 @@ export default {
       title: 'I-save ang iyong mga trip',
       body: 'Mayroon kang mga naka-record na gastos at bayad. Gumawa ng account para hindi mawala.',
       cta: 'Gumawa ng account',
-      skip: 'Manatiling guest',
+      skip: 'Manatiling guest'
     },
     pwaInstall: {
       title: 'Idagdag ang Gala sa home screen',
       body: 'Makuha ang buong app experience — gumagana kahit offline.',
       cta: 'Idagdag sa home screen',
-      skip: 'Hindi muna',
+      skip: 'Hindi muna'
     },
     signIn: {
       tab: 'Mag-sign in',
+      tabsLabel: 'Mag-sign in o gumawa ng account',
+      tabLogin: 'Mag-log in',
+      tabCreate: 'Gumawa ng account',
       title: 'Mag-sign in sa Gala',
       subtitle: 'Ilagay ang iyong email at password.',
-      email: 'Email address',
-      emailPlaceholder: "ikaw{'@'}example.com",
+      email: 'Email',
+      emailPlaceholder: "ikaw{'@'}email.com",
       password: 'Password',
-      passwordPlaceholder: 'Min. 6 na karakter',
+      passwordPlaceholder: '••••••••',
+      showPassword: 'Ipakita ang password',
+      hidePassword: 'Itago ang password',
+      forgot: 'Nalimutan ang password?',
+      forgotNeedEmail: 'Ilagay muna ang email sa itaas.',
+      forgotSent: 'Nakapagpadala kami ng reset link. Tingnan ang inbox.',
+      forgotError: 'Hindi naipadala ang reset link. Subukan ulit.',
+      orContinueWith: 'o ituloy gamit ang',
+      agreement: 'Sa pagtutuloy, sumasang-ayon ka sa {terms} at {privacy}.',
       cta: 'Mag-sign in',
       sending: 'Nagsi-sign in…',
-      error: 'Mali ang email o password. Subukan ulit.',
+      error: 'Mali ang email o password. Subukan ulit.'
     },
     signUp: {
       tab: 'Mag-sign up',
@@ -982,7 +1040,7 @@ export default {
       passwordMismatch: 'Hindi magkapareho ang mga password.',
       sentTitle: 'Tingnan ang iyong email',
       sent: 'Nagpadala kami ng confirmation link. I-click ito para ma-activate ang account, tapos mag-sign in.',
-      error: 'Hindi makagawa ng account. Subukan ulit.',
+      error: 'Hindi makagawa ng account. Subukan ulit.'
     },
     verify: {
       title: 'Tingnan ang iyong email',
@@ -991,7 +1049,7 @@ export default {
       resend: 'Magpadala ulit',
       resendIn: 'Magpadala ulit sa {sec}s',
       wrongEmail: 'Mali ang email? Bumalik',
-      waiting: 'Naghihintay ng sign-in…',
+      waiting: 'Naghihintay ng sign-in…'
     },
     setup: {
       title: 'Paano ka tinatawag ng barkada mo?',
@@ -1000,7 +1058,7 @@ export default {
       namePlaceholder: 'hal. Bea, Migs, Kat',
       cta: 'Ituloy',
       saving: 'Sine-save…',
-      nameRequired: 'Ilagay ang iyong pangalan.',
-    },
-  },
+      nameRequired: 'Ilagay ang iyong pangalan.'
+    }
+  }
 }

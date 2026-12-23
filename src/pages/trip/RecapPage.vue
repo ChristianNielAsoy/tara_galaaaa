@@ -15,24 +15,42 @@
     </div>
 
     <!-- Empty -->
-    <div v-else-if="expenses.length === 0" class="recap-state recap-state--center">
+    <div
+      v-else-if="expenses.length === 0"
+      class="recap-state recap-state--center"
+    >
       <span class="ms ms--lg" aria-hidden="true">receipt_long</span>
       <p>{{ t('recap.emptyExpenses') }}</p>
     </div>
 
     <!-- Content -->
     <template v-else>
+      <!-- Shared header (back · bell · ⋯). Lives above the dark hero card
+           so the arrow-back route stays reachable from Settle screens. -->
+      <TripHeader
+        :name="tripName || t('common.formerMember')"
+        back-to="/"
+        @open-notifications="goToInbox"
+        @open-menu="goToTripMenu"
+      />
+
       <!-- Dark hero card -->
       <section class="recap-hero">
-        <span class="recap-hero__label">{{ t('recap.title') }} · {{ formatPeriod() }}</span>
-        <h1 class="recap-hero__name">{{ (tripName || '').toUpperCase() }}</h1>
+        <span class="recap-hero__label"
+          >{{ t('recap.title') }} · {{ formatPeriod() }}</span
+        >
+        <h1 class="recap-hero__name" tabindex="-1">{{
+          (tripName || '').toUpperCase()
+        }}</h1>
       </section>
 
       <!-- Stat tiles -->
       <section class="recap-stats" :aria-label="t('recap.title')">
         <article class="recap-stat">
           <span class="recap-stat__value">{{ formatPHP(totalCentavos) }}</span>
-          <span class="recap-stat__label">{{ t('recap.stat.totalSpent') }}</span>
+          <span class="recap-stat__label">{{
+            t('recap.stat.totalSpent')
+          }}</span>
         </article>
         <article class="recap-stat">
           <span class="recap-stat__value">{{ formatPHP(perHead) }}</span>
@@ -44,37 +62,50 @@
         </article>
         <article class="recap-stat">
           <span class="recap-stat__value">{{ expenses.length }}</span>
-          <span class="recap-stat__label">{{ t('recap.stat.expensesCount') }}</span>
+          <span class="recap-stat__label">{{
+            t('recap.stat.expensesCount')
+          }}</span>
         </article>
       </section>
 
       <!-- Biggest expense card -->
       <section v-if="biggestExpense" class="recap-card">
-        <span class="recap-card__eyebrow">{{ t('recap.stat.biggestExpense') }}</span>
-        <p class="recap-card__amount">{{ formatPHP(biggestExpense.amount_centavos) }}</p>
+        <span class="recap-card__eyebrow">{{
+          t('recap.stat.biggestExpense')
+        }}</span>
+        <p class="recap-card__amount">{{
+          formatPHP(biggestExpense.amount_centavos)
+        }}</p>
         <p class="recap-card__sub">{{ biggestExpense.description }}</p>
         <p class="recap-card__meta">
-          {{ formatDate(biggestExpense.expense_date) }} · {{ memberName(biggestExpense.paid_by) }}
+          {{ formatDate(biggestExpense.expense_date) }} ·
+          {{ memberName(biggestExpense.paid_by) }}
         </p>
       </section>
 
       <!-- Biggest spender card -->
       <section v-if="biggestSpender" class="recap-card recap-card--yellow">
         <span class="recap-stat__emoji" aria-hidden="true">🍧</span>
-        <span class="recap-card__eyebrow">{{ t('recap.stat.biggestSpender') }}</span>
+        <span class="recap-card__eyebrow">{{
+          t('recap.stat.biggestSpender')
+        }}</span>
         <p class="recap-card__name">{{ biggestSpender.name }}</p>
         <p class="recap-card__meta">
-          {{ formatPHP(biggestSpender.centavos) }} {{ t('recap.spentAcross', { n: biggestSpender.count }) }}
+          {{ formatPHP(biggestSpender.centavos) }}
+          {{ t('recap.spentAcross', { n: biggestSpender.count }) }}
         </p>
       </section>
 
       <!-- Most-expensive day -->
       <section v-if="mostExpensiveDay" class="recap-card">
         <span class="recap-stat__emoji" aria-hidden="true">📅</span>
-        <span class="recap-card__eyebrow">{{ t('recap.stat.mostActiveDay') }}</span>
+        <span class="recap-card__eyebrow">{{
+          t('recap.stat.mostActiveDay')
+        }}</span>
         <p class="recap-card__name">{{ formatDate(mostExpensiveDay.date) }}</p>
         <p class="recap-card__meta">
-          {{ formatPHP(mostExpensiveDay.centavos) }} · {{ t('recap.expensesLogged', { n: mostExpensiveDay.count }) }}
+          {{ formatPHP(mostExpensiveDay.centavos) }} ·
+          {{ t('recap.expensesLogged', { n: mostExpensiveDay.count }) }}
         </p>
       </section>
 
@@ -82,10 +113,16 @@
       <section v-if="categoryBreakdown.length > 0" class="recap-section">
         <h2 class="recap-section__heading">{{ t('recap.byCategory') }}</h2>
         <ul class="recap-cat-list" role="list">
-          <li v-for="cat in categoryBreakdown" :key="cat.key" class="recap-cat-row">
+          <li
+            v-for="cat in categoryBreakdown"
+            :key="cat.key"
+            class="recap-cat-row"
+          >
             <span class="recap-cat-name">{{ t(`category.${cat.key}`) }}</span>
             <span class="recap-cat-amount">{{ formatPHP(cat.centavos) }}</span>
-            <span class="recap-cat-pct" aria-hidden="true">{{ Math.round((cat.centavos / totalCentavos) * 100) }}%</span>
+            <span class="recap-cat-pct" aria-hidden="true"
+              >{{ Math.round((cat.centavos / totalCentavos) * 100) }}%</span
+            >
           </li>
         </ul>
       </section>
@@ -161,7 +198,9 @@
             {{ t('recap.export.googleCal') }}
           </button>
         </div>
-        <p v-if="!hasItinerary" class="recap-export-note">{{ t('recap.export.icalEmpty') }}</p>
+        <p v-if="!hasItinerary" class="recap-export-note">{{
+          t('recap.export.icalEmpty')
+        }}</p>
 
         <!-- 6b: share card PNG — social-ready (1080×1920) -->
         <button
@@ -176,7 +215,9 @@
           {{ t('recap.export.share') }}
         </button>
 
-        <p v-if="exportMsg" class="recap-export-msg" role="status">{{ exportMsg }}</p>
+        <p v-if="exportMsg" class="recap-export-msg" role="status">{{
+          exportMsg
+        }}</p>
       </section>
 
       <!-- 7e: Clone this trip — same members, same places, fresh dates. -->
@@ -213,10 +254,20 @@ import { useTrips } from '@/composables/useTrips'
 import { usePlan } from '@/composables/usePlan'
 import { formatPHP } from '@/composables/useCurrency'
 import CloneTripSheet from '@/components/CloneTripSheet.vue'
+import TripHeader from '@/components/TripHeader.vue'
+import { useRouter } from 'vue-router'
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const tripId = route.params['id'] as string
+
+function goToInbox() {
+  void router.push('/inbox')
+}
+function goToTripMenu() {
+  void router.push(`/trip/${tripId}/byahe`)
+}
 
 const { expenses, listExpenses } = useExpenses()
 const { members, listMembers } = useMembers()
@@ -241,9 +292,13 @@ async function loadAll() {
       getTrip(tripId),
       listMembers(tripId),
       listExpenses(tripId),
-      listDays(tripId),
+      listDays(tripId)
     ])
-    if (!trip) { error.value = t('recap.loadError'); loading.value = false; return }
+    if (!trip) {
+      error.value = t('recap.loadError')
+      loading.value = false
+      return
+    }
     tripName.value = trip.name
     loading.value = false
   } catch {
@@ -255,7 +310,7 @@ async function loadAll() {
 // ── Aggregates ──────────────────────────────────────────────────────────────
 
 const totalCentavos = computed(() =>
-  expenses.value.reduce((sum, e) => sum + e.amount_centavos, 0),
+  expenses.value.reduce((sum, e) => sum + e.amount_centavos, 0)
 )
 
 const perHead = computed(() => {
@@ -264,16 +319,23 @@ const perHead = computed(() => {
 })
 
 const daysCount = computed(() => {
-  const set = new Set(expenses.value.map((e) => e.expense_date))
+  const set = new Set(expenses.value.map(e => e.expense_date))
   return set.size
 })
 
 const biggestExpense = computed<Expense | null>(() => {
   if (expenses.value.length === 0) return null
-  return expenses.value.reduce((max, e) => (e.amount_centavos > max.amount_centavos ? e : max))
+  return expenses.value.reduce((max, e) =>
+    e.amount_centavos > max.amount_centavos ? e : max
+  )
 })
 
-interface PersonTotal { profile_id: string; name: string; centavos: number; count: number }
+interface PersonTotal {
+  profile_id: string
+  name: string
+  centavos: number
+  count: number
+}
 
 const biggestSpender = computed<PersonTotal | null>(() => {
   if (expenses.value.length === 0) return null
@@ -288,13 +350,26 @@ const biggestSpender = computed<PersonTotal | null>(() => {
   let topCentavos = 0
   let topCount = 0
   for (const [id, { centavos, count }] of byPayer.entries()) {
-    if (centavos > topCentavos) { topId = id; topCentavos = centavos; topCount = count }
+    if (centavos > topCentavos) {
+      topId = id
+      topCentavos = centavos
+      topCount = count
+    }
   }
   if (!topId) return null
-  return { profile_id: topId, name: memberName(topId), centavos: topCentavos, count: topCount }
+  return {
+    profile_id: topId,
+    name: memberName(topId),
+    centavos: topCentavos,
+    count: topCount
+  }
 })
 
-interface DayTotal { date: string; centavos: number; count: number }
+interface DayTotal {
+  date: string
+  centavos: number
+  count: number
+}
 
 const mostExpensiveDay = computed<DayTotal | null>(() => {
   if (expenses.value.length === 0) return null
@@ -309,13 +384,20 @@ const mostExpensiveDay = computed<DayTotal | null>(() => {
   let topCentavos = 0
   let topCount = 0
   for (const [date, { centavos, count }] of byDay.entries()) {
-    if (centavos > topCentavos) { topDate = date; topCentavos = centavos; topCount = count }
+    if (centavos > topCentavos) {
+      topDate = date
+      topCentavos = centavos
+      topCount = count
+    }
   }
   if (!topDate) return null
   return { date: topDate, centavos: topCentavos, count: topCount }
 })
 
-interface CategoryTotal { key: string; centavos: number }
+interface CategoryTotal {
+  key: string
+  centavos: number
+}
 
 const categoryBreakdown = computed<CategoryTotal[]>(() => {
   const byCat = new Map<string, number>()
@@ -334,7 +416,7 @@ const categoryBreakdown = computed<CategoryTotal[]>(() => {
 // useMembers. Per CLAUDE.md hard rule 6 we show them as "Former member" in any
 // export so balances stay attributable without naming a ghost.
 function memberName(profileId: string): string {
-  const raw = members.value.find((m) => m.profile_id === profileId)?.display_name
+  const raw = members.value.find(m => m.profile_id === profileId)?.display_name
   if (!raw || raw === '?') return t('common.formerMember')
   return raw
 }
@@ -342,18 +424,24 @@ function memberName(profileId: string): string {
 // True when the trip has at least one slot with a known arrival time to
 // anchor an .ics VEVENT. Guards the iCal + Calendar quick-add buttons.
 const hasItinerary = computed(() =>
-  days.value.some((d) => d.slots.some((s) => !!s.arrival_time)),
+  days.value.some(d => d.slots.some(s => !!s.arrival_time))
 )
 
 function formatDate(iso: string): string {
   try {
-    return new Date(iso).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
-  } catch { return iso }
+    return new Date(iso).toLocaleDateString(undefined, {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric'
+    })
+  } catch {
+    return iso
+  }
 }
 
 function formatPeriod(): string {
   if (expenses.value.length === 0) return ''
-  const dates = expenses.value.map((e) => e.expense_date).sort()
+  const dates = expenses.value.map(e => e.expense_date).sort()
   const first = dates[0]!
   const last = dates[dates.length - 1]!
   if (first === last) return formatDate(first)
@@ -363,7 +451,9 @@ function formatPeriod(): string {
 function showExportMsg(msg: string) {
   exportMsg.value = msg
   if (exportMsgTimer) clearTimeout(exportMsgTimer)
-  exportMsgTimer = setTimeout(() => { exportMsg.value = '' }, 4000)
+  exportMsgTimer = setTimeout(() => {
+    exportMsg.value = ''
+  }, 4000)
 }
 
 // ── Export ─────────────────────────────────────────────────────────────────
@@ -374,14 +464,18 @@ function exportJson() {
   const payload = {
     trip: { id: tripId, name: tripName.value },
     exportedAt: new Date().toISOString(),
-    members: members.value.map((m) => ({ profile_id: m.profile_id, display_name: m.display_name, role: m.role })),
+    members: members.value.map(m => ({
+      profile_id: m.profile_id,
+      display_name: m.display_name,
+      role: m.role
+    })),
     summary: {
       totalCentavos: totalCentavos.value,
       perHeadCentavos: perHead.value,
       daysCount: daysCount.value,
-      expensesCount: expenses.value.length,
+      expensesCount: expenses.value.length
     },
-    expenses: expenses.value.map((e) => ({
+    expenses: expenses.value.map(e => ({
       id: e.id,
       date: e.expense_date,
       description: e.description,
@@ -391,14 +485,16 @@ function exportJson() {
       exchangeRate: e.exchange_rate,
       paidBy: memberName(e.paid_by),
       paidById: e.paid_by,
-      shares: e.expense_shares.map((s) => ({
+      shares: e.expense_shares.map(s => ({
         profile_id: s.profile_id,
         name: memberName(s.profile_id),
-        centavos: s.final_centavos,
-      })),
-    })),
+        centavos: s.final_centavos
+      }))
+    }))
   }
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+    type: 'application/json'
+  })
   triggerDownload(blob, `${slugify(tripName.value)}-recap.json`)
   exporting.value = false
   showExportMsg(t('recap.export.success'))
@@ -407,16 +503,27 @@ function exportJson() {
 function exportCsv() {
   exporting.value = true
   const rows: string[] = []
-  rows.push(['date', 'description', 'category', 'paid_by', 'amount_centavos', 'currency'].join(','))
+  rows.push(
+    [
+      'date',
+      'description',
+      'category',
+      'paid_by',
+      'amount_centavos',
+      'currency'
+    ].join(',')
+  )
   for (const e of expenses.value) {
-    rows.push([
-      e.expense_date,
-      csvCell(e.description),
-      csvCell(e.category ?? ''),
-      csvCell(memberName(e.paid_by)),
-      String(e.amount_centavos),
-      e.currency,
-    ].join(','))
+    rows.push(
+      [
+        e.expense_date,
+        csvCell(e.description),
+        csvCell(e.category ?? ''),
+        csvCell(memberName(e.paid_by)),
+        String(e.amount_centavos),
+        e.currency
+      ].join(',')
+    )
   }
   const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8' })
   triggerDownload(blob, `${slugify(tripName.value)}-recap.csv`)
@@ -432,7 +539,12 @@ function csvCell(s: string): string {
 }
 
 function slugify(s: string): string {
-  return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'trip'
+  return (
+    s
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'trip'
+  )
 }
 
 // Scrapbook PDF: cover + day-by-day sections with totals, expenses, and
@@ -444,7 +556,10 @@ async function exportPdf() {
   try {
     const { jsPDF } = await import('jspdf')
     const doc = new jsPDF({ unit: 'pt', format: 'a4' })
-    const page = { w: doc.internal.pageSize.getWidth(), h: doc.internal.pageSize.getHeight() }
+    const page = {
+      w: doc.internal.pageSize.getWidth(),
+      h: doc.internal.pageSize.getHeight()
+    }
     const margin = 40
     let y = margin
 
@@ -470,19 +585,23 @@ async function exportPdf() {
       `${t('recap.stat.totalSpent')}: ${formatPHP(totalCentavos.value)}`,
       `${t('recap.stat.perHead')}: ${formatPHP(perHead.value)}`,
       `${t('recap.stat.days')}: ${daysCount.value}`,
-      `${t('recap.stat.expensesCount')}: ${expenses.value.length}`,
+      `${t('recap.stat.expensesCount')}: ${expenses.value.length}`
     ]
-    for (const s of stats) { doc.text(s, margin, y); y += 14 }
+    for (const s of stats) {
+      doc.text(s, margin, y)
+      y += 14
+    }
     y += 8
 
     // Members
     if (members.value.length > 0) {
       doc.setFont('helvetica', 'bold')
       doc.setTextColor(34, 32, 28)
-      doc.text(t('barkada.membersTitle'), margin, y); y += 14
+      doc.text(t('barkada.membersTitle'), margin, y)
+      y += 14
       doc.setFont('helvetica', 'normal')
       doc.setTextColor(107, 100, 88)
-      const names = members.value.map((m) => m.display_name).join(' · ')
+      const names = members.value.map(m => m.display_name).join(' · ')
       const nameLines = doc.splitTextToSize(names, page.w - margin * 2)
       doc.text(nameLines, margin, y)
       y += nameLines.length * 12 + 16
@@ -500,43 +619,74 @@ async function exportPdf() {
 
     const expensesByDay = groupExpensesByDay(expenses.value)
     for (const day of expensesByDay) {
-      if (y > page.h - margin - 80) { doc.addPage(); y = margin }
+      if (y > page.h - margin - 80) {
+        doc.addPage()
+        y = margin
+      }
 
       doc.setFont('helvetica', 'bold')
       doc.setFontSize(14)
       doc.setTextColor(34, 32, 28)
-      doc.text(formatDate(day.date), margin, y); y += 18
+      doc.text(formatDate(day.date), margin, y)
+      y += 18
 
       doc.setFontSize(9)
       doc.setTextColor(107, 100, 88)
-      doc.text(`${t('recap.expensesLogged', { n: day.expenses.length })} · ${formatPHP(day.total)}`, margin, y)
+      doc.text(
+        `${t('recap.expensesLogged', { n: day.expenses.length })} · ${formatPHP(day.total)}`,
+        margin,
+        y
+      )
       y += 18
 
       for (const e of day.expenses) {
-        if (y > page.h - margin - 60) { doc.addPage(); y = margin }
+        if (y > page.h - margin - 60) {
+          doc.addPage()
+          y = margin
+        }
 
         doc.setFont('helvetica', 'bold')
         doc.setFontSize(11)
         doc.setTextColor(34, 32, 28)
-        const descLines = doc.splitTextToSize(e.description, page.w - margin * 2 - 70)
+        const descLines = doc.splitTextToSize(
+          e.description,
+          page.w - margin * 2 - 70
+        )
         doc.text(descLines, margin, y)
 
         doc.setFont('helvetica', 'normal')
-        doc.text(formatPHP(e.amount_centavos), page.w - margin, y, { align: 'right' })
+        doc.text(formatPHP(e.amount_centavos), page.w - margin, y, {
+          align: 'right'
+        })
         y += descLines.length * 13
 
         doc.setFontSize(9)
         doc.setTextColor(107, 100, 88)
         const meta = `${memberName(e.paid_by)} · ${e.category ? t(`category.${e.category}`) : '—'}`
-        doc.text(meta, margin, y); y += 12
+        doc.text(meta, margin, y)
+        y += 12
 
         // Embed receipt photo if cached
         if (e.receipt_url && photoCache.has(e.receipt_url)) {
-          if (y > page.h - margin - 130) { doc.addPage(); y = margin }
+          if (y > page.h - margin - 130) {
+            doc.addPage()
+            y = margin
+          }
           try {
-            doc.addImage(photoCache.get(e.receipt_url)!, 'JPEG', margin, y, 110, 110, undefined, 'FAST')
+            doc.addImage(
+              photoCache.get(e.receipt_url)!,
+              'JPEG',
+              margin,
+              y,
+              110,
+              110,
+              undefined,
+              'FAST'
+            )
             y += 118
-          } catch { y += 4 }
+          } catch {
+            y += 4
+          }
         }
         y += 6
       }
@@ -550,7 +700,9 @@ async function exportPdf() {
       doc.setFont('helvetica', 'normal')
       doc.setFontSize(8)
       doc.setTextColor(138, 129, 112)
-      doc.text(`Gala! · ${p} / ${pageCount}`, page.w / 2, page.h - 16, { align: 'center' })
+      doc.text(`Gala! · ${p} / ${pageCount}`, page.w / 2, page.h - 16, {
+        align: 'center'
+      })
     }
 
     const blob = doc.output('blob') as Blob
@@ -570,8 +722,15 @@ async function exportCoverPdf() {
   exportMsg.value = ''
   try {
     const { jsPDF } = await import('jspdf')
-    const doc = new jsPDF({ unit: 'pt', format: 'a4', orientation: 'landscape' })
-    const page = { w: doc.internal.pageSize.getWidth(), h: doc.internal.pageSize.getHeight() }
+    const doc = new jsPDF({
+      unit: 'pt',
+      format: 'a4',
+      orientation: 'landscape'
+    })
+    const page = {
+      w: doc.internal.pageSize.getWidth(),
+      h: doc.internal.pageSize.getHeight()
+    }
 
     // Full-bleed papel background
     doc.setFillColor(251, 247, 238) // Papel
@@ -601,10 +760,16 @@ async function exportCoverPdf() {
     const cellW = (page.w - margin * 2) / 4
     const cellY = y
     const stats = [
-      { label: t('recap.stat.totalSpent'),   value: formatPHP(totalCentavos.value) },
-      { label: t('recap.stat.perHead'),      value: formatPHP(perHead.value) },
-      { label: t('recap.stat.days'),         value: String(daysCount.value) },
-      { label: t('recap.stat.expensesCount'), value: String(expenses.value.length) },
+      {
+        label: t('recap.stat.totalSpent'),
+        value: formatPHP(totalCentavos.value)
+      },
+      { label: t('recap.stat.perHead'), value: formatPHP(perHead.value) },
+      { label: t('recap.stat.days'), value: String(daysCount.value) },
+      {
+        label: t('recap.stat.expensesCount'),
+        value: String(expenses.value.length)
+      }
     ]
     stats.forEach((s, i) => {
       const x = margin + i * cellW
@@ -622,8 +787,14 @@ async function exportCoverPdf() {
     if (members.value.length > 0) {
       doc.setFontSize(10)
       doc.setTextColor(107, 100, 88)
-      const names = members.value.map((m) => memberName(m.profile_id)).join('  ·  ')
-      doc.text(doc.splitTextToSize(names, page.w - margin * 2), margin, page.h - margin - 24)
+      const names = members.value
+        .map(m => memberName(m.profile_id))
+        .join('  ·  ')
+      doc.text(
+        doc.splitTextToSize(names, page.w - margin * 2),
+        margin,
+        page.h - margin - 24
+      )
     }
 
     // Wordmark footer
@@ -632,7 +803,10 @@ async function exportCoverPdf() {
     doc.setTextColor(200, 64, 47)
     doc.text('Gala!', page.w - margin, page.h - margin, { align: 'right' })
 
-    triggerDownload(doc.output('blob') as Blob, `${slugify(tripName.value)}-cover.pdf`)
+    triggerDownload(
+      doc.output('blob') as Blob,
+      `${slugify(tripName.value)}-cover.pdf`
+    )
     showExportMsg(t('recap.export.success'))
   } catch {
     showExportMsg(t('recap.export.pdfError'))
@@ -659,7 +833,9 @@ function exportIcal() {
     lines.push('PRODID:-//Gala//Trip itinerary//EN')
     lines.push('CALSCALE:GREGORIAN')
     lines.push('METHOD:PUBLISH')
-    lines.push(icsFold(`X-WR-CALNAME:${escapeIcsText(tripName.value || 'Trip')}`))
+    lines.push(
+      icsFold(`X-WR-CALNAME:${escapeIcsText(tripName.value || 'Trip')}`)
+    )
 
     let eventCount = 0
     for (const day of days.value) {
@@ -669,7 +845,8 @@ function exportIcal() {
         if (!start) continue
         // 90-min default if no departure
         const end = slot.departure_time
-          ? combineDateTime(day.date, slot.departure_time) ?? new Date(start.getTime() + 90 * 60_000)
+          ? (combineDateTime(day.date, slot.departure_time) ??
+            new Date(start.getTime() + 90 * 60_000))
           : new Date(start.getTime() + 90 * 60_000)
 
         const summary = slot.title || t('today.unnamedPlace')
@@ -679,7 +856,8 @@ function exportIcal() {
         lines.push(`DTSTART:${toIcsStamp(start)}`)
         lines.push(`DTEND:${toIcsStamp(end)}`)
         lines.push(icsFold(`SUMMARY:${escapeIcsText(summary)}`))
-        if (slot.notes) lines.push(icsFold(`DESCRIPTION:${escapeIcsText(slot.notes)}`))
+        if (slot.notes)
+          lines.push(icsFold(`DESCRIPTION:${escapeIcsText(slot.notes)}`))
         lines.push('END:VEVENT')
         eventCount++
       }
@@ -718,7 +896,11 @@ function combineDateTime(dateIso: string, time: string): Date | null {
 }
 
 function escapeIcsText(s: string): string {
-  return s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;')
+  return s
+    .replace(/\\/g, '\\\\')
+    .replace(/\n/g, '\\n')
+    .replace(/,/g, '\\,')
+    .replace(/;/g, '\\;')
 }
 
 // RFC 5545 §3.1: lines > 75 octets must be folded onto continuation lines
@@ -728,8 +910,13 @@ function icsFold(line: string): string {
   const out: string[] = []
   let i = 0
   while (i < line.length) {
-    if (i === 0) { out.push(line.slice(0, 75)); i = 75 }
-    else { out.push(' ' + line.slice(i, i + 74)); i += 74 }
+    if (i === 0) {
+      out.push(line.slice(0, 75))
+      i = 75
+    } else {
+      out.push(' ' + line.slice(i, i + 74))
+      i += 74
+    }
   }
   return out.join('\r\n')
 }
@@ -746,13 +933,19 @@ async function shareCard() {
       title: tripName.value || 'Trip',
       period: formatPeriod(),
       stats: [
-        { label: t('recap.stat.totalSpent'),    value: formatPHP(totalCentavos.value) },
-        { label: t('recap.stat.perHead'),       value: formatPHP(perHead.value) },
-        { label: t('recap.stat.days'),          value: String(daysCount.value) },
-        { label: t('recap.stat.expensesCount'), value: String(expenses.value.length) },
+        {
+          label: t('recap.stat.totalSpent'),
+          value: formatPHP(totalCentavos.value)
+        },
+        { label: t('recap.stat.perHead'), value: formatPHP(perHead.value) },
+        { label: t('recap.stat.days'), value: String(daysCount.value) },
+        {
+          label: t('recap.stat.expensesCount'),
+          value: String(expenses.value.length)
+        }
       ],
-      members: members.value.map((m) => memberName(m.profile_id)),
-      wordmark: 'Gala!',
+      members: members.value.map(m => memberName(m.profile_id)),
+      wordmark: 'Gala!'
     })
 
     const filename = `${slugify(tripName.value)}-recap.png`
@@ -761,13 +954,15 @@ async function shareCard() {
     // Prefer navigator.share when the browser supports file sharing (mostly
     // mobile). canShare() guards: Firefox desktop returns true for share but
     // throws on files, so we check per-platform.
-    const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean }
+    const nav = navigator as Navigator & {
+      canShare?: (d: ShareData) => boolean
+    }
     if (nav.share && nav.canShare && nav.canShare({ files: [file] })) {
       try {
         await nav.share({
           files: [file],
           title: tripName.value,
-          text: tripName.value,
+          text: tripName.value
         })
         showExportMsg(t('recap.export.success'))
         return
@@ -797,11 +992,19 @@ async function fetchAsDataUrl(url: string): Promise<string | null> {
   })
 }
 
-interface DayGroup { date: string; expenses: Expense[]; total: number }
+interface DayGroup {
+  date: string
+  expenses: Expense[]
+  total: number
+}
 function groupExpensesByDay(exps: Expense[]): DayGroup[] {
   const map = new Map<string, DayGroup>()
   for (const e of exps) {
-    const g = map.get(e.expense_date) ?? { date: e.expense_date, expenses: [], total: 0 }
+    const g = map.get(e.expense_date) ?? {
+      date: e.expense_date,
+      expenses: [],
+      total: 0
+    }
     g.expenses.push(e)
     g.total += e.amount_centavos
     map.set(e.expense_date, g)
@@ -845,25 +1048,42 @@ function triggerDownload(blob: Blob, filename: string) {
   text-align: center;
   color: var(--gala-muted);
 
-  .ms { font-size: 48px !important; }
-  p { font-size: 0.875rem; margin: 0; }
+  .ms {
+    font-size: 48px !important;
+  }
+  p {
+    font-size: 0.875rem;
+    margin: 0;
+  }
 }
 
 .recap-skeleton {
   height: 80px;
   border-radius: 14px;
-  background: linear-gradient(90deg, var(--gala-card-border) 25%, var(--gala-papel) 50%, var(--gala-card-border) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--gala-card-border) 25%,
+    var(--gala-papel) 50%,
+    var(--gala-card-border) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }
 
 @keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .recap-skeleton { animation: none; background: var(--gala-card-border); }
+  .recap-skeleton {
+    animation: none;
+    background: var(--gala-card-border);
+  }
 }
 
 // ── Hero (dark card) ───────────────────────────────────────────────────────
@@ -897,10 +1117,18 @@ function triggerDownload(blob: Blob, filename: string) {
 }
 
 // ── Stat tiles grid ───────────────────────────────────────────────────────
+// Phase 8b: 2×2 on phone, 4×1 on tablet+. Grid auto-fits so a 5th stat
+// (if added) wraps cleanly instead of overflowing.
 .recap-stats {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
+}
+@media (min-width: 768px) {
+  .recap-stats {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
 }
 
 .recap-stat {
@@ -914,10 +1142,12 @@ function triggerDownload(blob: Blob, filename: string) {
 
   &__value {
     font-family: var(--gala-font-title);
-    font-size: 1.5rem;
+    // Fluid between 24px (phone) and 32px (desktop) — content-header rule.
+    font-size: clamp(1.5rem, 1.25rem + 1.25vw, 2rem);
     font-weight: 800;
     letter-spacing: -0.02em;
     color: var(--gala-papel);
+    line-height: 1.05;
   }
 
   &__label {
@@ -992,7 +1222,10 @@ function triggerDownload(blob: Blob, filename: string) {
 
 .recap-card--yellow {
   .recap-card__eyebrow,
-  .recap-card__meta { color: var(--gala-tinta); opacity: 0.8; }
+  .recap-card__meta {
+    color: var(--gala-tinta);
+    opacity: 0.8;
+  }
 }
 
 // ── Sections ───────────────────────────────────────────────────────────────
@@ -1031,7 +1264,9 @@ function triggerDownload(blob: Blob, filename: string) {
   border-bottom: 1px solid var(--gala-card-border);
   min-height: 44px;
 
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 }
 
 .recap-cat-name {
@@ -1084,8 +1319,14 @@ function triggerDownload(blob: Blob, filename: string) {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:disabled { opacity: 0.5; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 
   &--wide {
     width: 100%;

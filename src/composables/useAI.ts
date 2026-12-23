@@ -5,7 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 // ── Types ──────────────────────────────────────────────────────────────────
 
 export interface SettlementHintInput {
-  from: string            // display name, not profile id
+  from: string // display name, not profile id
   to: string
   amount_centavos: number
 }
@@ -61,32 +61,52 @@ export function useAI() {
     inFlight.value++
     try {
       const { data, error } = await supabase.functions.invoke('ai_proxy', {
-        body: { kind, payload },
+        body: { kind, payload }
       })
 
       if (error) {
         lastError.value = error.message
         // supabase-js wraps non-2xx as FunctionsHttpError; try to read the
         // structured body underneath for the rate-limit code.
-        const ctx = (error as unknown as { context?: { body?: unknown } }).context
+        const ctx = (error as unknown as { context?: { body?: unknown } })
+          .context
         const body = ctx?.body
-        if (body && typeof body === 'object' && 'error' in (body as Record<string, unknown>)) {
+        if (
+          body &&
+          typeof body === 'object' &&
+          'error' in (body as Record<string, unknown>)
+        ) {
           const b = body as { error: string; retry_after_seconds?: number }
           if (b.error === 'rate_limited') {
-            return { ok: false, reason: 'rate_limited', retrySeconds: b.retry_after_seconds }
+            return {
+              ok: false,
+              reason: 'rate_limited',
+              retrySeconds: b.retry_after_seconds
+            }
           }
-          if (b.error === 'ai_declined') return { ok: false, reason: 'ai_declined' }
+          if (b.error === 'ai_declined')
+            return { ok: false, reason: 'ai_declined' }
         }
         return { ok: false, reason: 'network_error', message: error.message }
       }
 
-      const d = data as { ok: boolean; result?: T; error?: string; retry_after_seconds?: number } | null
+      const d = data as {
+        ok: boolean
+        result?: T
+        error?: string
+        retry_after_seconds?: number
+      } | null
       if (!d) return { ok: false, reason: 'bad_response' }
       if (!d.ok) {
         if (d.error === 'rate_limited') {
-          return { ok: false, reason: 'rate_limited', retrySeconds: d.retry_after_seconds }
+          return {
+            ok: false,
+            reason: 'rate_limited',
+            retrySeconds: d.retry_after_seconds
+          }
         }
-        if (d.error === 'ai_declined') return { ok: false, reason: 'ai_declined' }
+        if (d.error === 'ai_declined')
+          return { ok: false, reason: 'ai_declined' }
         return { ok: false, reason: 'bad_response', message: d.error }
       }
       if (d.result === undefined) return { ok: false, reason: 'bad_response' }
@@ -101,7 +121,9 @@ export function useAI() {
 
   // ── Call kinds ─────────────────────────────────────────────────────────
 
-  async function settlementHint(settlements: SettlementHintInput[]): Promise<AIResult<string>> {
+  async function settlementHint(
+    settlements: SettlementHintInput[]
+  ): Promise<AIResult<string>> {
     return call<string>('settlement_hint', { settlements })
   }
 
@@ -113,11 +135,11 @@ export function useAI() {
   // any `data:...,` prefix before forwarding to Gemini.
   async function describeReceipt(
     imageBase64: string,
-    mime = 'image/jpeg',
+    mime = 'image/jpeg'
   ): Promise<AIResult<ReceiptCandidates>> {
     return call<ReceiptCandidates>('describe_receipt', {
       image_base64: imageBase64,
-      image_mime: mime,
+      image_mime: mime
     })
   }
 
@@ -143,6 +165,6 @@ export function useAI() {
     settlementHint,
     smartCategory,
     describeReceipt,
-    callsLeftThisHour,
+    callsLeftThisHour
   }
 }

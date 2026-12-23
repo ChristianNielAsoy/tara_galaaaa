@@ -1,9 +1,16 @@
 <template>
-  <q-dialog v-model="visible" position="bottom" persistent>
-    <div class="pwa-sheet" role="dialog" aria-modal="true" aria-labelledby="pwa-sheet-title">
+  <q-dialog v-model="visible" persistent>
+    <div
+      class="pwa-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pwa-sheet-title"
+    >
       <div class="pwa-sheet__handle" aria-hidden="true" />
 
-      <h2 id="pwa-sheet-title" class="pwa-sheet__title">{{ t('pwa.install.title') }}</h2>
+      <h2 id="pwa-sheet-title" class="pwa-sheet__title">{{
+        t('pwa.install.title')
+      }}</h2>
 
       <!-- App info row -->
       <div class="pwa-sheet__app">
@@ -17,7 +24,9 @@
       <!-- Features list (card) -->
       <ul class="pwa-feats" role="list">
         <li class="pwa-feat">
-          <span class="ms ms--sm pwa-feat__icon" aria-hidden="true">cloud_off</span>
+          <span class="ms ms--sm pwa-feat__icon" aria-hidden="true"
+            >cloud_off</span
+          >
           <div>
             <p class="pwa-feat__title">{{ t('pwa.install.offline.title') }}</p>
             <p class="pwa-feat__hint">{{ t('pwa.install.offline.hint') }}</p>
@@ -26,14 +35,20 @@
         <li class="pwa-feat">
           <span class="ms ms--sm pwa-feat__icon" aria-hidden="true">bolt</span>
           <div>
-            <p class="pwa-feat__title">{{ t('pwa.install.shortcuts.title') }}</p>
+            <p class="pwa-feat__title">{{
+              t('pwa.install.shortcuts.title')
+            }}</p>
             <p class="pwa-feat__hint">{{ t('pwa.install.shortcuts.hint') }}</p>
           </div>
         </li>
         <li class="pwa-feat">
-          <span class="ms ms--sm pwa-feat__icon" aria-hidden="true">notifications_active</span>
+          <span class="ms ms--sm pwa-feat__icon" aria-hidden="true"
+            >notifications_active</span
+          >
           <div>
-            <p class="pwa-feat__title">{{ t('pwa.install.reminders.title') }}</p>
+            <p class="pwa-feat__title">{{
+              t('pwa.install.reminders.title')
+            }}</p>
             <p class="pwa-feat__hint">{{ t('pwa.install.reminders.hint') }}</p>
           </div>
         </li>
@@ -88,9 +103,14 @@ onMounted(() => {
 })
 
 async function install() {
-  if (!deferredPrompt) { visible.value = false; return }
+  if (!deferredPrompt) {
+    visible.value = false
+    return
+  }
   deferredPrompt.prompt()
-  const { outcome } = await (deferredPrompt as { userChoice: Promise<{ outcome: string }> }).userChoice
+  const { outcome } = await (
+    deferredPrompt as { userChoice: Promise<{ outcome: string }> }
+  ).userChoice
   deferredPrompt = null
   visible.value = false
   if (outcome === 'accepted') {
@@ -116,7 +136,7 @@ defineExpose({ show })
 <style scoped lang="scss">
 .pwa-sheet {
   width: 100%;
-  border-radius: 22px 22px 0 0 !important;
+  border-radius: 22px !important;
   padding: 10px 20px calc(22px + env(safe-area-inset-bottom, 0px));
   background: var(--gala-papel);
   display: flex;
@@ -201,7 +221,10 @@ defineExpose({ show })
     -webkit-tap-highlight-color: transparent;
     transition: opacity 0.15s;
 
-    &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 3px; }
+    &:focus-visible {
+      outline: 2px solid var(--gala-dagat);
+      outline-offset: 3px;
+    }
   }
 
   &__dismiss {
@@ -217,7 +240,10 @@ defineExpose({ show })
     min-height: 44px;
     -webkit-tap-highlight-color: transparent;
 
-    &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 3px; }
+    &:focus-visible {
+      outline: 2px solid var(--gala-dagat);
+      outline-offset: 3px;
+    }
   }
 }
 
@@ -239,7 +265,7 @@ defineExpose({ show })
   padding: 10px 0;
 
   & + & {
-    border-top: 1px solid #F1EADB;
+    border-top: 1px solid #f1eadb;
   }
 
   &__icon {

@@ -16,7 +16,16 @@ export interface PushSubscriptionRow {
 
 export type SubscribeResult =
   | { ok: true; subscription: PushSubscriptionRow }
-  | { ok: false; reason: 'unsupported' | 'permission_denied' | 'no_vapid_key' | 'network_error' | 'not_signed_in'; message?: string }
+  | {
+      ok: false
+      reason:
+        | 'unsupported'
+        | 'permission_denied'
+        | 'no_vapid_key'
+        | 'network_error'
+        | 'not_signed_in'
+      message?: string
+    }
 
 // ── Module-level state ─────────────────────────────────────────────────────
 
@@ -39,11 +48,12 @@ const VAPID_PUBLIC_KEY = (import.meta.env.VITE_VAPID_PUBLIC_KEY ?? '') as string
 // ── Composable ─────────────────────────────────────────────────────────────
 
 export function usePush() {
-  const supported = computed(() =>
-    typeof window !== 'undefined'
-    && 'serviceWorker' in navigator
-    && 'PushManager' in window
-    && 'Notification' in window,
+  const supported = computed(
+    () =>
+      typeof window !== 'undefined' &&
+      'serviceWorker' in navigator &&
+      'PushManager' in window &&
+      'Notification' in window
   )
 
   const permission = computed<NotificationPermission | 'unsupported'>(() => {
@@ -75,20 +85,25 @@ export function usePush() {
           userVisibleOnly: true,
           applicationServerKey: keyBytes.buffer.slice(
             keyBytes.byteOffset,
-            keyBytes.byteOffset + keyBytes.byteLength,
-          ) as ArrayBuffer,
+            keyBytes.byteOffset + keyBytes.byteLength
+          ) as ArrayBuffer
         })
       }
 
       const keys = extractKeys(sub)
-      if (!keys) return { ok: false, reason: 'network_error', message: 'Missing push keys' }
+      if (!keys)
+        return {
+          ok: false,
+          reason: 'network_error',
+          message: 'Missing push keys'
+        }
 
       const row = {
         profile_id: authStore.user.id,
         endpoint: sub.endpoint,
         p256dh: keys.p256dh,
         auth: keys.auth,
-        user_agent: navigator.userAgent.slice(0, 500),
+        user_agent: navigator.userAgent.slice(0, 500)
       }
 
       // Upsert on endpoint — if this device already subscribed previously,
@@ -99,15 +114,20 @@ export function usePush() {
         .select()
         .single()
 
-      if (error) return { ok: false, reason: 'network_error', message: error.message }
+      if (error)
+        return { ok: false, reason: 'network_error', message: error.message }
 
-      current.value = { endpoint: sub.endpoint, p256dh: keys.p256dh, auth: keys.auth }
+      current.value = {
+        endpoint: sub.endpoint,
+        p256dh: keys.p256dh,
+        auth: keys.auth
+      }
       return { ok: true, subscription: data as PushSubscriptionRow }
     } catch (e) {
       return {
         ok: false,
         reason: 'network_error',
-        message: e instanceof Error ? e.message : String(e),
+        message: e instanceof Error ? e.message : String(e)
       }
     }
   }
@@ -122,7 +142,10 @@ export function usePush() {
       if (sub) {
         const endpoint = sub.endpoint
         await sub.unsubscribe()
-        await supabase.from('push_subscriptions').delete().eq('endpoint', endpoint)
+        await supabase
+          .from('push_subscriptions')
+          .delete()
+          .eq('endpoint', endpoint)
       }
       current.value = null
       return true
@@ -135,12 +158,18 @@ export function usePush() {
   // Call this from an Ako-page onMounted to populate `current` from the
   // browser's push manager (so `isSubscribed` reflects reality).
   async function refresh() {
-    if (!supported.value) { current.value = null; return }
+    if (!supported.value) {
+      current.value = null
+      return
+    }
     checking.value = true
     try {
       const reg = await navigator.serviceWorker.ready
       const sub = await reg.pushManager.getSubscription()
-      if (!sub) { current.value = null; return }
+      if (!sub) {
+        current.value = null
+        return
+      }
       const keys = extractKeys(sub)
       current.value = keys
         ? { endpoint: sub.endpoint, p256dh: keys.p256dh, auth: keys.auth }
@@ -154,7 +183,10 @@ export function usePush() {
 
   // ── Per-trip mute ─────────────────────────────────────────────────────
 
-  async function toggleTripMute(tripId: string, muted: boolean): Promise<boolean> {
+  async function toggleTripMute(
+    tripId: string,
+    muted: boolean
+  ): Promise<boolean> {
     const authStore = useAuthStore()
     if (!authStore.user) return false
     const { error } = await supabase
@@ -186,7 +218,7 @@ export function usePush() {
     unsubscribe,
     refresh,
     toggleTripMute,
-    isTripMuted,
+    isTripMuted
   }
 }
 
@@ -203,19 +235,22 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return out
 }
 
-function extractKeys(sub: PushSubscription): { p256dh: string; auth: string } | null {
+function extractKeys(
+  sub: PushSubscription
+): { p256dh: string; auth: string } | null {
   const p256dhBuf = sub.getKey('p256dh')
   const authBuf = sub.getKey('auth')
   if (!p256dhBuf || !authBuf) return null
   return {
     p256dh: arrayBufferToBase64Url(p256dhBuf),
-    auth: arrayBufferToBase64Url(authBuf),
+    auth: arrayBufferToBase64Url(authBuf)
   }
 }
 
 function arrayBufferToBase64Url(buf: ArrayBuffer): string {
   const bytes = new Uint8Array(buf)
   let binary = ''
-  for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]!)
+  for (let i = 0; i < bytes.byteLength; i++)
+    binary += String.fromCharCode(bytes[i]!)
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }

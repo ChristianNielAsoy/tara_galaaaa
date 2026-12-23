@@ -3,7 +3,7 @@ import type { Centavo } from '../types'
 // Splits total proportionally by weights. Last entry absorbs remainder.
 export function splitWeighted(
   totalCentavos: Centavo,
-  weights: Record<string, number>,
+  weights: Record<string, number>
 ): Record<string, Centavo> {
   const ids = Object.keys(weights)
   if (ids.length === 0) return {}

@@ -3,7 +3,9 @@
     <!-- No wallet — setup -->
     <template v-if="!loading && !wallet">
       <div class="pocket-empty">
-        <span class="ms ms--lg pocket-empty__icon" aria-hidden="true">account_balance_wallet</span>
+        <span class="ms ms--lg pocket-empty__icon" aria-hidden="true"
+          >account_balance_wallet</span
+        >
         <p>{{ t('pocket.wallet.setup') }}</p>
       </div>
 
@@ -37,27 +39,40 @@
 
         <p class="pocket-card__amount">{{ formatPHP(remainingCentavos) }}</p>
         <p class="pocket-card__sub">
-          {{ t('pocket.wallet.remainingOf', { amount: formatPHP(wallet.total_centavos) }) }}
+          {{
+            t('pocket.wallet.remainingOf', {
+              amount: formatPHP(wallet.total_centavos)
+            })
+          }}
         </p>
 
         <q-linear-progress
           :value="Math.min(spentRatio, 1)"
           class="pocket-progress"
-          :color="spentRatio >= 1 ? 'red-7' : spentRatio > 0.8 ? 'amber-7' : 'green-7'"
+          :color="
+            spentRatio >= 1 ? 'red-7' : spentRatio > 0.8 ? 'amber-7' : 'green-7'
+          "
           track-color="grey-3"
           rounded
           size="10px"
         />
 
         <div class="pocket-card__row">
-          <span class="pocket-card__row-label">{{ t('pocket.envelope.spent') }}</span>
-          <span class="pocket-card__row-value">{{ formatPHP(totalSpentCentavos) }}</span>
+          <span class="pocket-card__row-label">{{
+            t('pocket.envelope.spent')
+          }}</span>
+          <span class="pocket-card__row-value">{{
+            formatPHP(totalSpentCentavos)
+          }}</span>
         </div>
 
         <div v-if="wallet.days > 0" class="pocket-card__row">
-          <span class="pocket-card__row-label">{{ wallet.days }} {{ t('pocket.wallet.days') }}</span>
+          <span class="pocket-card__row-label"
+            >{{ wallet.days }} {{ t('pocket.wallet.days') }}</span
+          >
           <span class="pocket-card__row-value">
-            {{ formatPHP(Math.round(wallet.total_centavos / wallet.days)) }} {{ t('pocket.wallet.dailyRate') }}
+            {{ formatPHP(Math.round(wallet.total_centavos / wallet.days)) }}
+            {{ t('pocket.wallet.dailyRate') }}
           </span>
         </div>
       </div>
@@ -65,7 +80,9 @@
       <!-- Envelopes -->
       <section class="pocket-section" :aria-label="t('pocket.envelope.spent')">
         <div class="pocket-section__head">
-          <h3 class="pocket-section__heading">{{ t('pocket.section.envelopes') }}</h3>
+          <h3 class="pocket-section__heading">{{
+            t('pocket.section.envelopes')
+          }}</h3>
           <button
             type="button"
             class="pocket-section__add"
@@ -83,8 +100,14 @@
         <ul v-else class="envelope-list" role="list">
           <li v-for="env in envelopes" :key="env.id" class="envelope-row">
             <span class="envelope-name">{{ env.name }}</span>
-            <span class="envelope-kind">{{ env.kind === 'daily' ? t('pocket.envelope.daily') : t('pocket.envelope.setAside') }}</span>
-            <span class="envelope-amount">{{ formatPHP(env.planned_centavos) }}</span>
+            <span class="envelope-kind">{{
+              env.kind === 'daily'
+                ? t('pocket.envelope.daily')
+                : t('pocket.envelope.setAside')
+            }}</span>
+            <span class="envelope-amount">{{
+              formatPHP(env.planned_centavos)
+            }}</span>
             <button
               type="button"
               class="envelope-del-btn"
@@ -100,7 +123,9 @@
       <!-- Personal expenses -->
       <section class="pocket-section">
         <div class="pocket-section__head">
-          <h3 class="pocket-section__heading">{{ t('pocket.section.recent') }}</h3>
+          <h3 class="pocket-section__heading">{{
+            t('pocket.section.recent')
+          }}</h3>
           <button
             type="button"
             class="pocket-section__add"
@@ -116,14 +141,21 @@
         </p>
 
         <ul v-else class="pexpense-list" role="list">
-          <li v-for="pexp in personalExpenses" :key="pexp.id" class="pexpense-row">
+          <li
+            v-for="pexp in personalExpenses"
+            :key="pexp.id"
+            class="pexpense-row"
+          >
             <div class="pexpense-row__body">
               <span class="pexpense-row__title">{{ pexp.title }}</span>
               <span class="pexpense-row__meta">
-                {{ envelopeName(pexp.envelope_id) }} · {{ formatDate(pexp.spent_at) }}
+                {{ envelopeName(pexp.envelope_id) }} ·
+                {{ formatDate(pexp.spent_at) }}
               </span>
             </div>
-            <span class="pexpense-row__amount">{{ formatPHP(pexp.amount_centavos) }}</span>
+            <span class="pexpense-row__amount">{{
+              formatPHP(pexp.amount_centavos)
+            }}</span>
             <button
               v-if="!pexp.promoted_to_expense_id"
               type="button"
@@ -147,23 +179,54 @@
     </template>
 
     <!-- ── Setup wallet sheet ────────────────────────────────────────────── -->
-    <q-dialog v-model="showSetupSheet" position="bottom">
-      <div class="pocket-sheet" role="dialog" :aria-label="t('pocket.wallet.setup')">
+    <q-dialog v-model="showSetupSheet">
+      <div
+        class="pocket-sheet"
+        role="dialog"
+        :aria-label="t('pocket.wallet.setup')"
+      >
         <div class="pocket-sheet__handle" aria-hidden="true" />
         <h2 class="pocket-sheet__heading">{{ t('pocket.wallet.setup') }}</h2>
 
-        <label class="pocket-label" for="w-total">{{ t('pocket.wallet.total') }} (₱)</label>
-        <input id="w-total" v-model.number="setupForm.totalPesos" type="number" class="pocket-input" min="0" step="1" inputmode="numeric" />
+        <label class="pocket-label" for="w-total"
+          >{{ t('pocket.wallet.total') }} (₱)</label
+        >
+        <input
+          id="w-total"
+          v-model.number="setupForm.totalPesos"
+          type="number"
+          class="pocket-input"
+          min="0"
+          step="1"
+          inputmode="numeric"
+        />
 
-        <label class="pocket-label" for="w-days">{{ t('pocket.wallet.days') }}</label>
-        <input id="w-days" v-model.number="setupForm.days" type="number" class="pocket-input" min="1" step="1" inputmode="numeric" />
+        <label class="pocket-label" for="w-days">{{
+          t('pocket.wallet.days')
+        }}</label>
+        <input
+          id="w-days"
+          v-model.number="setupForm.days"
+          type="number"
+          class="pocket-input"
+          min="1"
+          step="1"
+          inputmode="numeric"
+        />
 
         <label class="pocket-toggle-row">
           <span>{{ t('pocket.wallet.countGroupShares') }}</span>
-          <input v-model="setupForm.countGroupShares" type="checkbox" class="pocket-toggle-input" role="switch" />
+          <input
+            v-model="setupForm.countGroupShares"
+            type="checkbox"
+            class="pocket-toggle-input"
+            role="switch"
+          />
         </label>
 
-        <p v-if="setupError" class="pocket-error" role="alert">{{ setupError }}</p>
+        <p v-if="setupError" class="pocket-error" role="alert">{{
+          setupError
+        }}</p>
 
         <div class="pocket-sheet__actions">
           <button
@@ -172,9 +235,19 @@
             :disabled="!setupForm.totalPesos || setupForm.days < 1 || saving"
             @click="doSaveWallet"
           >
-            {{ saving ? '…' : (wallet ? t('pocket.wallet.edit') : t('pocket.wallet.setup')) }}
+            {{
+              saving
+                ? '…'
+                : wallet
+                  ? t('pocket.wallet.edit')
+                  : t('pocket.wallet.setup')
+            }}
           </button>
-          <button type="button" class="gala-btn gala-btn--ghost" @click="showSetupSheet = false">
+          <button
+            type="button"
+            class="gala-btn gala-btn--ghost"
+            @click="showSetupSheet = false"
+          >
             {{ t('common.close') }}
           </button>
         </div>
@@ -182,16 +255,32 @@
     </q-dialog>
 
     <!-- ── Add envelope sheet ────────────────────────────────────────────── -->
-    <q-dialog v-model="showEnvelopeSheet" position="bottom">
-      <div class="pocket-sheet" role="dialog" :aria-label="t('pocket.envelope.add')">
+    <q-dialog v-model="showEnvelopeSheet">
+      <div
+        class="pocket-sheet"
+        role="dialog"
+        :aria-label="t('pocket.envelope.add')"
+      >
         <div class="pocket-sheet__handle" aria-hidden="true" />
         <h2 class="pocket-sheet__heading">{{ t('pocket.envelope.add') }}</h2>
 
-        <label class="pocket-label" for="env-name">{{ t('pocket.envelope.name') }}</label>
-        <input id="env-name" v-model="envForm.name" type="text" class="pocket-input" :placeholder="t('pocket.envelope.namePlaceholder')" />
+        <label class="pocket-label" for="env-name">{{
+          t('pocket.envelope.name')
+        }}</label>
+        <input
+          id="env-name"
+          v-model="envForm.name"
+          type="text"
+          class="pocket-input"
+          :placeholder="t('pocket.envelope.namePlaceholder')"
+        />
 
         <label class="pocket-label">{{ t('pocket.envelope.kind') }}</label>
-        <div class="pocket-kind-row" role="group" :aria-label="t('pocket.envelope.kindAria')">
+        <div
+          class="pocket-kind-row"
+          role="group"
+          :aria-label="t('pocket.envelope.kindAria')"
+        >
           <button
             type="button"
             class="pocket-kind-btn"
@@ -212,8 +301,18 @@
           </button>
         </div>
 
-        <label class="pocket-label" for="env-amount">{{ t('pocket.envelope.plannedAmount') }} (₱)</label>
-        <input id="env-amount" v-model.number="envForm.plannedPesos" type="number" class="pocket-input" min="0" step="1" inputmode="numeric" />
+        <label class="pocket-label" for="env-amount"
+          >{{ t('pocket.envelope.plannedAmount') }} (₱)</label
+        >
+        <input
+          id="env-amount"
+          v-model.number="envForm.plannedPesos"
+          type="number"
+          class="pocket-input"
+          min="0"
+          step="1"
+          inputmode="numeric"
+        />
 
         <div class="pocket-sheet__actions">
           <button
@@ -224,7 +323,11 @@
           >
             {{ saving ? '…' : t('pocket.envelope.add') }}
           </button>
-          <button type="button" class="gala-btn gala-btn--ghost" @click="showEnvelopeSheet = false">
+          <button
+            type="button"
+            class="gala-btn gala-btn--ghost"
+            @click="showEnvelopeSheet = false"
+          >
             {{ t('common.close') }}
           </button>
         </div>
@@ -232,21 +335,47 @@
     </q-dialog>
 
     <!-- ── Log personal expense sheet ────────────────────────────────────── -->
-    <q-dialog v-model="showLogSheet" position="bottom">
-      <div class="pocket-sheet" role="dialog" :aria-label="t('pocket.log.title')">
+    <q-dialog v-model="showLogSheet">
+      <div
+        class="pocket-sheet"
+        role="dialog"
+        :aria-label="t('pocket.log.title')"
+      >
         <div class="pocket-sheet__handle" aria-hidden="true" />
         <h2 class="pocket-sheet__heading">{{ t('pocket.log.title') }}</h2>
 
-        <label class="pocket-label" for="log-amount">{{ t('pocket.log.amount') }} (₱)</label>
-        <input id="log-amount" v-model.number="logForm.amountPesos" type="number" class="pocket-input" min="0" step="0.01" inputmode="decimal" />
+        <label class="pocket-label" for="log-amount"
+          >{{ t('pocket.log.amount') }} (₱)</label
+        >
+        <input
+          id="log-amount"
+          v-model.number="logForm.amountPesos"
+          type="number"
+          class="pocket-input"
+          min="0"
+          step="0.01"
+          inputmode="decimal"
+        />
 
-        <label class="pocket-label" for="log-title">{{ t('pocket.log.what') }}</label>
-        <input id="log-title" v-model="logForm.title" type="text" class="pocket-input" :placeholder="t('pocket.log.whatPlaceholder')" />
+        <label class="pocket-label" for="log-title">{{
+          t('pocket.log.what')
+        }}</label>
+        <input
+          id="log-title"
+          v-model="logForm.title"
+          type="text"
+          class="pocket-input"
+          :placeholder="t('pocket.log.whatPlaceholder')"
+        />
 
-        <label class="pocket-label" for="log-env">{{ t('pocket.log.envelope') }}</label>
+        <label class="pocket-label" for="log-env">{{
+          t('pocket.log.envelope')
+        }}</label>
         <select id="log-env" v-model="logForm.envelopeId" class="pocket-select">
           <option :value="null">{{ t('pocket.log.noEnvelope') }}</option>
-          <option v-for="env in envelopes" :key="env.id" :value="env.id">{{ env.name }}</option>
+          <option v-for="env in envelopes" :key="env.id" :value="env.id">{{
+            env.name
+          }}</option>
         </select>
 
         <div class="pocket-sheet__actions">
@@ -258,7 +387,11 @@
           >
             {{ saving ? '…' : t('pocket.log.save') }}
           </button>
-          <button type="button" class="gala-btn gala-btn--ghost" @click="showLogSheet = false">
+          <button
+            type="button"
+            class="gala-btn gala-btn--ghost"
+            @click="showLogSheet = false"
+          >
             {{ t('common.close') }}
           </button>
         </div>
@@ -280,11 +413,18 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const {
-  wallet, envelopes, personalExpenses,
-  totalSpentCentavos, remainingCentavos,
-  loadWallet, createWallet, updateWallet,
-  addEnvelope, deleteEnvelope,
-  logPersonalExpense, deletePersonalExpense,
+  wallet,
+  envelopes,
+  personalExpenses,
+  totalSpentCentavos,
+  remainingCentavos,
+  loadWallet,
+  createWallet,
+  updateWallet,
+  addEnvelope,
+  deleteEnvelope,
+  logPersonalExpense,
+  deletePersonalExpense
 } = usePocket()
 
 const loading = ref(false)
@@ -300,24 +440,39 @@ const setupForm = reactive({ totalPesos: 0, days: 1, countGroupShares: true })
 const setupError = ref('')
 
 // Envelope form
-const envForm = reactive({ name: '', kind: 'daily' as 'daily' | 'set_aside', plannedPesos: 0 })
+const envForm = reactive({
+  name: '',
+  kind: 'daily' as 'daily' | 'set_aside',
+  plannedPesos: 0
+})
 
 // Log form
-const logForm = reactive({ amountPesos: 0, title: '', envelopeId: null as string | null })
+const logForm = reactive({
+  amountPesos: 0,
+  title: '',
+  envelopeId: null as string | null
+})
 
 const spentRatio = computed(() =>
-  wallet.value?.total_centavos ? totalSpentCentavos.value / wallet.value.total_centavos : 0,
+  wallet.value?.total_centavos
+    ? totalSpentCentavos.value / wallet.value.total_centavos
+    : 0
 )
 
 function envelopeName(id: string | null): string {
   if (!id) return t('pocket.log.noEnvelope')
-  return envelopes.value.find((e) => e.id === id)?.name ?? '?'
+  return envelopes.value.find(e => e.id === id)?.name ?? '?'
 }
 
 function formatDate(iso: string): string {
   try {
-    return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
-  } catch { return iso }
+    return new Date(iso).toLocaleDateString(undefined, {
+      month: 'short',
+      day: 'numeric'
+    })
+  } catch {
+    return iso
+  }
 }
 
 onMounted(async () => {
@@ -343,12 +498,20 @@ async function doSaveWallet() {
     ? await updateWallet(wallet.value.id, {
         total_centavos: totalCentavos,
         days: setupForm.days,
-        count_group_shares: setupForm.countGroupShares,
+        count_group_shares: setupForm.countGroupShares
       })
-    : !!(await createWallet(props.tripId, totalCentavos, setupForm.days, setupForm.countGroupShares))
+    : !!(await createWallet(
+        props.tripId,
+        totalCentavos,
+        setupForm.days,
+        setupForm.countGroupShares
+      ))
 
   saving.value = false
-  if (!ok) { setupError.value = t('pocket.wallet.saveError'); return }
+  if (!ok) {
+    setupError.value = t('pocket.wallet.saveError')
+    return
+  }
   showSetupSheet.value = false
 }
 
@@ -359,7 +522,7 @@ async function doAddEnvelope() {
     wallet.value.id,
     envForm.name.trim(),
     envForm.kind,
-    envForm.plannedPesos * 100,
+    envForm.plannedPesos * 100
   )
   saving.value = false
   if (result) {
@@ -380,7 +543,7 @@ async function doLog() {
     wallet.value.id,
     Math.round(logForm.amountPesos * 100),
     logForm.title.trim(),
-    logForm.envelopeId ?? undefined,
+    logForm.envelopeId ?? undefined
   )
   saving.value = false
   if (result) {
@@ -418,8 +581,16 @@ async function doPromote(_pexp: PersonalExpense) {
   border: 1px solid var(--gala-card-border);
   border-radius: 14px;
 
-  &__icon { font-size: 48px !important; opacity: 0.5; display: block; margin-bottom: 6px; }
-  p { font-size: 0.875rem; margin: 0; }
+  &__icon {
+    font-size: 48px !important;
+    opacity: 0.5;
+    display: block;
+    margin-bottom: 6px;
+  }
+  p {
+    font-size: 0.875rem;
+    margin: 0;
+  }
 }
 
 .pocket-empty-row {
@@ -432,18 +603,30 @@ async function doPromote(_pexp: PersonalExpense) {
 .pocket-skeleton {
   height: 160px;
   border-radius: 14px;
-  background: linear-gradient(90deg, var(--gala-card-border) 25%, var(--gala-papel) 50%, var(--gala-card-border) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--gala-card-border) 25%,
+    var(--gala-papel) 50%,
+    var(--gala-card-border) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }
 
 @keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pocket-skeleton { animation: none; background: var(--gala-card-border); }
+  .pocket-skeleton {
+    animation: none;
+    background: var(--gala-card-border);
+  }
 }
 
 // ── Budget card ────────────────────────────────────────────────────────────────
@@ -484,7 +667,11 @@ async function doPromote(_pexp: PersonalExpense) {
   color: var(--gala-muted);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 50%; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 50%;
+  }
 }
 
 .pocket-card__amount {
@@ -502,7 +689,9 @@ async function doPromote(_pexp: PersonalExpense) {
   margin: 0;
 }
 
-.pocket-progress { border-radius: 99px; }
+.pocket-progress {
+  border-radius: 99px;
+}
 
 .pocket-card__row {
   display: flex;
@@ -557,7 +746,11 @@ async function doPromote(_pexp: PersonalExpense) {
   min-height: 44px;
   padding: 0 4px;
   -webkit-tap-highlight-color: transparent;
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 // ── Envelopes ──────────────────────────────────────────────────────────────────
@@ -581,7 +774,9 @@ async function doPromote(_pexp: PersonalExpense) {
   border-bottom: 1px solid var(--gala-card-border);
   min-height: 48px;
 
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 }
 
 .envelope-name {
@@ -626,10 +821,17 @@ async function doPromote(_pexp: PersonalExpense) {
   flex-shrink: 0;
   opacity: 0.7;
   -webkit-tap-highlight-color: transparent;
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 50%; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 50%;
+  }
 }
 
-.pexpense-promote-btn { color: var(--gala-dagat); opacity: 1; }
+.pexpense-promote-btn {
+  color: var(--gala-dagat);
+  opacity: 1;
+}
 
 // ── Personal expenses ──────────────────────────────────────────────────────────
 
@@ -641,7 +843,9 @@ async function doPromote(_pexp: PersonalExpense) {
   border-bottom: 1px solid var(--gala-card-border);
   min-height: 48px;
 
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 
   &__body {
     flex: 1;
@@ -675,7 +879,7 @@ async function doPromote(_pexp: PersonalExpense) {
 
 .pocket-sheet {
   width: 100%;
-  border-radius: 22px 22px 0 0 !important;
+  border-radius: 22px !important;
   padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   background: var(--gala-papel);
   display: flex;
@@ -731,10 +935,16 @@ async function doPromote(_pexp: PersonalExpense) {
   background: #fff;
   box-sizing: border-box;
 
-  &:focus { outline: 2px solid var(--gala-dagat); outline-offset: -2px; border-color: transparent; }
+  &:focus {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: -2px;
+    border-color: transparent;
+  }
 }
 
-.pocket-select { appearance: none; }
+.pocket-select {
+  appearance: none;
+}
 
 .pocket-error {
   font-size: 0.8125rem;
@@ -780,7 +990,13 @@ async function doPromote(_pexp: PersonalExpense) {
   padding: 8px 4px;
   -webkit-tap-highlight-color: transparent;
 
-  &--active { border-color: var(--gala-dagat); color: var(--gala-dagat); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &--active {
+    border-color: var(--gala-dagat);
+    color: var(--gala-dagat);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 </style>

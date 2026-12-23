@@ -11,6 +11,7 @@ Phase 4 adds the live trip-day stage, chat, map, and trip wrap-up.
 ---
 
 ## Phase 4a — Today / Go stage (design page 5)
+
 The trip-day screen. **Must work offline** (CLAUDE.md hard rule 7).
 Data layer ready — `useCheckins.ts` + `013_checkins.sql`, `useAlerts.ts` + `014_trip_alerts.sql`.
 
@@ -21,11 +22,13 @@ Data layer ready — `useCheckins.ts` + `013_checkins.sql`, `useAlerts.ts` + `01
 - [x] Permission-denied + offline + empty states — empty = "No plan yet → Go to Plan" CTA; offline chip lives in App.vue; permission-denied inline note under the CTA; `trip.stage === 'go'` on TripPage now links to Today
 
 ### Alerts design decision — hybrid (2026-12-23)
+
 - **Persisted** in `trip_alerts`: `pay_details_changed`, `organizer_note`, `late_expense`, `trip_locked`, `custom`. These can't be inferred from existing data so they live as rows.
 - **Derived in memory** by `useAlerts.derivedAlerts(inputs)`: `slot_starting`, `task_overdue`, `you_owe`. No write per tick; just read already-loaded slots/tasks/settlements. Synthetic ids prefixed `derived:` so dismissal (in-session) can be routed without touching the DB.
 - Dismissal is trip-wide for persisted alerts (`dismissed_at` on the row). Per-user dismissal would need a follow-up `alert_dismissals` table — not needed for the first pass.
 
 ### Offline queue (foundation — needed by 4a writes)
+
 - [x] Wire `src/stores/offline.ts` into a working queue (data ✅ — persisted via `idb-keyval`; exposes `enqueue`, `flushOnline`, `queueLength`, `hasPending`, `wrapWrite`)
 - [x] Intercept writes while `navigator.onLine === false` — **critical write paths retrofitted**: `useExpenses.addExpense/editExpense`, `useSettlements.markSettlementPaid/verifySettlement`, `useChat.sendMessage`. Client-generated UUIDs so offline rows are stable; `idempotencyKey` dedupes same tap twice offline
 - [x] Sync on reconnect — auto-flushes on `online` event; UI watches `queueLength` for a "syncing N changes" chip
@@ -33,6 +36,7 @@ Data layer ready — `useCheckins.ts` + `013_checkins.sql`, `useAlerts.ts` + `01
 - [ ] Undo bar still works offline (operations are local-first) — soft-delete writes not yet retrofitted; non-critical, UI can do a local filter + queue the delete
 
 ## Phase 4b — Live location (opt-in, time-limited)
+
 Per CLAUDE.md hard rule 6: opt-in per trip, auto-stops at trip end, no history retained.
 Data layer ready — `useLocation.ts` + `010_location_sessions.sql`. Positions broadcast on `trip:<id>:location` channel; never persisted.
 
@@ -43,6 +47,7 @@ Data layer ready — `useLocation.ts` + `010_location_sessions.sql`. Positions b
 - [x] Clear "sharing stops in Xh" indicator — per-member row in TripPage shows countdown; same label on your own row
 
 ## Phase 4c — Chat (design page 4 mock, tab currently placeholder)
+
 Supabase realtime. Messages are persistent, typing indicators are ephemeral.
 Data layer ready — `useChat.ts` + `011_chat.sql` (chat_messages, chat_reactions, chat_reads).
 
@@ -56,6 +61,7 @@ Data layer ready — `useChat.ts` + `011_chat.sql` (chat_messages, chat_reaction
 - [x] Image attach — same canvas compression as receipt photos (1400px, JPEG 0.82); uploads to the `proof-photos` bucket under `{tripId}/{uuid}.jpg`
 
 ## Phase 4d — Mapa (tab currently placeholder)
+
 Leaflet + OSM only — no Google Maps / Places (CLAUDE.md hard rule 1).
 
 - [x] Leaflet map with OSM tiles — `leaflet@1.9.4` installed; `MapaPage.vue` mounts a scoped map; CSP updated for tile.openstreetmap.org
@@ -67,6 +73,7 @@ Leaflet + OSM only — no Google Maps / Places (CLAUDE.md hard rule 1).
 - [x] SOS button: emergency call links (911, 117) + "share my location" via `navigator.share` → OSM link; falls back to clipboard
 
 ## Phase 4e — Settle polish + Recap (design page 7)
+
 Settle is built (3d); Recap is new.
 
 - [x] Settle: partial payments UI — `MarkPaidSheet.vue` with Half / Full chips + custom amount + preview bar; partial pay creates a child settlement (`partial_of = parent.id`) and reduces parent's `amount_centavos`
@@ -77,6 +84,7 @@ Settle is built (3d); Recap is new.
 - [x] Scrapbook PDF — `jspdf@2.5.2` installed; dynamic-imported in RecapPage so it only loads on click; cover with trip name + date range + stat lines + members; day-by-day sections with each expense's payer/category + receipt photo embedded (fetched + FileReader-converted to data URL); page-count footer; fallback to JSON on any error
 
 ## Phase 4f — Receipt OCR (on-device, free)
+
 Optional add-on to the receipt photo flow built in 3c.
 
 - [x] Tesseract.js on-device OCR — `tesseract.js@5.1.1` installed; dynamic-import so the ~3MB wasm only loads when a receipt is picked
@@ -85,6 +93,7 @@ Optional add-on to the receipt photo flow built in 3c.
 - [x] Fall back silently to manual entry if OCR confidence is low — `data.confidence < 40` shows "Hard to read — add details manually" without blocking save
 
 ## Phase 4g — Barkada tab (currently placeholder)
+
 A barkada = a saved group of friends that can spin up trips faster.
 Data layer ready — `useBarkadas.ts`. No new migration (tables lived in `002_tables.sql`).
 
@@ -94,6 +103,7 @@ Data layer ready — `useBarkadas.ts`. No new migration (tables lived in `002_ta
 - [x] Add/remove members — "Leave" button on own row; creator-kick button (`person_remove` icon, danger-text) shown only to creator on other members' rows; confirm dialog + 10s undo bar (per CLAUDE.md UX rule) that re-adds via `addMember` on tap
 
 ## Phase 4h — Voucher engine wiring
+
 Engine wired and tested. UI only.
 
 - [x] `src/engine/mixedBill.ts:113` — `applyVoucher` wired; targeted + spread both work (data ✅ `voucherCentavos`, `voucherTargetId` on `MixedBill`; tests in `__tests__/discount.test.ts`)
@@ -101,6 +111,7 @@ Engine wired and tested. UI only.
 - [x] BakitSheet: show voucher line in breakdown — new "Discounts" block under the per-person list reads `voucher_centavos` + `voucher_target_id`; renders "Voucher ₱X — spread" or "Voucher ₱X → {name}"; pre-fill on edit restores the voucher UI from the saved row
 
 ## Phase 4i — Senior/PWD discount (engine piece)
+
 Engine wired and tested. UI only.
 
 - [x] Engine: 20% discount applies only to that member's own share (data ✅ `seniorPWDIds` on `MixedBill`; applied before voucher so voucher works on discounted share; tests in `__tests__/discount.test.ts`)
@@ -110,6 +121,7 @@ Engine wired and tested. UI only.
 ---
 
 ## Deferred to Phase 5+
+
 - Docs vault (passports, bookings, waivers)
 - Room assignments
 - Ride groups
@@ -129,7 +141,9 @@ Engine wired and tested. UI only.
 ---
 
 ## Pre-ship checklist (before anyone else sees Gala)
+
 Tracked in `TODO.md "Active dev shortcuts"` and `TODO_BUGS.md`:
+
 - [ ] Re-enable router guard (`src/router/index.js:24`)
 - [ ] Re-enable RLS (run `003_policies.sql`; remove `006_disable_rls_dev.sql`)
 - [ ] Remove anon auto-sign-in block (`src/boot/auth.ts`)

@@ -2,13 +2,20 @@
   <div class="settlement-row">
     <div class="settlement-row__left">
       <MemberAvatar :name="fromName" size="sm" />
-      <span class="ms settlement-row__arrow" aria-hidden="true">arrow_forward</span>
+      <span class="ms settlement-row__arrow" aria-hidden="true"
+        >arrow_forward</span
+      >
       <MemberAvatar :name="toName" size="sm" />
     </div>
 
     <div class="settlement-row__body">
-      <p class="settlement-row__amount">{{ formatAmount(settlement.amount_centavos) }}</p>
-      <span class="settlement-row__pill" :class="`settlement-row__pill--${settlement.status}`">
+      <p class="settlement-row__amount">{{
+        formatAmount(settlement.amount_centavos)
+      }}</p>
+      <span
+        class="settlement-row__pill"
+        :class="`settlement-row__pill--${settlement.status}`"
+      >
         {{ t(`settle.status.${settlement.status}`) }}
       </span>
     </div>
@@ -16,7 +23,10 @@
     <!-- Action buttons -->
     <div class="settlement-row__actions">
       <button
-        v-if="settlement.status === 'pending' && settlement.from_id === currentUserId"
+        v-if="
+          settlement.status === 'pending' &&
+          settlement.from_id === currentUserId
+        "
         type="button"
         class="settlement-row__action-btn settlement-row__action-btn--pay"
         @click="emit('mark-paid')"
@@ -24,7 +34,9 @@
         {{ t('settle.markPaid') }}
       </button>
       <button
-        v-else-if="settlement.status === 'paid' && settlement.to_id === currentUserId"
+        v-else-if="
+          settlement.status === 'paid' && settlement.to_id === currentUserId
+        "
         type="button"
         class="settlement-row__action-btn settlement-row__action-btn--verify"
         @click="emit('verify')"
@@ -57,11 +69,13 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 function getName(profileId: string) {
-  return props.members.find((m) => m.profile_id === profileId)?.display_name ?? '?'
+  return (
+    props.members.find(m => m.profile_id === profileId)?.display_name ?? '?'
+  )
 }
 
 const fromName = computed(() => getName(props.settlement.from_id))
-const toName   = computed(() => getName(props.settlement.to_id))
+const toName = computed(() => getName(props.settlement.to_id))
 
 const formatAmount = formatPHP
 </script>
@@ -112,10 +126,22 @@ const formatAmount = formatPHP
   letter-spacing: 0.03em;
   align-self: flex-start;
 
-  &--pending  { background: rgba(242, 178, 27, 0.15); color: var(--gala-warn-text); }
-  &--paid     { background: rgba(42, 111, 191, 0.12); color: var(--gala-dagat); }
-  &--verified { background: rgba(46, 139, 87, 0.12);  color: var(--gala-dahon-text); }
-  &--cancelled{ background: var(--gala-card-border);  color: var(--gala-muted); }
+  &--pending {
+    background: rgba(242, 178, 27, 0.15);
+    color: var(--gala-warn-text);
+  }
+  &--paid {
+    background: rgba(42, 111, 191, 0.12);
+    color: var(--gala-dagat);
+  }
+  &--verified {
+    background: rgba(46, 139, 87, 0.12);
+    color: var(--gala-dahon-text);
+  }
+  &--cancelled {
+    background: var(--gala-card-border);
+    color: var(--gala-muted);
+  }
 }
 
 .settlement-row__actions {
@@ -134,9 +160,17 @@ const formatAmount = formatPHP
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &--pay    { color: var(--gala-dagat); }
-  &--verify { color: var(--gala-dahon-text); }
+  &--pay {
+    color: var(--gala-dagat);
+  }
+  &--verify {
+    color: var(--gala-dahon-text);
+  }
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 99px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 99px;
+  }
 }
 </style>

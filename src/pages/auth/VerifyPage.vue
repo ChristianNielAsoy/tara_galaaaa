@@ -3,7 +3,8 @@
     <div class="auth-page__inner">
       <!-- Wordmark -->
       <div class="auth-wordmark" aria-label="Gala">
-        <span class="auth-wordmark__text">Gala</span><span class="auth-wordmark__exclaim">!</span>
+        <span class="auth-wordmark__text">Gala</span
+        ><span class="auth-wordmark__exclaim">!</span>
       </div>
 
       <div class="auth-card">
@@ -78,7 +79,7 @@ async function handleResend() {
   error.value = ''
   const { error: sbError } = await supabase.auth.signInWithOtp({
     email: email.value,
-    options: { emailRedirectTo: `${window.location.origin}/auth/verify` },
+    options: { emailRedirectTo: `${window.location.origin}/auth/verify` }
   })
   resending.value = false
   if (sbError) {
@@ -99,14 +100,15 @@ onMounted(async () => {
   // PKCE flow: exchange the code for a session when present in the URL.
   const code = route.query['code'] as string | undefined
   if (code) {
-    const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code)
+    const { error: exchangeError } =
+      await supabase.auth.exchangeCodeForSession(code)
     if (!exchangeError) {
       void router.replace(authStore.needsSetup ? '/auth/setup' : '/')
       return
     }
   }
 
-  const { data } = supabase.auth.onAuthStateChange((event) => {
+  const { data } = supabase.auth.onAuthStateChange(event => {
     if (event === 'SIGNED_IN') {
       void router.replace(authStore.needsSetup ? '/auth/setup' : '/')
     }
@@ -147,8 +149,12 @@ onUnmounted(() => {
   line-height: 1;
   letter-spacing: -0.03em;
 
-  &__text { color: var(--gala-tinta); }
-  &__exclaim { color: var(--gala-jeep); }
+  &__text {
+    color: var(--gala-tinta);
+  }
+  &__exclaim {
+    color: var(--gala-jeep);
+  }
 }
 
 .auth-card {
@@ -179,7 +185,10 @@ onUnmounted(() => {
   margin: 0;
   line-height: 1.5;
 
-  strong { color: var(--gala-tinta); font-weight: 600; }
+  strong {
+    color: var(--gala-tinta);
+    font-weight: 600;
+  }
 }
 
 .verify-info {

@@ -9,7 +9,7 @@
 
 /* global self, clients */
 
-self.addEventListener('push', (event) => {
+self.addEventListener('push', event => {
   let payload = {}
   try {
     payload = event.data ? event.data.json() : {}
@@ -28,31 +28,37 @@ self.addEventListener('push', (event) => {
     badge: '/icons/favicon-96x96.png',
     tag,
     data: { url },
-    renotify: Boolean(tag),
+    renotify: Boolean(tag)
   }
 
   event.waitUntil(self.registration.showNotification(title, options))
 })
 
-self.addEventListener('notificationclick', (event) => {
+self.addEventListener('notificationclick', event => {
   event.notification.close()
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/'
+  const targetUrl =
+    (event.notification.data && event.notification.data.url) || '/'
 
-  event.waitUntil((async () => {
-    const allClients = await clients.matchAll({ type: 'window', includeUncontrolled: true })
-    for (const client of allClients) {
-      // Same-origin window already open — focus it and send a message so the
-      // SPA can navigate without a full reload.
-      try {
-        const u = new URL(client.url)
-        if (u.origin === self.location.origin) {
-          client.postMessage({ type: 'push-navigate', url: targetUrl })
-          return client.focus()
+  event.waitUntil(
+    (async () => {
+      const allClients = await clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true
+      })
+      for (const client of allClients) {
+        // Same-origin window already open — focus it and send a message so the
+        // SPA can navigate without a full reload.
+        try {
+          const u = new URL(client.url)
+          if (u.origin === self.location.origin) {
+            client.postMessage({ type: 'push-navigate', url: targetUrl })
+            return client.focus()
+          }
+        } catch {
+          // malformed url; ignore
         }
-      } catch {
-        // malformed url; ignore
       }
-    }
-    return clients.openWindow(targetUrl)
-  })())
+      return clients.openWindow(targetUrl)
+    })()
+  )
 })

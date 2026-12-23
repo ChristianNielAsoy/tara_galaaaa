@@ -31,7 +31,7 @@ export function useMembers() {
       .eq('is_active', true)
     loading.value = false
 
-    members.value = (data ?? []).map((row) => {
+    members.value = (data ?? []).map(row => {
       // Supabase nested select — type is refined at runtime, not statically inferred
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const p = row.profiles as any
@@ -39,21 +39,24 @@ export function useMembers() {
         profile_id: row.profile_id,
         display_name: p?.display_name ?? '?',
         avatar_url: p?.avatar_url ?? null,
-        role: row.role,
+        role: row.role
       }
     })
   }
 
   // Soft-remove: sets is_active=false and records left_at.
   // Blocked by RLS if the caller is not owner/co-organizer (or the member themselves).
-  async function removeMember(tripId: string, profileId: string): Promise<boolean> {
+  async function removeMember(
+    tripId: string,
+    profileId: string
+  ): Promise<boolean> {
     const { error } = await supabase
       .from('trip_members')
       .update({ is_active: false, left_at: new Date().toISOString() })
       .eq('trip_id', tripId)
       .eq('profile_id', profileId)
     if (!error) {
-      members.value = members.value.filter((m) => m.profile_id !== profileId)
+      members.value = members.value.filter(m => m.profile_id !== profileId)
     }
     return !error
   }
@@ -61,7 +64,7 @@ export function useMembers() {
   async function setRole(
     tripId: string,
     profileId: string,
-    role: 'owner' | 'co-organizer' | 'member' | 'guest',
+    role: 'owner' | 'co-organizer' | 'member' | 'guest'
   ): Promise<boolean> {
     const { error } = await supabase
       .from('trip_members')
@@ -69,7 +72,7 @@ export function useMembers() {
       .eq('trip_id', tripId)
       .eq('profile_id', profileId)
     if (!error) {
-      const m = members.value.find((m) => m.profile_id === profileId)
+      const m = members.value.find(m => m.profile_id === profileId)
       if (m) m.role = role
     }
     return !error
@@ -90,16 +93,16 @@ export function useMembers() {
   async function resolveJoinRequest(
     id: string,
     status: 'approved' | 'rejected',
-    resolvedBy: string,
+    resolvedBy: string
   ): Promise<boolean> {
-    const req = joinRequests.value.find((r) => r.id === id)
+    const req = joinRequests.value.find(r => r.id === id)
 
     const { error } = await supabase
       .from('join_requests')
       .update({
         status,
         resolved_at: new Date().toISOString(),
-        resolved_by: resolvedBy,
+        resolved_by: resolvedBy
       })
       .eq('id', id)
 
@@ -109,11 +112,11 @@ export function useMembers() {
       await supabase.from('trip_members').insert({
         trip_id: req.trip_id,
         profile_id: req.profile_id,
-        role: 'member',
+        role: 'member'
       })
     }
 
-    joinRequests.value = joinRequests.value.filter((r) => r.id !== id)
+    joinRequests.value = joinRequests.value.filter(r => r.id !== id)
     return true
   }
 
@@ -125,6 +128,6 @@ export function useMembers() {
     removeMember,
     setRole,
     listJoinRequests,
-    resolveJoinRequest,
+    resolveJoinRequest
   }
 }

@@ -44,17 +44,22 @@ export function useLocation() {
   async function loadActiveSessions(tripId: string) {
     const { data, error: sbError } = await supabase
       .from('location_sessions')
-      .select('id, trip_id, profile_id, started_at, expires_at, stopped_at, profiles(display_name)')
+      .select(
+        'id, trip_id, profile_id, started_at, expires_at, stopped_at, profiles(display_name)'
+      )
       .eq('trip_id', tripId)
       .is('stopped_at', null)
       .gt('expires_at', new Date().toISOString())
 
-    if (sbError) { error.value = sbError.message; return }
+    if (sbError) {
+      error.value = sbError.message
+      return
+    }
 
     const authStore = useAuthStore()
     const myId = authStore.user?.id ?? ''
 
-    activeSessions.value = (data ?? []).map((row) => {
+    activeSessions.value = (data ?? []).map(row => {
       // Supabase nested select returns untyped object for joined profiles row.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const p = row.profiles as any
@@ -65,20 +70,27 @@ export function useLocation() {
         display_name: p?.display_name ?? '?',
         started_at: row.started_at,
         expires_at: row.expires_at,
-        stopped_at: row.stopped_at,
+        stopped_at: row.stopped_at
       }
     })
 
-    mySession.value = activeSessions.value.find((s) => s.profile_id === myId) ?? null
+    mySession.value =
+      activeSessions.value.find(s => s.profile_id === myId) ?? null
   }
 
   // Opens a sharing session valid for `hoursValid` hours, starts the browser
   // geolocation watcher, and begins broadcasting positions on the trip channel.
   // Positions are NOT persisted. The session row exists only so other members
   // know who is sharing and when it will auto-stop.
-  async function startSession(tripId: string, hoursValid = 4): Promise<LocationSession | null> {
+  async function startSession(
+    tripId: string,
+    hoursValid = 4
+  ): Promise<LocationSession | null> {
     const authStore = useAuthStore()
-    if (!authStore.user) { error.value = 'Not signed in.'; return null }
+    if (!authStore.user) {
+      error.value = 'Not signed in.'
+      return null
+    }
     if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
       error.value = 'Geolocation not supported.'
       return null
@@ -93,19 +105,26 @@ export function useLocation() {
       .eq('profile_id', authStore.user.id)
       .is('stopped_at', null)
 
-    const expiresAt = new Date(Date.now() + hoursValid * 3600 * 1000).toISOString()
+    const expiresAt = new Date(
+      Date.now() + hoursValid * 3600 * 1000
+    ).toISOString()
 
     const { data, error: sbError } = await supabase
       .from('location_sessions')
       .insert({
         trip_id: tripId,
         profile_id: authStore.user.id,
-        expires_at: expiresAt,
+        expires_at: expiresAt
       })
-      .select('id, trip_id, profile_id, started_at, expires_at, stopped_at, profiles(display_name)')
+      .select(
+        'id, trip_id, profile_id, started_at, expires_at, stopped_at, profiles(display_name)'
+      )
       .single()
 
-    if (sbError || !data) { error.value = sbError?.message ?? 'Could not start session.'; return null }
+    if (sbError || !data) {
+      error.value = sbError?.message ?? 'Could not start session.'
+      return null
+    }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const p = (data as any).profiles
@@ -116,7 +135,7 @@ export function useLocation() {
       display_name: p?.display_name ?? '?',
       started_at: data.started_at,
       expires_at: data.expires_at,
-      stopped_at: data.stopped_at,
+      stopped_at: data.stopped_at
     }
 
     await subscribe(tripId)
@@ -143,7 +162,9 @@ export function useLocation() {
 
     if (!sbError) {
       mySession.value = null
-      activeSessions.value = activeSessions.value.filter((s) => s.profile_id !== authStore.user!.id)
+      activeSessions.value = activeSessions.value.filter(
+        s => s.profile_id !== authStore.user!.id
+      )
     }
 
     return !sbError
@@ -158,10 +179,10 @@ export function useLocation() {
     if (channel) return
 
     channel = supabase.channel(channelName(tripId), {
-      config: { broadcast: { self: false } },
+      config: { broadcast: { self: false } }
     })
 
-    channel.on('broadcast', { event: BROADCAST_EVENT }, (msg) => {
+    channel.on('broadcast', { event: BROADCAST_EVENT }, msg => {
       const pos = msg.payload as LivePosition
       if (!pos?.profileId) return
       positions.value = { ...positions.value, [pos.profileId]: pos }
@@ -181,12 +202,16 @@ export function useLocation() {
 
   // ── Browser geolocation watcher ────────────────────────────────────────────
 
-  function startWatching(tripId: string, profileId: string, expiresAtIso: string) {
+  function startWatching(
+    tripId: string,
+    profileId: string,
+    expiresAtIso: string
+  ) {
     stopWatching()
     const expiresAtMs = new Date(expiresAtIso).getTime()
 
     watchId = navigator.geolocation.watchPosition(
-      (pos) => {
+      pos => {
         // Auto-stop once the session expires.
         if (Date.now() >= expiresAtMs) {
           void stopSession(tripId)
@@ -200,23 +225,35 @@ export function useLocation() {
           accuracy: pos.coords.accuracy ?? null,
           heading: pos.coords.heading ?? null,
           speed: pos.coords.speed ?? null,
-          at: new Date().toISOString(),
+          at: new Date().toISOString()
         }
-        void channel.send({ type: 'broadcast', event: BROADCAST_EVENT, payload })
+        void channel.send({
+          type: 'broadcast',
+          event: BROADCAST_EVENT,
+          payload
+        })
       },
-      (err) => { error.value = err.message },
-      { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 },
+      err => {
+        error.value = err.message
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
     )
   }
 
   function stopWatching() {
-    if (watchId !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
+    if (
+      watchId !== null &&
+      typeof navigator !== 'undefined' &&
+      navigator.geolocation
+    ) {
       navigator.geolocation.clearWatch(watchId)
     }
     watchId = null
   }
 
-  onUnmounted(() => { unsubscribe() })
+  onUnmounted(() => {
+    unsubscribe()
+  })
 
   return {
     activeSessions,
@@ -227,6 +264,6 @@ export function useLocation() {
     startSession,
     stopSession,
     subscribe,
-    unsubscribe,
+    unsubscribe
   }
 }

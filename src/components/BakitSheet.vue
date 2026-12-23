@@ -1,6 +1,11 @@
 <template>
-  <q-dialog v-model="visible" position="bottom">
-    <div class="bakit-sheet" role="dialog" aria-modal="true" aria-labelledby="bakit-title">
+  <q-dialog v-model="visible">
+    <div
+      class="bakit-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="bakit-title"
+    >
       <div class="bakit-sheet__handle" aria-hidden="true" />
 
       <!-- Title row -->
@@ -10,9 +15,13 @@
         </div>
         <div>
           <p class="bakit-sheet__desc">{{ expense.description }}</p>
-          <p class="bakit-sheet__meta">{{ t('bakit.paidBy', { name: payerName }) }}</p>
+          <p class="bakit-sheet__meta">{{
+            t('bakit.paidBy', { name: payerName })
+          }}</p>
         </div>
-        <p id="bakit-title" class="bakit-sheet__total">{{ formatPHP(expense.amount_centavos) }}</p>
+        <p id="bakit-title" class="bakit-sheet__total">{{
+          formatPHP(expense.amount_centavos)
+        }}</p>
         <button
           type="button"
           class="bakit-sheet__hist-btn"
@@ -38,12 +47,23 @@
           >
             <MemberAvatar :name="share.name" size="sm" aria-hidden="true" />
             <span class="bakit-share-name">
-              {{ share.profile_id === currentUserId
-                ? `${share.name} (${t('expense.you')})`
-                : share.name }}
+              {{
+                share.profile_id === currentUserId
+                  ? `${share.name} (${t('expense.you')})`
+                  : share.name
+              }}
             </span>
-            <span class="bakit-share-amount" :class="{ 'bakit-share-amount--zero': share.final_centavos === 0 }">
-              {{ share.final_centavos === 0 ? '—' : formatPHP(share.final_centavos) }}
+            <span
+              class="bakit-share-amount"
+              :class="{
+                'bakit-share-amount--zero': share.final_centavos === 0
+              }"
+            >
+              {{
+                share.final_centavos === 0
+                  ? '—'
+                  : formatPHP(share.final_centavos)
+              }}
             </span>
           </li>
         </ul>
@@ -64,23 +84,46 @@
           >
             <span class="ms ms--sm" aria-hidden="true">{{ line.icon }}</span>
             <span class="bakit-discount-text">{{ line.text }}</span>
-            <span v-if="line.amount" class="bakit-discount-amount">−{{ formatPHP(line.amount) }}</span>
+            <span v-if="line.amount" class="bakit-discount-amount"
+              >−{{ formatPHP(line.amount) }}</span
+            >
           </li>
         </ul>
       </div>
 
       <!-- Edit history (toggled) -->
       <div v-if="showHistory" class="bakit-history">
-        <div v-if="historyLoading" class="bakit-history__loading" aria-busy="true">
+        <div
+          v-if="historyLoading"
+          class="bakit-history__loading"
+          aria-busy="true"
+        >
           <span class="ms ms--sm" aria-hidden="true">hourglass_empty</span>
         </div>
-        <p v-else-if="historyError" role="alert" class="bakit-history__error">{{ t('bakit.historyError') }}</p>
-        <p v-else-if="historyEntries.length === 0" class="bakit-history__empty">{{ t('pera.historyEmpty') }}</p>
+        <p v-else-if="historyError" role="alert" class="bakit-history__error">{{
+          t('bakit.historyError')
+        }}</p>
+        <p
+          v-else-if="historyEntries.length === 0"
+          class="bakit-history__empty"
+          >{{ t('pera.historyEmpty') }}</p
+        >
         <ul v-else class="bakit-history__list" role="list">
-          <li v-for="item in historyEntries" :key="item.id" class="bakit-history__item">
-            <span class="bakit-history__who">{{ memberName(item.changedBy) }}</span>
-            <span class="bakit-history__what">{{ t(`bakit.action.${item.action}`) }}{{ describeChange(item) }}</span>
-            <time class="bakit-history__when" :datetime="item.changedAt">{{ relativeDate(item.changedAt) }}</time>
+          <li
+            v-for="item in historyEntries"
+            :key="item.id"
+            class="bakit-history__item"
+          >
+            <span class="bakit-history__who">{{
+              memberName(item.changedBy)
+            }}</span>
+            <span class="bakit-history__what"
+              >{{ t(`bakit.action.${item.action}`)
+              }}{{ describeChange(item) }}</span
+            >
+            <time class="bakit-history__when" :datetime="item.changedAt">{{
+              relativeDate(item.changedAt)
+            }}</time>
           </li>
         </ul>
       </div>
@@ -115,36 +158,54 @@ const CATEGORY_ICONS: Record<string, string> = {
   transport: 'directions_bus',
   stay: 'hotel',
   activities: 'attractions',
-  other: 'more_horiz',
+  other: 'more_horiz'
 }
 
-const categoryIcon = computed(() => CATEGORY_ICONS[props.expense.category ?? ''] ?? 'receipt')
+const categoryIcon = computed(
+  () => CATEGORY_ICONS[props.expense.category ?? ''] ?? 'receipt'
+)
 
 const payerName = computed(() => {
   if (props.expense.paid_by === props.currentUserId) return t('expense.you')
-  return props.members.find((m) => m.profile_id === props.expense.paid_by)?.display_name ?? '?'
+  return (
+    props.members.find(m => m.profile_id === props.expense.paid_by)
+      ?.display_name ?? '?'
+  )
 })
 
 const enrichedShares = computed(() =>
-  props.expense.expense_shares.map((s) => ({
+  props.expense.expense_shares.map(s => ({
     ...s,
-    name: props.members.find((m) => m.profile_id === s.profile_id)?.display_name ?? '?',
-  })),
+    name:
+      props.members.find(m => m.profile_id === s.profile_id)?.display_name ??
+      '?'
+  }))
 )
 
 const splitSummary = computed(() => {
   const n = props.expense.expense_shares.length
   if (n === 0) return ''
   const perPerson = props.expense.amount_centavos / n
-  const allEqual = props.expense.expense_shares.every((s) => Math.abs(s.final_centavos - perPerson) <= 1)
+  const allEqual = props.expense.expense_shares.every(
+    s => Math.abs(s.final_centavos - perPerson) <= 1
+  )
   return allEqual
-    ? t('bakit.equalSplit', { total: formatPHP(props.expense.amount_centavos), n, perPerson: formatPHP(Math.round(perPerson)) })
+    ? t('bakit.equalSplit', {
+        total: formatPHP(props.expense.amount_centavos),
+        n,
+        perPerson: formatPHP(Math.round(perPerson))
+      })
     : t('bakit.customSplit')
 })
 
 // Voucher + senior/PWD breakdown. Reads the persisted voucher_centavos +
 // discount_metadata on the expense row. Empty when no discount is active.
-interface DiscountLine { key: string; icon: string; text: string; amount: number }
+interface DiscountLine {
+  key: string
+  icon: string
+  text: string
+  amount: number
+}
 const discountLines = computed<DiscountLine[]>(() => {
   const out: DiscountLine[] = []
 
@@ -154,7 +215,12 @@ const discountLines = computed<DiscountLine[]>(() => {
     const text = targetId
       ? t('bakit.voucherTarget', { name: shareName(targetId) })
       : t('bakit.voucherSpread')
-    out.push({ key: 'voucher', icon: 'local_offer', text, amount: voucherCentavos })
+    out.push({
+      key: 'voucher',
+      icon: 'local_offer',
+      text,
+      amount: voucherCentavos
+    })
   }
 
   const seniorIds = props.expense.discount_metadata?.seniorPwdIds ?? []
@@ -163,7 +229,7 @@ const discountLines = computed<DiscountLine[]>(() => {
       key: `senior:${id}`,
       icon: 'elderly',
       text: t('bakit.seniorPwd', { name: shareName(id) }),
-      amount: 0,
+      amount: 0
     })
   }
 
@@ -172,7 +238,9 @@ const discountLines = computed<DiscountLine[]>(() => {
 
 function shareName(profileId: string): string {
   if (profileId === props.currentUserId) return t('expense.you')
-  return props.members.find((m) => m.profile_id === profileId)?.display_name ?? '?'
+  return (
+    props.members.find(m => m.profile_id === profileId)?.display_name ?? '?'
+  )
 }
 
 function open() {
@@ -183,13 +251,20 @@ defineExpose({ open })
 
 // ── History panel ──────────────────────────────────────────────────────────────
 
-const { entries: historyEntries, loading: historyLoading, error: historyError, listAuditLog } = useAuditLog()
+const {
+  entries: historyEntries,
+  loading: historyLoading,
+  error: historyError,
+  listAuditLog
+} = useAuditLog()
 const showHistory = ref(false)
 
 function memberName(profileId: string | null): string {
   if (!profileId) return t('bakit.systemAction')
   if (profileId === props.currentUserId) return t('expense.you')
-  return props.members.find((m) => m.profile_id === profileId)?.display_name ?? '?'
+  return (
+    props.members.find(m => m.profile_id === profileId)?.display_name ?? '?'
+  )
 }
 
 function describeChange(entry: AuditEntry): string {
@@ -203,14 +278,20 @@ function describeChange(entry: AuditEntry): string {
   if (!old || !next) return ''
   const diffs: string[] = []
   if (old.description !== next.description) diffs.push(`"${next.description}"`)
-  if (old.amount_centavos !== next.amount_centavos) diffs.push(formatPHP(next.amount_centavos as number))
-  if (old.category !== next.category) diffs.push(next.category as string ?? 'other')
+  if (old.amount_centavos !== next.amount_centavos)
+    diffs.push(formatPHP(next.amount_centavos as number))
+  if (old.category !== next.category)
+    diffs.push((next.category as string) ?? 'other')
   return diffs.length > 0 ? ` · ${diffs.join(', ')}` : ''
 }
 
 function toggleHistory() {
   showHistory.value = !showHistory.value
-  if (showHistory.value && historyEntries.value.length === 0 && !historyLoading.value) {
+  if (
+    showHistory.value &&
+    historyEntries.value.length === 0 &&
+    !historyLoading.value
+  ) {
     void listAuditLog(props.expense.id)
   }
 }
@@ -229,7 +310,7 @@ function relativeDate(iso: string): string {
 <style scoped lang="scss">
 .bakit-sheet {
   width: 100%;
-  border-radius: 22px 22px 0 0 !important;
+  border-radius: 22px !important;
   padding: 10px 20px calc(22px + env(safe-area-inset-bottom, 0px));
   background: var(--gala-papel);
   display: flex;
@@ -301,7 +382,10 @@ function relativeDate(iso: string): string {
     min-height: 44px;
     -webkit-tap-highlight-color: transparent;
 
-    &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 3px; }
+    &:focus-visible {
+      outline: 2px solid var(--gala-dagat);
+      outline-offset: 3px;
+    }
   }
 
   &__hist-btn {
@@ -318,8 +402,13 @@ function relativeDate(iso: string): string {
     border-radius: 50%;
     -webkit-tap-highlight-color: transparent;
 
-    &[aria-pressed="true"] { color: var(--gala-dagat); }
-    &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+    &[aria-pressed='true'] {
+      color: var(--gala-dagat);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--gala-dagat);
+      outline-offset: 2px;
+    }
   }
 }
 
@@ -359,7 +448,10 @@ function relativeDate(iso: string): string {
   border-top: 1px solid var(--gala-card-border);
   padding-top: 6px;
 
-  &:first-child { border-top: none; padding-top: 0; }
+  &:first-child {
+    border-top: none;
+    padding-top: 0;
+  }
 }
 
 .bakit-share-name {
@@ -380,7 +472,9 @@ function relativeDate(iso: string): string {
   color: var(--gala-tinta);
   flex-shrink: 0;
 
-  &--zero { color: var(--gala-muted); }
+  &--zero {
+    color: var(--gala-muted);
+  }
 }
 
 // ── Discount block (voucher + senior/PWD) ────────────────────────────────────
@@ -420,7 +514,10 @@ function relativeDate(iso: string): string {
   gap: 6px;
   min-height: 24px;
 
-  .ms { color: var(--gala-dahon-text); flex-shrink: 0; }
+  .ms {
+    color: var(--gala-dahon-text);
+    flex-shrink: 0;
+  }
 }
 
 .bakit-discount-text {
@@ -488,7 +585,9 @@ function relativeDate(iso: string): string {
   border-top: 1px solid var(--gala-card-border);
   font-size: 0.8125rem;
 
-  &:first-child { border-top: none; }
+  &:first-child {
+    border-top: none;
+  }
 }
 
 .bakit-history__who {

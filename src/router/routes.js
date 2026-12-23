@@ -4,10 +4,19 @@ const routes = [
     path: '/auth',
     component: () => import('@/layouts/AuthLayout.vue'),
     children: [
-      { path: 'sign-in', component: () => import('@/pages/auth/SignInPage.vue') },
-      { path: 'verify', component: () => import('@/pages/auth/VerifyPage.vue') },
-      { path: 'setup', component: () => import('@/pages/auth/ProfileSetupPage.vue') },
-    ],
+      {
+        path: 'sign-in',
+        component: () => import('@/pages/auth/SignInPage.vue')
+      },
+      {
+        path: 'verify',
+        component: () => import('@/pages/auth/VerifyPage.vue')
+      },
+      {
+        path: 'setup',
+        component: () => import('@/pages/auth/ProfileSetupPage.vue')
+      }
+    ]
   },
 
   // ─── Home root (tab bar: Home · Barkada · + · Inbox · Ako) ───────────────
@@ -17,11 +26,17 @@ const routes = [
     meta: { requiresAuth: true },
     children: [
       { path: '', component: () => import('@/pages/home/HomePage.vue') },
-      { path: 'barkada', component: () => import('@/pages/home/BarkadaPage.vue') },
-      { path: 'barkada/:id', component: () => import('@/pages/home/BarkadaDetailPage.vue') },
+      {
+        path: 'barkada',
+        component: () => import('@/pages/home/BarkadaPage.vue')
+      },
+      {
+        path: 'barkada/:id',
+        component: () => import('@/pages/home/BarkadaDetailPage.vue')
+      },
       { path: 'inbox', component: () => import('@/pages/home/InboxPage.vue') },
-      { path: 'ako', component: () => import('@/pages/home/AkoPage.vue') },
-    ],
+      { path: 'ako', component: () => import('@/pages/home/AkoPage.vue') }
+    ]
   },
 
   // ─── Trip (tab bar: Trip · Pera · + · Chat · Mapa) ───────────────────────
@@ -37,14 +52,14 @@ const routes = [
       { path: 'chat', component: () => import('@/pages/trip/ChatPage.vue') },
       { path: 'mapa', component: () => import('@/pages/trip/MapaPage.vue') },
       { path: 'recap', component: () => import('@/pages/trip/RecapPage.vue') },
-      { path: 'docs', component: () => import('@/pages/trip/DocsPage.vue') },
-    ],
+      { path: 'docs', component: () => import('@/pages/trip/DocsPage.vue') }
+    ]
   },
 
   // ─── Join via invite link (public — anon sign-in happens on the page) ─────
   {
     path: '/join/:token',
-    component: () => import('@/pages/JoinPage.vue'),
+    component: () => import('@/pages/JoinPage.vue')
   },
 
   // ─── Legal (public, no tab bar) ───────────────────────────────────────
@@ -52,18 +67,18 @@ const routes = [
   // read bundled markdown — no runtime fetch, works offline.
   {
     path: '/privacy',
-    component: () => import('@/pages/legal/PrivacyPage.vue'),
+    component: () => import('@/pages/legal/PrivacyPage.vue')
   },
   {
     path: '/terms',
-    component: () => import('@/pages/legal/TermsPage.vue'),
+    component: () => import('@/pages/legal/TermsPage.vue')
   },
 
   // ─── 404 ─────────────────────────────────────────────────────────────────
   {
     path: '/:catchAll(.*)*',
-    component: () => import('@/pages/ErrorNotFound.vue'),
-  },
+    component: () => import('@/pages/ErrorNotFound.vue')
+  }
 ]
 
 export default routes

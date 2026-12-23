@@ -18,7 +18,7 @@ const props = withDefaults(
     name: string
     size?: 'sm' | 'md' | 'lg'
   }>(),
-  { size: 'md' },
+  { size: 'md' }
 )
 
 const COLOURS = [
@@ -29,13 +29,15 @@ const COLOURS = [
   '#B45309', // Amber-dark
   '#0F766E', // Teal
   '#BE185D', // Pink
-  '#1D4ED8', // Blue
+  '#1D4ED8' // Blue
 ]
 
 const initials = computed(() => {
   const parts = props.name.trim().split(/\s+/)
   if (parts.length === 1) return (parts[0]?.[0] ?? '?').toUpperCase()
-  return ((parts[0]?.[0] ?? '') + (parts[parts.length - 1]?.[0] ?? '')).toUpperCase()
+  return (
+    (parts[0]?.[0] ?? '') + (parts[parts.length - 1]?.[0] ?? '')
+  ).toUpperCase()
 })
 
 const colour = computed(() => {

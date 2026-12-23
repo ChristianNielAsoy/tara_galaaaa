@@ -7,7 +7,7 @@ import {
   reserveFromBudgetLine,
   onBudgetLineChange,
   whatIf,
-  coverOverspend,
+  coverOverspend
 } from '../pocket'
 import type { PocketEnvelope } from '../types'
 
@@ -20,13 +20,55 @@ const BASE_TOTAL = 1_000_000
 function makeEnvelopes(): PocketEnvelope[] {
   return [
     // daily envelopes
-    { id: 'pagkain', kind: 'daily', name: 'Pagkain', plannedCentavos: 300_000, spentCentavos: 172_000, reservedCentavos: 0 },
-    { id: 'transport', kind: 'daily', name: 'Transport', plannedCentavos: 150_000, spentCentavos: 98_000, reservedCentavos: 0 },
-    { id: 'extra', kind: 'daily', name: 'Extra', plannedCentavos: 100_000, spentCentavos: 70_000, reservedCentavos: 0 },
+    {
+      id: 'pagkain',
+      kind: 'daily',
+      name: 'Pagkain',
+      plannedCentavos: 300_000,
+      spentCentavos: 172_000,
+      reservedCentavos: 0
+    },
+    {
+      id: 'transport',
+      kind: 'daily',
+      name: 'Transport',
+      plannedCentavos: 150_000,
+      spentCentavos: 98_000,
+      reservedCentavos: 0
+    },
+    {
+      id: 'extra',
+      kind: 'daily',
+      name: 'Extra',
+      plannedCentavos: 100_000,
+      spentCentavos: 70_000,
+      reservedCentavos: 0
+    },
     // set_aside envelopes
-    { id: 'pasalubong', kind: 'set_aside', name: 'Pasalubong', plannedCentavos: 150_000, spentCentavos: 0, reservedCentavos: 0 },
-    { id: 'regalo', kind: 'set_aside', name: 'Regalo', plannedCentavos: 100_000, spentCentavos: 0, reservedCentavos: 0 },
-    { id: 'buffer', kind: 'set_aside', name: 'Buffer', plannedCentavos: 200_000, spentCentavos: 0, reservedCentavos: 0 },
+    {
+      id: 'pasalubong',
+      kind: 'set_aside',
+      name: 'Pasalubong',
+      plannedCentavos: 150_000,
+      spentCentavos: 0,
+      reservedCentavos: 0
+    },
+    {
+      id: 'regalo',
+      kind: 'set_aside',
+      name: 'Regalo',
+      plannedCentavos: 100_000,
+      spentCentavos: 0,
+      reservedCentavos: 0
+    },
+    {
+      id: 'buffer',
+      kind: 'set_aside',
+      name: 'Buffer',
+      plannedCentavos: 200_000,
+      spentCentavos: 0,
+      reservedCentavos: 0
+    }
   ]
   // daily remaining: pagkain=128000, transport=52000, extra=30000 → total 210000
   // spent: 172+98+70=340000, but addendum says spent 330000¢ — close enough for envelope math
@@ -39,7 +81,9 @@ describe('pocketSummary', () => {
     expect(s.spentCentavos).toBe(330_000)
     expect(s.reservedCentavos).toBe(110_000)
     expect(s.freeCentavos).toBe(560_000)
-    expect(s.spentCentavos + s.reservedCentavos + s.freeCentavos).toBe(BASE_TOTAL)
+    expect(s.spentCentavos + s.reservedCentavos + s.freeCentavos).toBe(
+      BASE_TOTAL
+    )
   })
 })
 
@@ -57,13 +101,19 @@ describe('safeToSpend', () => {
 describe('moveMoney', () => {
   it('golden: move 30000¢ Buffer→Pagkain; safe 70000→80000', () => {
     const envelopes = makeEnvelopes()
-    const { newEnvelopes, safeToSpendDelta } = moveMoney(envelopes, 'buffer', 'pagkain', 30_000, 3)
+    const { newEnvelopes, safeToSpendDelta } = moveMoney(
+      envelopes,
+      'buffer',
+      'pagkain',
+      30_000,
+      3
+    )
 
-    const pagkain = newEnvelopes.find((e) => e.id === 'pagkain')!
-    const buffer = newEnvelopes.find((e) => e.id === 'buffer')!
+    const pagkain = newEnvelopes.find(e => e.id === 'pagkain')!
+    const buffer = newEnvelopes.find(e => e.id === 'buffer')!
 
     expect(pagkain.plannedCentavos).toBe(330_000) // 300000 + 30000
-    expect(buffer.plannedCentavos).toBe(170_000)  // 200000 - 30000
+    expect(buffer.plannedCentavos).toBe(170_000) // 200000 - 30000
 
     // safe: (330000-172000 + 52000 + 30000) / 3 = 240000/3 = 80000
     expect(safeToSpend(newEnvelopes, 3)).toBe(80_000)
@@ -74,9 +124,9 @@ describe('moveMoney', () => {
 describe('promoteToGroup', () => {
   it('golden: solo 60000¢ → 4-person ₱2,000 group, user is payer', () => {
     const result = promoteToGroup({ amountCentavos: 60_000 }, 4, 200_000, true)
-    expect(result.newReserveCentavos).toBe(50_000)   // 200000/4
-    expect(result.freedCentavos).toBe(10_000)         // 60000-50000
-    expect(result.cashOutCentavos).toBe(200_000)      // full group bill
+    expect(result.newReserveCentavos).toBe(50_000) // 200000/4
+    expect(result.freedCentavos).toBe(10_000) // 60000-50000
+    expect(result.cashOutCentavos).toBe(200_000) // full group bill
     expect(result.refundsExpectedCentavos).toBe(150_000) // 200000-50000
   })
 
@@ -94,7 +144,11 @@ describe('reserveFromBudgetLine', () => {
     const envelopes = makeEnvelopes()
     const amount = 130_000 // per-head = 910000/7 = 130000¢
 
-    const { sources, gap, safeToSpendDelta } = reserveFromBudgetLine(envelopes, amount, 3)
+    const { sources, gap, safeToSpendDelta } = reserveFromBudgetLine(
+      envelopes,
+      amount,
+      3
+    )
 
     // Daily first: pagkain=128000, transport=52000, extra=30000 available
     // Need 130000: takes pagkain=128000, then extra=2000 → wait, that's not matching addendum
@@ -118,15 +172,43 @@ describe('reserveFromBudgetLine', () => {
     // Envelopes matching addendum: Extra has 30000 available, Buffer has 200000 available
     // daily envelopes depleted except Extra=30000
     const envelopes: PocketEnvelope[] = [
-      { id: 'pagkain', kind: 'daily', name: 'Pagkain', plannedCentavos: 0, spentCentavos: 0, reservedCentavos: 0 },
-      { id: 'transport', kind: 'daily', name: 'Transport', plannedCentavos: 0, spentCentavos: 0, reservedCentavos: 0 },
-      { id: 'extra', kind: 'daily', name: 'Extra', plannedCentavos: 30_000, spentCentavos: 0, reservedCentavos: 0 },
-      { id: 'buffer', kind: 'set_aside', name: 'Buffer', plannedCentavos: 100_000, spentCentavos: 0, reservedCentavos: 0 },
+      {
+        id: 'pagkain',
+        kind: 'daily',
+        name: 'Pagkain',
+        plannedCentavos: 0,
+        spentCentavos: 0,
+        reservedCentavos: 0
+      },
+      {
+        id: 'transport',
+        kind: 'daily',
+        name: 'Transport',
+        plannedCentavos: 0,
+        spentCentavos: 0,
+        reservedCentavos: 0
+      },
+      {
+        id: 'extra',
+        kind: 'daily',
+        name: 'Extra',
+        plannedCentavos: 30_000,
+        spentCentavos: 0,
+        reservedCentavos: 0
+      },
+      {
+        id: 'buffer',
+        kind: 'set_aside',
+        name: 'Buffer',
+        plannedCentavos: 100_000,
+        spentCentavos: 0,
+        reservedCentavos: 0
+      }
     ]
     const { sources, gap } = reserveFromBudgetLine(envelopes, 130_000, 3)
     expect(gap).toBe(0)
-    const extraSrc = sources.find((s) => s.envelopeId === 'extra')
-    const bufferSrc = sources.find((s) => s.envelopeId === 'buffer')
+    const extraSrc = sources.find(s => s.envelopeId === 'extra')
+    const bufferSrc = sources.find(s => s.envelopeId === 'buffer')
     expect(extraSrc?.taken).toBe(30_000)
     expect(bufferSrc?.taken).toBe(100_000)
   })
@@ -198,8 +280,22 @@ describe('coverOverspend', () => {
 
   it('returns null when no envelope has slack', () => {
     const envelopes: PocketEnvelope[] = [
-      { id: 'a', kind: 'daily', name: 'A', plannedCentavos: 100, spentCentavos: 100, reservedCentavos: 0 },
-      { id: 'b', kind: 'daily', name: 'B', plannedCentavos: 50, spentCentavos: 50, reservedCentavos: 0 },
+      {
+        id: 'a',
+        kind: 'daily',
+        name: 'A',
+        plannedCentavos: 100,
+        spentCentavos: 100,
+        reservedCentavos: 0
+      },
+      {
+        id: 'b',
+        kind: 'daily',
+        name: 'B',
+        plannedCentavos: 50,
+        spentCentavos: 50,
+        reservedCentavos: 0
+      }
     ]
     expect(coverOverspend(envelopes, 'a', 100)).toBeNull()
   })

@@ -18,7 +18,11 @@
     </header>
 
     <!-- Group / Akin toggle -->
-    <div class="pera-tab-row" role="tablist" :aria-label="t('pocket.group') + ' / ' + t('pocket.akin')">
+    <div
+      class="pera-tab-row"
+      role="tablist"
+      :aria-label="t('pocket.group') + ' / ' + t('pocket.akin')"
+    >
       <button
         type="button"
         role="tab"
@@ -49,13 +53,27 @@
     <!-- Balance card -->
     <div v-if="activeView === 'group' && !expLoading" class="balance-card">
       <div class="balance-card__inner">
-        <span class="ms balance-card__icon" :class="balanceClass" aria-hidden="true">
-          {{ balanceCentavos < 0 ? 'arrow_upward' : balanceCentavos > 0 ? 'arrow_downward' : 'check_circle' }}
+        <span
+          class="ms balance-card__icon"
+          :class="balanceClass"
+          aria-hidden="true"
+        >
+          {{
+            balanceCentavos < 0
+              ? 'arrow_upward'
+              : balanceCentavos > 0
+                ? 'arrow_downward'
+                : 'check_circle'
+          }}
         </span>
         <div>
           <p class="balance-card__label">{{ balanceLabel }}</p>
           <p class="balance-card__amount" :class="balanceClass">
-            {{ balanceCentavos === 0 ? t('pera.balance.settled') : formatPHP(Math.abs(balanceCentavos)) }}
+            {{
+              balanceCentavos === 0
+                ? t('pera.balance.settled')
+                : formatPHP(Math.abs(balanceCentavos))
+            }}
           </p>
         </div>
       </div>
@@ -70,11 +88,18 @@
     <div v-else-if="activeView === 'group' && expError" class="pera-state">
       <span class="ms ms--lg" aria-hidden="true">error_outline</span>
       <p>{{ expError }}</p>
-      <button class="gala-btn gala-btn--outline pera-state__btn" @click="reload">{{ t('common.tryAgain') }}</button>
+      <button
+        class="gala-btn gala-btn--outline pera-state__btn"
+        @click="reload"
+        >{{ t('common.tryAgain') }}</button
+      >
     </div>
 
     <!-- Empty -->
-    <div v-else-if="activeView === 'group' && expenses.length === 0" class="pera-state">
+    <div
+      v-else-if="activeView === 'group' && expenses.length === 0"
+      class="pera-state"
+    >
       <span class="ms ms--lg" aria-hidden="true">receipt_long</span>
       <p class="pera-state__label">{{ t('pera.noExpenses') }}</p>
       <p class="pera-state__hint">{{ t('pera.noExpensesHint') }}</p>
@@ -119,7 +144,9 @@
       <!-- Settlements -->
       <template v-if="settlements.length > 0">
         <div class="pera-settle-header">
-          <p class="pera-day-heading pera-day-heading--settle">{{ t('settle.title') }}</p>
+          <p class="pera-day-heading pera-day-heading--settle">{{
+            t('settle.title')
+          }}</p>
           <button
             type="button"
             class="abono-btn"
@@ -138,7 +165,9 @@
           role="status"
           aria-live="polite"
         >
-          <span class="ms ms--sm ai-hint-chip__icon" aria-hidden="true">tips_and_updates</span>
+          <span class="ms ms--sm ai-hint-chip__icon" aria-hidden="true"
+            >tips_and_updates</span
+          >
           <p class="ai-hint-chip__text">{{ settlementHintText }}</p>
           <button
             type="button"
@@ -150,7 +179,9 @@
           </button>
         </div>
 
-        <p v-if="settlementError" role="alert" class="settle-error">{{ settlementError }}</p>
+        <p v-if="settlementError" role="alert" class="settle-error">{{
+          settlementError
+        }}</p>
         <ul role="list" class="pera-expense-list">
           <li v-for="s in settlements" :key="s.id" class="pera-settlement-item">
             <SettlementRow
@@ -170,14 +201,12 @@
           type="button"
           class="abono-link"
           @click="showAbonoSheet = true"
-        >{{ t('abono.openCta') }}</button>
+          >{{ t('abono.openCta') }}</button
+        >
       </div>
 
       <!-- Last call (owner only, unlocked trips with pending settlements) -->
-      <div
-        v-if="canLastCall"
-        class="last-call"
-      >
+      <div v-if="canLastCall" class="last-call">
         <div class="last-call__head">
           <span class="ms ms--sm" aria-hidden="true">lock</span>
           <div>
@@ -198,7 +227,9 @@
       <!-- Locked banner (settled trips) -->
       <div v-if="tripStatus === 'settled'" class="locked-banner" role="status">
         <span class="ms ms--sm" aria-hidden="true">lock</span>
-        <span class="locked-banner__text">{{ t('settle.lastCall.locked') }}</span>
+        <span class="locked-banner__text">{{
+          t('settle.lastCall.locked')
+        }}</span>
         <router-link :to="`/trip/${tripId}/recap`" class="locked-banner__link">
           {{ t('recap.open') }}
         </router-link>
@@ -292,7 +323,13 @@ const authStore = useAuthStore()
 const tripId = route.params['id'] as string
 const tripName = computed(() => `Trip ${tripId.slice(0, 8)}…`)
 
-const { expenses, loading: expLoading, error: expError, listExpenses, softDelete } = useExpenses()
+const {
+  expenses,
+  loading: expLoading,
+  error: expError,
+  listExpenses,
+  softDelete
+} = useExpenses()
 const { members, listMembers } = useMembers()
 const { settlements, loadSettlements, verifySettlement } = useSettlements()
 const { lockTrip } = useTrips()
@@ -323,24 +360,33 @@ const hintDismissed = ref(false)
 let lastHintKey = ''
 
 function memberDisplay(id: string): string {
-  const name = members.value.find((m) => m.profile_id === id)?.display_name
+  const name = members.value.find(m => m.profile_id === id)?.display_name
   return name && name !== '?' ? name : t('common.formerMember')
 }
 
 async function maybeFetchSettlementHint() {
-  if (!ai.enabled.value) { settlementHintText.value = ''; return }
-  const pending = settlements.value.filter((s) => s.status === 'pending')
-  if (pending.length === 0) { settlementHintText.value = ''; return }
+  if (!ai.enabled.value) {
+    settlementHintText.value = ''
+    return
+  }
+  const pending = settlements.value.filter(s => s.status === 'pending')
+  if (pending.length === 0) {
+    settlementHintText.value = ''
+    return
+  }
 
   // Key: dedupe calls when the pending set hasn't changed
-  const key = pending.map((s) => `${s.id}:${s.amount_centavos}`).sort().join('|')
+  const key = pending
+    .map(s => `${s.id}:${s.amount_centavos}`)
+    .sort()
+    .join('|')
   if (key === lastHintKey) return
   lastHintKey = key
 
-  const input = pending.map((s) => ({
+  const input = pending.map(s => ({
     from: memberDisplay(s.from_id),
     to: memberDisplay(s.to_id),
-    amount_centavos: s.amount_centavos,
+    amount_centavos: s.amount_centavos
   }))
   const result = await ai.settlementHint(input)
   if (result.ok) {
@@ -352,16 +398,24 @@ async function maybeFetchSettlementHint() {
 }
 
 watch(
-  () => settlements.value.map((s) => s.id).join('|'),
-  () => { void maybeFetchSettlementHint() },
+  () => settlements.value.map(s => s.id).join('|'),
+  () => {
+    void maybeFetchSettlementHint()
+  }
 )
-watch(ai.enabled, (on) => { if (on) void maybeFetchSettlementHint() })
+watch(ai.enabled, on => {
+  if (on) void maybeFetchSettlementHint()
+})
 
 // Let TripLayout's + button open this sheet
-const registerOpenAddExpense = inject<(fn: () => void) => void>('registerOpenAddExpense')
+const registerOpenAddExpense = inject<(fn: () => void) => void>(
+  'registerOpenAddExpense'
+)
 
 onMounted(async () => {
-  registerOpenAddExpense?.(() => { showAddSheet.value = true })
+  registerOpenAddExpense?.(() => {
+    showAddSheet.value = true
+  })
   await Promise.all([listMembers(tripId), listExpenses(tripId), loadTripMeta()])
   await loadSettlements(tripId, expenses.value)
 })
@@ -425,7 +479,9 @@ function undoDelete() {
 function showSettlementError(msg: string) {
   settlementError.value = msg
   if (settlementErrorTimer) clearTimeout(settlementErrorTimer)
-  settlementErrorTimer = setTimeout(() => { settlementError.value = '' }, 4000)
+  settlementErrorTimer = setTimeout(() => {
+    settlementError.value = ''
+  }, 4000)
 }
 
 function openMarkPaid(s: DbSettlement) {
@@ -446,11 +502,12 @@ async function onAbonoSaved() {
 }
 
 // ── Last call: owner locks the trip balances ───────────────────────────────
-const canLastCall = computed(() =>
-  activeView.value === 'group'
-  && myRole.value === 'owner'
-  && tripStatus.value !== 'settled'
-  && settlements.value.length > 0,
+const canLastCall = computed(
+  () =>
+    activeView.value === 'group' &&
+    myRole.value === 'owner' &&
+    tripStatus.value !== 'settled' &&
+    settlements.value.length > 0
 )
 
 async function doLastCall() {
@@ -458,13 +515,19 @@ async function doLastCall() {
   locking.value = true
   const ok = await lockTrip(tripId)
   locking.value = false
-  if (!ok) { showSettlementError(t('settle.lastCall.lockError')); return }
+  if (!ok) {
+    showSettlementError(t('settle.lastCall.lockError'))
+    return
+  }
   tripStatus.value = 'settled'
 }
 
 async function onVerify(s: { id: string }) {
   const ok = await verifySettlement(s.id)
-  if (!ok) { showSettlementError(t('settle.verifyError')); return }
+  if (!ok) {
+    showSettlementError(t('settle.verifyError'))
+    return
+  }
   await loadSettlements(tripId, expenses.value)
 }
 
@@ -489,16 +552,20 @@ const balanceLabel = computed(() => {
 })
 
 const balanceClass = computed(() => ({
-  'balance--owe':   balanceCentavos.value < 0,
-  'balance--owed':  balanceCentavos.value > 0,
-  'balance--clear': balanceCentavos.value === 0,
+  'balance--owe': balanceCentavos.value < 0,
+  'balance--owed': balanceCentavos.value > 0,
+  'balance--clear': balanceCentavos.value === 0
 }))
 
 // Group expenses by date, excluding the pending-delete item
 const expenseGroups = computed(() => {
-  const groups: { date: string; label: string; expenses: typeof expenses.value }[] = []
+  const groups: {
+    date: string
+    label: string
+    expenses: typeof expenses.value
+  }[] = []
   const seen = new Map<string, number>()
-  const visible = expenses.value.filter((e) => e.id !== undoExpenseId.value)
+  const visible = expenses.value.filter(e => e.id !== undoExpenseId.value)
 
   for (const exp of visible) {
     const date = exp.expense_date
@@ -515,10 +582,9 @@ function formatDate(date: string): string {
   return new Date(date + 'T00:00:00').toLocaleDateString('en-PH', {
     weekday: 'short',
     month: 'short',
-    day: 'numeric',
+    day: 'numeric'
   })
 }
-
 </script>
 
 <style scoped lang="scss">
@@ -528,11 +594,38 @@ function formatDate(date: string): string {
   min-height: 100%;
 }
 
+// Phase 8b/8c: tablet caps the page at a comfortable reading width;
+// desktop widens again and reserves a sticky side column (reserved for
+// balance + settle panel — filled in by a follow-up pass that restructures
+// the template; today the extra space just breathes).
+@media (min-width: 600px) {
+  .pera-page {
+    max-width: 720px;
+    margin-inline: auto;
+    width: 100%;
+  }
+}
+@media (min-width: 1024px) {
+  .pera-page {
+    max-width: 1120px;
+    padding: 0 32px;
+  }
+}
+
 .pera-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 16px 20px 8px;
+}
+
+@media (min-width: 1024px) {
+  .pera-header {
+    padding: 24px 0 12px;
+  }
+  .pera-header__label {
+    font-size: 2.25rem;
+  }
 }
 
 .pera-header__title {
@@ -571,7 +664,10 @@ function formatDate(date: string): string {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 // Balance card
@@ -591,9 +687,15 @@ function formatDate(date: string): string {
 
 .balance-card__icon {
   font-size: 24px !important;
-  &.balance--owe  { color: var(--gala-jeep); }
-  &.balance--owed { color: var(--gala-dahon-text); }
-  &.balance--clear { color: var(--gala-dahon-text); }
+  &.balance--owe {
+    color: var(--gala-jeep);
+  }
+  &.balance--owed {
+    color: var(--gala-dahon-text);
+  }
+  &.balance--clear {
+    color: var(--gala-dahon-text);
+  }
 }
 
 .balance-card__label {
@@ -608,9 +710,16 @@ function formatDate(date: string): string {
   font-weight: 600;
   margin: 0;
 
-  &.balance--owe  { color: var(--gala-jeep); }
-  &.balance--owed { color: var(--gala-dahon-text); }
-  &.balance--clear { color: var(--gala-dahon-text); font-family: var(--gala-font-ui); }
+  &.balance--owe {
+    color: var(--gala-jeep);
+  }
+  &.balance--owed {
+    color: var(--gala-dahon-text);
+  }
+  &.balance--clear {
+    color: var(--gala-dahon-text);
+    font-family: var(--gala-font-ui);
+  }
 }
 
 // Lists
@@ -624,18 +733,30 @@ function formatDate(date: string): string {
   height: 56px;
   border-radius: 10px;
   margin: 6px 0;
-  background: linear-gradient(90deg, var(--gala-card-border) 25%, var(--gala-papel) 50%, var(--gala-card-border) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--gala-card-border) 25%,
+    var(--gala-papel) 50%,
+    var(--gala-card-border) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }
 
 @keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pera-skeleton { animation: none; background: var(--gala-card-border); }
+  .pera-skeleton {
+    animation: none;
+    background: var(--gala-card-border);
+  }
 }
 
 .pera-state {
@@ -649,7 +770,9 @@ function formatDate(date: string): string {
   color: var(--gala-muted);
   text-align: center;
 
-  .ms { font-size: 48px !important; }
+  .ms {
+    font-size: 48px !important;
+  }
 }
 
 .pera-state__label {
@@ -667,7 +790,10 @@ function formatDate(date: string): string {
   line-height: 1.4;
 }
 
-.pera-state__btn { margin-top: 8px; max-width: 180px; }
+.pera-state__btn {
+  margin-top: 8px;
+  max-width: 180px;
+}
 
 .pera-day-heading {
   font-size: 0.75rem;
@@ -698,9 +824,13 @@ function formatDate(date: string): string {
   align-items: center;
   border-bottom: 1px solid var(--gala-card-border);
 
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 
-  > :first-child { flex: 1; }
+  > :first-child {
+    flex: 1;
+  }
 }
 
 .pera-icon-btn {
@@ -716,13 +846,22 @@ function formatDate(date: string): string {
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
 
-  &--danger { color: var(--gala-danger-text); opacity: 0.7; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &--danger {
+    color: var(--gala-danger-text);
+    opacity: 0.7;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 .pera-settlement-item {
   border-bottom: 1px solid var(--gala-card-border);
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 }
 
 .settle-error {
@@ -742,7 +881,9 @@ function formatDate(date: string): string {
   font-size: 0.875rem;
   color: var(--gala-dahon-text);
 
-  .ms { font-size: 18px !important; }
+  .ms {
+    font-size: 18px !important;
+  }
 }
 
 .pera-settle-header {
@@ -789,8 +930,14 @@ function formatDate(date: string): string {
     justify-content: center;
     border-radius: 50%;
 
-    &:hover { color: var(--gala-tinta); background: rgba(0, 0, 0, 0.04); }
-    &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+    &:hover {
+      color: var(--gala-tinta);
+      background: rgba(0, 0, 0, 0.04);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--gala-dagat);
+      outline-offset: 2px;
+    }
   }
 }
 
@@ -809,10 +956,18 @@ function formatDate(date: string): string {
   font-weight: 600;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.12s, color 0.12s;
+  transition:
+    border-color 0.12s,
+    color 0.12s;
 
-  &:hover { border-color: var(--gala-tinta); color: var(--gala-tinta); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:hover {
+    border-color: var(--gala-tinta);
+    color: var(--gala-tinta);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .abono-link {
@@ -828,7 +983,11 @@ function formatDate(date: string): string {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 // Undo bar
@@ -846,7 +1005,7 @@ function formatDate(date: string): string {
   border-radius: 12px;
   font-size: 0.875rem;
   font-weight: 500;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
   white-space: nowrap;
   z-index: 100;
 }
@@ -863,9 +1022,16 @@ function formatDate(date: string): string {
 }
 
 .undo-slide-enter-active,
-.undo-slide-leave-active { transition: transform 0.2s ease, opacity 0.2s ease; }
+.undo-slide-leave-active {
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
 .undo-slide-enter-from,
-.undo-slide-leave-to { transform: translateX(-50%) translateY(20px); opacity: 0; }
+.undo-slide-leave-to {
+  transform: translateX(-50%) translateY(20px);
+  opacity: 0;
+}
 
 // ── Group / Akin toggle ────────────────────────────────────────────────────────
 
@@ -890,14 +1056,20 @@ function formatDate(date: string): string {
   min-height: 44px;
   padding: 10px 0;
   -webkit-tap-highlight-color: transparent;
-  transition: color 0.15s, border-color 0.15s;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
 
   &--active {
     color: var(--gala-tinta);
     border-bottom-color: var(--gala-jeep);
   }
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 .pera-pocket-wrap {
@@ -919,7 +1091,11 @@ function formatDate(date: string): string {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    .ms { color: var(--gala-tinta); flex-shrink: 0; margin-top: 2px; }
+    .ms {
+      color: var(--gala-tinta);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
   }
 
   &__title {
@@ -958,9 +1134,15 @@ function formatDate(date: string): string {
   font-size: 0.8125rem;
   font-weight: 600;
 
-  .ms { color: var(--gala-araw); flex-shrink: 0; }
+  .ms {
+    color: var(--gala-araw);
+    flex-shrink: 0;
+  }
 
-  &__text { flex: 1; min-width: 0; }
+  &__text {
+    flex: 1;
+    min-width: 0;
+  }
 
   &__link {
     font-family: var(--gala-font-ui);
@@ -977,7 +1159,10 @@ function formatDate(date: string): string {
     text-decoration: none;
     flex-shrink: 0;
 
-    &:focus-visible { outline: 2px solid var(--gala-araw); outline-offset: 2px; }
+    &:focus-visible {
+      outline: 2px solid var(--gala-araw);
+      outline-offset: 2px;
+    }
   }
 }
 </style>

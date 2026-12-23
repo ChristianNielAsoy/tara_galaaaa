@@ -36,7 +36,12 @@
             @keydown.escape="cancelNameEdit"
           />
           <div class="ako-name-edit__actions">
-            <button type="button" class="gala-btn gala-btn--outline" :disabled="savingName" @click="cancelNameEdit">
+            <button
+              type="button"
+              class="gala-btn gala-btn--outline"
+              :disabled="savingName"
+              @click="cancelNameEdit"
+            >
               {{ t('ako.cancelEdit') }}
             </button>
             <button
@@ -59,7 +64,9 @@
     <!-- Payment handles -->
     <section class="ako-section">
       <h2 class="ako-section__title">{{ t('ako.paymentHandles.title') }}</h2>
-      <p class="ako-section__subtitle">{{ t('ako.paymentHandles.subtitle') }}</p>
+      <p class="ako-section__subtitle">{{
+        t('ako.paymentHandles.subtitle')
+      }}</p>
 
       <div v-if="loadingHandles" class="ako-skeleton-list">
         <div v-for="i in 2" :key="i" class="ako-skeleton" />
@@ -68,11 +75,15 @@
       <ul v-else-if="handles.length > 0" class="ako-handle-list" role="list">
         <li v-for="h in handles" :key="h.id" class="ako-handle-item">
           <div class="ako-handle-left">
-            <span class="ms ms--sm ako-handle-icon" aria-hidden="true">{{ methodIcon(h.method) }}</span>
+            <span class="ms ms--sm ako-handle-icon" aria-hidden="true">{{
+              methodIcon(h.method)
+            }}</span>
             <div>
               <p class="ako-handle-method">
                 {{ t(`ako.paymentHandles.methods.${h.method}`) }}
-                <span v-if="h.is_default" class="ako-handle-default">{{ t('ako.paymentHandles.default') }}</span>
+                <span v-if="h.is_default" class="ako-handle-default">{{
+                  t('ako.paymentHandles.default')
+                }}</span>
               </p>
               <p class="ako-handle-number">{{ h.number || '—' }}</p>
             </div>
@@ -90,7 +101,11 @@
 
       <p v-else class="ako-empty-hint">{{ t('ako.paymentHandles.empty') }}</p>
 
-      <button type="button" class="ako-add-handle-btn" @click="showAddHandle = true">
+      <button
+        type="button"
+        class="ako-add-handle-btn"
+        @click="showAddHandle = true"
+      >
         {{ t('ako.paymentHandles.add') }}
       </button>
     </section>
@@ -111,17 +126,26 @@
             <MemberAvatar :name="b.other_name" size="sm" aria-hidden="true" />
             <div class="open-row__text">
               <span class="open-row__name">
-                {{ b.net_centavos > 0
-                  ? t('ako.openWith.youOwe', { name: b.other_name })
-                  : t('ako.openWith.owesYou', { name: b.other_name }) }}
+                {{
+                  b.net_centavos > 0
+                    ? t('ako.openWith.youOwe', { name: b.other_name })
+                    : t('ako.openWith.owesYou', { name: b.other_name })
+                }}
               </span>
               <span class="open-row__trip">{{ b.trip_name }}</span>
             </div>
             <span
               class="open-row__amt"
-              :class="b.net_centavos > 0 ? 'open-row__amt--owe' : 'open-row__amt--owed'"
-            >{{ formatPHP(Math.abs(b.net_centavos)) }}</span>
-            <span class="ms open-row__chev" aria-hidden="true">chevron_right</span>
+              :class="
+                b.net_centavos > 0
+                  ? 'open-row__amt--owe'
+                  : 'open-row__amt--owed'
+              "
+              >{{ formatPHP(Math.abs(b.net_centavos)) }}</span
+            >
+            <span class="ms open-row__chev" aria-hidden="true"
+              >chevron_right</span
+            >
           </router-link>
         </li>
       </ul>
@@ -132,7 +156,11 @@
     <!-- Language -->
     <section class="ako-section">
       <h2 class="ako-section__title">{{ t('ako.language.title') }}</h2>
-      <div class="ako-lang-toggle" role="radiogroup" :aria-label="t('ako.language.title')">
+      <div
+        class="ako-lang-toggle"
+        role="radiogroup"
+        :aria-label="t('ako.language.title')"
+      >
         <button
           type="button"
           class="ako-lang-btn"
@@ -167,8 +195,8 @@
           <span
             class="push-row__status"
             :class="{
-              'push-row__status--on':  push.isSubscribed.value,
-              'push-row__status--off': !push.isSubscribed.value,
+              'push-row__status--on': push.isSubscribed.value,
+              'push-row__status--off': !push.isSubscribed.value
             }"
           >
             {{ push.isSubscribed.value ? t('ako.push.on') : t('ako.push.off') }}
@@ -183,13 +211,23 @@
           :disabled="pushBusy || push.permission.value === 'denied'"
           @click="togglePush"
         >
-          <span class="push-switch__track" :class="{ 'push-switch__track--on': push.isSubscribed.value }">
-            <span class="push-switch__thumb" :class="{ 'push-switch__thumb--on': push.isSubscribed.value }" />
+          <span
+            class="push-switch__track"
+            :class="{ 'push-switch__track--on': push.isSubscribed.value }"
+          >
+            <span
+              class="push-switch__thumb"
+              :class="{ 'push-switch__thumb--on': push.isSubscribed.value }"
+            />
           </span>
         </button>
       </div>
 
-      <p v-if="push.permission.value === 'denied'" class="push-blocked" role="status">
+      <p
+        v-if="push.permission.value === 'denied'"
+        class="push-blocked"
+        role="status"
+      >
         <span class="ms ms--sm" aria-hidden="true">block</span>
         {{ t('ako.push.blocked') }}
       </p>
@@ -213,8 +251,8 @@
           <span
             class="push-row__status"
             :class="{
-              'push-row__status--on':  ai.enabled.value,
-              'push-row__status--off': !ai.enabled.value,
+              'push-row__status--on': ai.enabled.value,
+              'push-row__status--off': !ai.enabled.value
             }"
           >
             {{ ai.enabled.value ? t('ako.ai.on') : t('ako.ai.off') }}
@@ -228,8 +266,14 @@
           :aria-label="t('ako.ai.allowLabel')"
           @click="toggleAi"
         >
-          <span class="push-switch__track" :class="{ 'push-switch__track--on': ai.enabled.value }">
-            <span class="push-switch__thumb" :class="{ 'push-switch__thumb--on': ai.enabled.value }" />
+          <span
+            class="push-switch__track"
+            :class="{ 'push-switch__track--on': ai.enabled.value }"
+          >
+            <span
+              class="push-switch__thumb"
+              :class="{ 'push-switch__thumb--on': ai.enabled.value }"
+            />
           </span>
         </button>
       </div>
@@ -256,7 +300,9 @@
         <span class="ms ms--sm" aria-hidden="true">download</span>
         {{ exporting ? t('ako.export.building') : t('ako.export.cta') }}
       </button>
-      <p v-if="exportError" class="ako-export-err" role="alert">{{ exportError }}</p>
+      <p v-if="exportError" class="ako-export-err" role="alert">{{
+        exportError
+      }}</p>
     </section>
 
     <div class="ako-divider" />
@@ -268,17 +314,23 @@
         <router-link to="/privacy" class="ako-legal-link">
           <span class="ms ms--sm" aria-hidden="true">privacy_tip</span>
           {{ t('ako.legal.privacy') }}
-          <span class="ms ako-legal-link__chev" aria-hidden="true">chevron_right</span>
+          <span class="ms ako-legal-link__chev" aria-hidden="true"
+            >chevron_right</span
+          >
         </router-link>
         <router-link to="/terms" class="ako-legal-link">
           <span class="ms ms--sm" aria-hidden="true">description</span>
           {{ t('ako.legal.terms') }}
-          <span class="ms ako-legal-link__chev" aria-hidden="true">chevron_right</span>
+          <span class="ms ako-legal-link__chev" aria-hidden="true"
+            >chevron_right</span
+          >
         </router-link>
         <a class="ako-legal-link" href="mailto:support@gala.ph">
           <span class="ms ms--sm" aria-hidden="true">help_outline</span>
           {{ t('ako.legal.support') }}
-          <span class="ms ako-legal-link__chev" aria-hidden="true">open_in_new</span>
+          <span class="ms ako-legal-link__chev" aria-hidden="true"
+            >open_in_new</span
+          >
         </a>
       </nav>
     </section>
@@ -309,10 +361,12 @@
       </button>
     </section>
 
-    <q-dialog v-model="showDeleteSheet" position="bottom">
+    <q-dialog v-model="showDeleteSheet">
       <div class="del-sheet" role="dialog" :aria-label="t('ako.delete.title')">
         <div class="del-sheet__handle" aria-hidden="true" />
-        <span class="ms ms--lg del-sheet__icon" aria-hidden="true">warning</span>
+        <span class="ms ms--lg del-sheet__icon" aria-hidden="true"
+          >warning</span
+        >
         <h2 class="del-sheet__heading">{{ t('ako.delete.title') }}</h2>
         <p class="del-sheet__body">{{ t('ako.delete.body') }}</p>
 
@@ -337,19 +391,37 @@
         <div v-if="deleteBlocked" class="del-blocked" role="alert">
           <p class="del-blocked__title">{{ t('ako.delete.balanceOpen') }}</p>
           <p class="del-blocked__hint">
-            {{ t('ako.delete.balanceOpenHint', { n: deleteBlocked.openSettlementCount ?? 0 }) }}
+            {{
+              t('ako.delete.balanceOpenHint', {
+                n: deleteBlocked.openSettlementCount ?? 0
+              })
+            }}
           </p>
 
-          <ul v-if="blockingTrips.length > 0" class="del-blocked__trips" role="list">
-            <li v-for="row in blockingTrips" :key="`${row.trip_id}:${row.other_id}`">
-              <router-link :to="`/trip/${row.trip_id}/pera`" class="del-blocked__trip">
+          <ul
+            v-if="blockingTrips.length > 0"
+            class="del-blocked__trips"
+            role="list"
+          >
+            <li
+              v-for="row in blockingTrips"
+              :key="`${row.trip_id}:${row.other_id}`"
+            >
+              <router-link
+                :to="`/trip/${row.trip_id}/pera`"
+                class="del-blocked__trip"
+              >
                 <span class="del-blocked__trip-name">{{ row.trip_name }}</span>
                 <span class="del-blocked__trip-sub">
-                  {{ row.net_centavos > 0
-                    ? t('ako.openWith.youOwe', { name: row.other_name })
-                    : t('ako.openWith.owesYou', { name: row.other_name }) }}
+                  {{
+                    row.net_centavos > 0
+                      ? t('ako.openWith.youOwe', { name: row.other_name })
+                      : t('ako.openWith.owesYou', { name: row.other_name })
+                  }}
                 </span>
-                <span class="ms del-blocked__chev" aria-hidden="true">chevron_right</span>
+                <span class="ms del-blocked__chev" aria-hidden="true"
+                  >chevron_right</span
+                >
               </router-link>
             </li>
           </ul>
@@ -359,7 +431,9 @@
           </router-link>
         </div>
 
-        <p v-if="deleteGenericError" class="del-error" role="alert">{{ deleteGenericError }}</p>
+        <p v-if="deleteGenericError" class="del-error" role="alert">{{
+          deleteGenericError
+        }}</p>
 
         <div class="del-sheet__actions">
           <button
@@ -368,7 +442,9 @@
             :disabled="!deleteAcknowledged || deleting"
             @click="doDeleteAccount"
           >
-            {{ deleting ? t('ako.delete.deleting') : t('ako.delete.confirmCta') }}
+            {{
+              deleting ? t('ako.delete.deleting') : t('ako.delete.confirmCta')
+            }}
           </button>
           <button
             type="button"
@@ -383,7 +459,7 @@
     </q-dialog>
 
     <!-- Add handle sheet -->
-    <q-dialog v-model="showAddHandle" position="bottom">
+    <q-dialog v-model="showAddHandle">
       <q-card class="add-handle-sheet">
         <div class="add-sheet__handle" aria-hidden="true" />
         <h2 class="add-sheet__title">{{ t('ako.paymentHandles.add') }}</h2>
@@ -407,7 +483,9 @@
         </div>
 
         <div class="add-field">
-          <label class="add-label" for="handle-number">{{ t('ako.paymentHandles.number') }}</label>
+          <label class="add-label" for="handle-number">{{
+            t('ako.paymentHandles.number')
+          }}</label>
           <input
             id="handle-number"
             v-model="newHandle.number"
@@ -421,15 +499,27 @@
 
         <div class="add-field">
           <label class="ako-checkbox-label">
-            <input v-model="newHandle.isDefault" type="checkbox" class="ako-checkbox" :disabled="addingHandle" />
+            <input
+              v-model="newHandle.isDefault"
+              type="checkbox"
+              class="ako-checkbox"
+              :disabled="addingHandle"
+            />
             {{ t('ako.paymentHandles.makeDefault') }}
           </label>
         </div>
 
-        <p v-if="handleError" class="add-error" role="alert">{{ handleError }}</p>
+        <p v-if="handleError" class="add-error" role="alert">{{
+          handleError
+        }}</p>
 
         <div class="add-sheet__actions">
-          <button type="button" class="gala-btn gala-btn--outline" :disabled="addingHandle" @click="showAddHandle = false">
+          <button
+            type="button"
+            class="gala-btn gala-btn--outline"
+            :disabled="addingHandle"
+            @click="showAddHandle = false"
+          >
             {{ t('ako.paymentHandles.cancel') }}
           </button>
           <button
@@ -462,7 +552,16 @@ import { formatPHP } from '@/composables/useCurrency'
 const { t, locale } = useI18n()
 const router = useRouter()
 const authStore = useAuthStore()
-const { handles, loadingHandles, loadHandles, updateName, addHandle, deleteHandle, requestAccountDeletion, exportMyData } = useProfile()
+const {
+  handles,
+  loadingHandles,
+  loadHandles,
+  updateName,
+  addHandle,
+  deleteHandle,
+  requestAccountDeletion,
+  exportMyData
+} = useProfile()
 
 const editingName = ref(false)
 const nameValue = ref('')
@@ -478,7 +577,9 @@ const showDeleteSheet = ref(false)
 const deleteAcknowledged = ref(false)
 const deleting = ref(false)
 const deleteGenericError = ref('')
-interface DeleteBlocked { openSettlementCount?: number }
+interface DeleteBlocked {
+  openSettlementCount?: number
+}
 const deleteBlocked = ref<DeleteBlocked | null>(null)
 
 // 7b: the delete sheet's balance-open error renders a tap-to-navigate list
@@ -490,17 +591,21 @@ const blockingTrips = computed(() => openBalances.value)
 const exporting = ref(false)
 const exportError = ref('')
 
-const newHandle = reactive<{ method: PaymentHandle['method']; number: string; isDefault: boolean }>({
+const newHandle = reactive<{
+  method: PaymentHandle['method']
+  number: string
+  isDefault: boolean
+}>({
   method: 'gcash',
   number: '',
-  isDefault: false,
+  isDefault: false
 })
 
 const METHODS = [
   { value: 'gcash' as const, icon: 'phone_iphone', label: 'GCash' },
-  { value: 'maya'  as const, icon: 'phone_iphone', label: 'Maya' },
-  { value: 'bank'  as const, icon: 'account_balance', label: 'Bank' },
-  { value: 'cash'  as const, icon: 'payments', label: 'Cash' },
+  { value: 'maya' as const, icon: 'phone_iphone', label: 'Maya' },
+  { value: 'bank' as const, icon: 'account_balance', label: 'Bank' },
+  { value: 'cash' as const, icon: 'payments', label: 'Cash' }
 ]
 
 const push = usePush()
@@ -517,13 +622,14 @@ async function togglePush() {
   } else {
     const result = await push.subscribe()
     if (!result.ok) {
-      pushError.value = result.reason === 'permission_denied'
-        ? t('ako.push.permissionDenied')
-        : result.reason === 'unsupported'
-          ? t('ako.push.unsupported')
-          : result.reason === 'no_vapid_key'
-            ? t('ako.push.noKey')
-            : t('ako.push.toggleError')
+      pushError.value =
+        result.reason === 'permission_denied'
+          ? t('ako.push.permissionDenied')
+          : result.reason === 'unsupported'
+            ? t('ako.push.unsupported')
+            : result.reason === 'no_vapid_key'
+              ? t('ako.push.noKey')
+              : t('ako.push.toggleError')
     }
   }
   pushBusy.value = false
@@ -544,7 +650,7 @@ interface OpenBalanceRow {
   other_name: string
   trip_id: string
   trip_name: string
-  net_centavos: number     // + → you owe; - → owed to you
+  net_centavos: number // + → you owe; - → owed to you
   oldest_at: string | null
 }
 
@@ -552,7 +658,10 @@ const openBalances = ref<OpenBalanceRow[]>([])
 
 async function loadOpenBalances() {
   const uid = authStore.user?.id
-  if (!uid) { openBalances.value = []; return }
+  if (!uid) {
+    openBalances.value = []
+    return
+  }
 
   const { data, error } = await supabase
     .from('settlements')
@@ -566,7 +675,10 @@ async function loadOpenBalances() {
     .in('status', ['pending', 'paid'])
     .or(`from_id.eq.${uid},to_id.eq.${uid}`)
 
-  if (error || !data) { openBalances.value = []; return }
+  if (error || !data) {
+    openBalances.value = []
+    return
+  }
 
   // Group by (other_id, trip_id) and net the amounts.
   const grouped = new Map<string, OpenBalanceRow>()
@@ -575,7 +687,9 @@ async function loadOpenBalances() {
     const r = row as any
     const isFrom = r.from_id === uid
     const otherId = isFrom ? r.to_id : r.from_id
-    const otherName = (isFrom ? r.to?.display_name : r.from?.display_name) || t('common.formerMember')
+    const otherName =
+      (isFrom ? r.to?.display_name : r.from?.display_name) ||
+      t('common.formerMember')
     const tripId = r.trip_id as string
     const tripName = r.trips?.name ?? '?'
     const key = `${otherId}:${tripId}`
@@ -587,16 +701,17 @@ async function loadOpenBalances() {
       trip_id: tripId,
       trip_name: tripName,
       net_centavos: 0,
-      oldest_at: null,
+      oldest_at: null
     }
     prev.net_centavos += isFrom ? amt : -amt
-    if (!prev.oldest_at || r.created_at < prev.oldest_at) prev.oldest_at = r.created_at
+    if (!prev.oldest_at || r.created_at < prev.oldest_at)
+      prev.oldest_at = r.created_at
     grouped.set(key, prev)
   }
 
   openBalances.value = Array.from(grouped.values())
-    .filter((b) => b.net_centavos !== 0)
-    .sort((a, b) => (a.oldest_at ?? '') < (b.oldest_at ?? '') ? -1 : 1)
+    .filter(b => b.net_centavos !== 0)
+    .sort((a, b) => ((a.oldest_at ?? '') < (b.oldest_at ?? '') ? -1 : 1))
 }
 
 async function refreshAiUsage() {
@@ -616,7 +731,7 @@ onMounted(async () => {
 })
 
 function methodIcon(method: string): string {
-  return METHODS.find((m) => m.value === method)?.icon ?? 'payments'
+  return METHODS.find(m => m.value === method)?.icon ?? 'payments'
 }
 
 function startEditName() {
@@ -705,7 +820,11 @@ async function handleAddHandle() {
   handleError.value = ''
   if (!newHandle.number.trim()) return
   addingHandle.value = true
-  const ok = await addHandle(newHandle.method, newHandle.number, newHandle.isDefault)
+  const ok = await addHandle(
+    newHandle.method,
+    newHandle.number,
+    newHandle.isDefault
+  )
   addingHandle.value = false
   if (!ok) {
     handleError.value = 'Could not save. Try again.'
@@ -781,7 +900,10 @@ function setLocale(lang: string) {
 .ako-name-edit__actions {
   display: flex;
   gap: 8px;
-  .gala-btn { flex: 1; min-height: 44px; }
+  .gala-btn {
+    flex: 1;
+    min-height: 44px;
+  }
 }
 
 .ako-icon-btn {
@@ -796,8 +918,14 @@ function setLocale(lang: string) {
   color: var(--gala-muted);
   cursor: pointer;
 
-  &--danger { color: var(--gala-danger-text); background: rgba(158, 47, 32, 0.08); }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &--danger {
+    color: var(--gala-danger-text);
+    background: rgba(158, 47, 32, 0.08);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 // Section headings
@@ -817,7 +945,11 @@ function setLocale(lang: string) {
 }
 
 // Payment handles
-.ako-skeleton-list { display: flex; flex-direction: column; gap: 8px; }
+.ako-skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .ako-skeleton {
   height: 56px;
   border-radius: 10px;
@@ -840,7 +972,9 @@ function setLocale(lang: string) {
   padding: 10px 0;
   border-bottom: 1px solid var(--gala-card-border);
 
-  &:last-child { border-bottom: none; }
+  &:last-child {
+    border-bottom: none;
+  }
 }
 
 .ako-handle-left {
@@ -899,7 +1033,11 @@ function setLocale(lang: string) {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 // Language toggle
@@ -922,14 +1060,19 @@ function setLocale(lang: string) {
   font-size: 0.9375rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.12s, color 0.12s;
+  transition:
+    background 0.12s,
+    color 0.12s;
 
   &--active {
     background: var(--gala-tinta);
     color: #fff;
   }
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: -2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: -2px;
+  }
 }
 
 // Sign out
@@ -946,8 +1089,14 @@ function setLocale(lang: string) {
   align-self: flex-start;
   -webkit-tap-highlight-color: transparent;
 
-  &:disabled { opacity: 0.5; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:disabled {
+    opacity: 0.5;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 .ako-delete-btn {
@@ -966,13 +1115,17 @@ function setLocale(lang: string) {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 
 // ── Delete-account sheet ───────────────────────────────────────────────
 .del-sheet {
   width: 100%;
-  border-radius: 22px 22px 0 0 !important;
+  border-radius: 22px !important;
   padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   background: var(--gala-papel);
   display: flex;
@@ -1028,7 +1181,9 @@ function setLocale(lang: string) {
   color: var(--gala-tinta);
   font-size: 0.8125rem;
 
-  li { padding: 2px 0; }
+  li {
+    padding: 2px 0;
+  }
 }
 
 .del-confirm-row {
@@ -1061,8 +1216,17 @@ function setLocale(lang: string) {
   flex-direction: column;
   gap: 4px;
 
-  &__title { font-weight: 700; font-size: 0.875rem; color: var(--gala-danger-text); margin: 0; }
-  &__hint { font-size: 0.8125rem; color: var(--gala-tinta); margin: 0; }
+  &__title {
+    font-weight: 700;
+    font-size: 0.875rem;
+    color: var(--gala-danger-text);
+    margin: 0;
+  }
+  &__hint {
+    font-size: 0.8125rem;
+    color: var(--gala-tinta);
+    margin: 0;
+  }
   &__link {
     font-family: var(--gala-font-ui);
     font-size: 0.8125rem;
@@ -1097,7 +1261,10 @@ function setLocale(lang: string) {
     text-decoration: none;
     color: var(--gala-tinta);
 
-    &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+    &:focus-visible {
+      outline: 2px solid var(--gala-dagat);
+      outline-offset: 2px;
+    }
   }
 
   &__trip-name {
@@ -1129,7 +1296,9 @@ function setLocale(lang: string) {
   align-items: center;
   gap: 6px;
 
-  .ms { color: inherit; }
+  .ms {
+    color: inherit;
+  }
 }
 
 .ako-export-err {
@@ -1158,10 +1327,18 @@ function setLocale(lang: string) {
   border-bottom: 1px solid var(--gala-card-border);
   -webkit-tap-highlight-color: transparent;
 
-  &:last-child { border-bottom: none; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:last-child {
+    border-bottom: none;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 
-  .ms { color: var(--gala-dagat); }
+  .ms {
+    color: var(--gala-dagat);
+  }
 
   &__chev {
     margin-left: auto;
@@ -1187,7 +1364,7 @@ function setLocale(lang: string) {
 
 // Add handle sheet
 .add-handle-sheet {
-  border-radius: 24px 24px 0 0 !important;
+  border-radius: 24px !important;
   padding: 12px 20px 32px;
   background: var(--gala-papel);
   display: flex;
@@ -1260,7 +1437,10 @@ function setLocale(lang: string) {
     color: var(--gala-jeep);
   }
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
 .ako-checkbox-label {
@@ -1284,7 +1464,9 @@ function setLocale(lang: string) {
   display: flex;
   gap: 10px;
   margin-top: 4px;
-  .gala-btn { flex: 1; }
+  .gala-btn {
+    flex: 1;
+  }
 }
 
 // ── Push notifications ──────────────────────────────────────────────────────
@@ -1310,8 +1492,12 @@ function setLocale(lang: string) {
   font-size: 0.75rem;
   font-weight: 600;
 
-  &--on  { color: var(--gala-dahon-text); }
-  &--off { color: var(--gala-muted); }
+  &--on {
+    color: var(--gala-dahon-text);
+  }
+  &--off {
+    color: var(--gala-muted);
+  }
 }
 .push-switch {
   width: 44px;
@@ -1325,8 +1511,15 @@ function setLocale(lang: string) {
   justify-content: center;
   -webkit-tap-highlight-color: transparent;
 
-  &:disabled { opacity: 0.4; cursor: not-allowed; }
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
 }
 .push-switch__track {
   position: relative;
@@ -1336,7 +1529,9 @@ function setLocale(lang: string) {
   background: var(--gala-card-border);
   transition: background 0.16s;
 
-  &--on { background: var(--gala-dahon-fill); }
+  &--on {
+    background: var(--gala-dahon-fill);
+  }
 }
 .push-switch__thumb {
   position: absolute;
@@ -1346,15 +1541,21 @@ function setLocale(lang: string) {
   height: 20px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   transition: left 0.16s;
 
-  &--on { left: 21px; }
+  &--on {
+    left: 21px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .push-switch__track, .push-switch__thumb { transition: none; }
+  .push-switch__track,
+  .push-switch__thumb {
+    transition: none;
+  }
 }
-.push-blocked, .push-unsupported {
+.push-blocked,
+.push-unsupported {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1381,7 +1582,9 @@ function setLocale(lang: string) {
   padding: 8px 12px;
   margin: 8px 0 4px;
 
-  .ms { color: inherit; }
+  .ms {
+    color: inherit;
+  }
 }
 
 .ai-hint {
@@ -1414,8 +1617,14 @@ function setLocale(lang: string) {
     text-decoration: none;
     color: var(--gala-tinta);
 
-    &:hover { background: var(--gala-papel); }
-    &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: -2px; border-radius: inherit; }
+    &:hover {
+      background: var(--gala-papel);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--gala-dagat);
+      outline-offset: -2px;
+      border-radius: inherit;
+    }
   }
 
   &__text {
@@ -1441,9 +1650,16 @@ function setLocale(lang: string) {
     font-size: 0.9375rem;
     white-space: nowrap;
 
-    &--owe { color: var(--gala-jeep); }
-    &--owed { color: var(--gala-dahon-text); }
+    &--owe {
+      color: var(--gala-jeep);
+    }
+    &--owed {
+      color: var(--gala-dahon-text);
+    }
   }
-  &__chev { color: var(--gala-muted); flex-shrink: 0; }
+  &__chev {
+    color: var(--gala-muted);
+    flex-shrink: 0;
+  }
 }
 </style>

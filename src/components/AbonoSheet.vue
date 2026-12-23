@@ -1,5 +1,8 @@
 <template>
-  <q-dialog :model-value="modelValue" position="bottom" @update:model-value="emit('update:modelValue', $event)">
+  <q-dialog
+    :model-value="modelValue"
+    @update:model-value="emit('update:modelValue', $event)"
+  >
     <q-card class="abono-sheet">
       <div class="abono-sheet__handle" aria-hidden="true" />
       <h2 class="abono-sheet__title">{{ t('abono.title') }}</h2>
@@ -14,10 +17,16 @@
           class="gala-input gala-select"
           :disabled="saving"
         >
-          <option v-for="m in members" :key="m.profile_id" :value="m.profile_id">
-            {{ m.profile_id === currentUserId
-              ? `${m.display_name} (${t('expense.you')})`
-              : m.display_name }}
+          <option
+            v-for="m in members"
+            :key="m.profile_id"
+            :value="m.profile_id"
+          >
+            {{
+              m.profile_id === currentUserId
+                ? `${m.display_name} (${t('expense.you')})`
+                : m.display_name
+            }}
           </option>
         </select>
       </div>
@@ -31,17 +40,25 @@
           class="gala-input gala-select"
           :disabled="saving"
         >
-          <option v-for="m in membersExceptFrom" :key="m.profile_id" :value="m.profile_id">
-            {{ m.profile_id === currentUserId
-              ? `${m.display_name} (${t('expense.you')})`
-              : m.display_name }}
+          <option
+            v-for="m in membersExceptFrom"
+            :key="m.profile_id"
+            :value="m.profile_id"
+          >
+            {{
+              m.profile_id === currentUserId
+                ? `${m.display_name} (${t('expense.you')})`
+                : m.display_name
+            }}
           </option>
         </select>
       </div>
 
       <!-- Amount -->
       <div class="add-field">
-        <label class="add-label" for="abono-amount">{{ t('abono.amount') }}</label>
+        <label class="add-label" for="abono-amount">{{
+          t('abono.amount')
+        }}</label>
         <AmountInput
           v-model="form.amountCentavos"
           :aria-label="t('abono.amount')"
@@ -116,7 +133,7 @@ const form = reactive({
   fromId: props.currentUserId,
   toId: '',
   amountCentavos: 0,
-  note: '',
+  note: ''
 })
 
 const saving = ref(false)
@@ -124,32 +141,36 @@ const saveError = ref('')
 
 watch(
   () => props.modelValue,
-  (open) => {
+  open => {
     if (!open) return
     saveError.value = ''
     form.fromId = props.currentUserId
-    const first = props.members.find((m) => m.profile_id !== props.currentUserId)
+    const first = props.members.find(m => m.profile_id !== props.currentUserId)
     form.toId = first?.profile_id ?? ''
     form.amountCentavos = 0
     form.note = ''
-  },
+  }
 )
 
 const membersExceptFrom = computed(() =>
-  props.members.filter((m) => m.profile_id !== form.fromId),
+  props.members.filter(m => m.profile_id !== form.fromId)
 )
 
-watch(() => form.fromId, () => {
-  if (form.toId === form.fromId) {
-    form.toId = membersExceptFrom.value[0]?.profile_id ?? ''
+watch(
+  () => form.fromId,
+  () => {
+    if (form.toId === form.fromId) {
+      form.toId = membersExceptFrom.value[0]?.profile_id ?? ''
+    }
   }
-})
+)
 
-const canSave = computed(() =>
-  form.fromId !== '' &&
-  form.toId !== '' &&
-  form.fromId !== form.toId &&
-  form.amountCentavos > 0,
+const canSave = computed(
+  () =>
+    form.fromId !== '' &&
+    form.toId !== '' &&
+    form.fromId !== form.toId &&
+    form.amountCentavos > 0
 )
 
 async function handleSave() {
@@ -162,10 +183,13 @@ async function handleSave() {
     form.fromId,
     form.toId,
     form.amountCentavos,
-    form.note,
+    form.note
   )
   saving.value = false
-  if (!inserted) { saveError.value = t('abono.saveError'); return }
+  if (!inserted) {
+    saveError.value = t('abono.saveError')
+    return
+  }
 
   emit('update:modelValue', false)
   emit('saved')
@@ -174,7 +198,7 @@ async function handleSave() {
 
 <style scoped lang="scss">
 .abono-sheet {
-  border-radius: 24px 24px 0 0 !important;
+  border-radius: 24px !important;
   padding: 12px 20px 32px;
   background: var(--gala-papel);
   display: flex;
@@ -203,7 +227,11 @@ async function handleSave() {
   color: var(--gala-muted);
   margin: 0;
 }
-.add-field { display: flex; flex-direction: column; gap: 6px; }
+.add-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
 .add-label {
   font-size: 0.8125rem;
   font-weight: 600;
@@ -226,7 +254,9 @@ async function handleSave() {
   display: flex;
   gap: 10px;
   margin-top: 4px;
-  .gala-btn { flex: 1; }
+  .gala-btn {
+    flex: 1;
+  }
 }
 .gala-select {
   appearance: none;

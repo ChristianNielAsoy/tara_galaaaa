@@ -51,18 +51,18 @@ export function useDecide() {
       .eq('trip_id', tripId)
       .eq('is_active', true)
 
-    rsvpList.value = (data ?? []).map((row) => {
+    rsvpList.value = (data ?? []).map(row => {
       // Supabase nested select — type refined at runtime
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const p = row.profiles as any
       return {
         profile_id: row.profile_id,
         display_name: p?.display_name ?? '?',
-        rsvp: (row.rsvp ?? 'interested') as RsvpStatus,
+        rsvp: (row.rsvp ?? 'interested') as RsvpStatus
       }
     })
 
-    const mine = rsvpList.value.find((r) => r.profile_id === authStore.user?.id)
+    const mine = rsvpList.value.find(r => r.profile_id === authStore.user?.id)
     myRsvp.value = mine?.rsvp ?? null
   }
 
@@ -78,7 +78,9 @@ export function useDecide() {
 
     if (!error) {
       myRsvp.value = rsvp
-      const entry = rsvpList.value.find((r) => r.profile_id === authStore.user!.id)
+      const entry = rsvpList.value.find(
+        r => r.profile_id === authStore.user!.id
+      )
       if (entry) entry.rsvp = rsvp
     }
     return !error
@@ -102,21 +104,25 @@ export function useDecide() {
 
     loading.value = false
 
-    polls.value = (rawPolls ?? []).map((p) => {
+    polls.value = (rawPolls ?? []).map(p => {
       // Supabase nested select returns untyped object — no static type for joined tables
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const options: PollOption[] = ((p.poll_options as any[]) ?? []).map((opt: any) => ({
-        id: opt.id,
-        poll_id: opt.poll_id,
-        label: opt.label,
-        value: opt.value ?? null,
-        proposed_by: opt.proposed_by ?? null,
-        is_shortlisted: opt.is_shortlisted,
-        is_winner: opt.is_winner,
-        sort_order: opt.sort_order,
-        vote_count: (opt.poll_votes ?? []).length,
-        my_vote: (opt.poll_votes ?? []).some((v: any) => v.profile_id === myId),
-      }))
+      const options: PollOption[] = ((p.poll_options as any[]) ?? []).map(
+        (opt: any) => ({
+          id: opt.id,
+          poll_id: opt.poll_id,
+          label: opt.label,
+          value: opt.value ?? null,
+          proposed_by: opt.proposed_by ?? null,
+          is_shortlisted: opt.is_shortlisted,
+          is_winner: opt.is_winner,
+          sort_order: opt.sort_order,
+          vote_count: (opt.poll_votes ?? []).length,
+          my_vote: (opt.poll_votes ?? []).some(
+            (v: any) => v.profile_id === myId
+          )
+        })
+      )
       options.sort((a, b) => a.sort_order - b.sort_order)
 
       return {
@@ -128,7 +134,7 @@ export function useDecide() {
         multi_vote: p.multi_vote,
         created_by: p.created_by,
         created_at: p.created_at,
-        options,
+        options
       }
     })
   }
@@ -138,14 +144,20 @@ export function useDecide() {
     question: string,
     type: PollType,
     optionLabels: string[],
-    multiVote = false,
+    multiVote = false
   ): Promise<Poll | null> {
     const authStore = useAuthStore()
     if (!authStore.user) return null
 
     const { data: poll, error: pollErr } = await supabase
       .from('polls')
-      .insert({ trip_id: tripId, question, type, multi_vote: multiVote, created_by: authStore.user.id })
+      .insert({
+        trip_id: tripId,
+        question,
+        type,
+        multi_vote: multiVote,
+        created_by: authStore.user.id
+      })
       .select()
       .single()
 
@@ -157,28 +169,32 @@ export function useDecide() {
           poll_id: poll.id,
           label,
           sort_order: i,
-          proposed_by: authStore.user!.id,
-        })),
+          proposed_by: authStore.user!.id
+        }))
       )
     }
 
     await listPolls(tripId)
-    return polls.value.find((p) => p.id === poll.id) ?? null
+    return polls.value.find(p => p.id === poll.id) ?? null
   }
 
-  async function addPollOption(pollId: string, label: string, value?: string): Promise<boolean> {
+  async function addPollOption(
+    pollId: string,
+    label: string,
+    value?: string
+  ): Promise<boolean> {
     const authStore = useAuthStore()
     if (!authStore.user) return false
 
-    const poll = polls.value.find((p) => p.id === pollId)
-    const nextSort = (poll?.options.length ?? 0)
+    const poll = polls.value.find(p => p.id === pollId)
+    const nextSort = poll?.options.length ?? 0
 
     const { error } = await supabase.from('poll_options').insert({
       poll_id: pollId,
       label,
       value: value ?? null,
       proposed_by: authStore.user.id,
-      sort_order: nextSort,
+      sort_order: nextSort
     })
 
     if (!error && poll) {
@@ -192,7 +208,7 @@ export function useDecide() {
         is_winner: false,
         sort_order: nextSort,
         vote_count: 0,
-        my_vote: false,
+        my_vote: false
       })
     }
     return !error
@@ -204,17 +220,29 @@ export function useDecide() {
 
     const { error } = await supabase
       .from('poll_votes')
-      .insert({ poll_id: pollId, option_id: optionId, profile_id: authStore.user.id })
+      .insert({
+        poll_id: pollId,
+        option_id: optionId,
+        profile_id: authStore.user.id
+      })
 
     if (!error) {
-      const poll = polls.value.find((p) => p.id === pollId)
+      const poll = polls.value.find(p => p.id === pollId)
       if (poll) {
         // For single-vote polls, clear previous vote first
         if (!poll.multi_vote) {
-          poll.options.forEach((o) => { if (o.my_vote) { o.my_vote = false; o.vote_count-- } })
+          poll.options.forEach(o => {
+            if (o.my_vote) {
+              o.my_vote = false
+              o.vote_count--
+            }
+          })
         }
-        const opt = poll.options.find((o) => o.id === optionId)
-        if (opt) { opt.my_vote = true; opt.vote_count++ }
+        const opt = poll.options.find(o => o.id === optionId)
+        if (opt) {
+          opt.my_vote = true
+          opt.vote_count++
+        }
       }
     }
     return !error
@@ -232,30 +260,47 @@ export function useDecide() {
       .eq('profile_id', authStore.user.id)
 
     if (!error) {
-      const opt = polls.value.find((p) => p.id === pollId)?.options.find((o) => o.id === optionId)
-      if (opt) { opt.my_vote = false; opt.vote_count = Math.max(0, opt.vote_count - 1) }
+      const opt = polls.value
+        .find(p => p.id === pollId)
+        ?.options.find(o => o.id === optionId)
+      if (opt) {
+        opt.my_vote = false
+        opt.vote_count = Math.max(0, opt.vote_count - 1)
+      }
     }
     return !error
   }
 
-  async function toggleShortlist(pollId: string, optionId: string, current: boolean): Promise<boolean> {
+  async function toggleShortlist(
+    pollId: string,
+    optionId: string,
+    current: boolean
+  ): Promise<boolean> {
     const { error } = await supabase
       .from('poll_options')
       .update({ is_shortlisted: !current })
       .eq('id', optionId)
 
     if (!error) {
-      const opt = polls.value.find((p) => p.id === pollId)?.options.find((o) => o.id === optionId)
+      const opt = polls.value
+        .find(p => p.id === pollId)
+        ?.options.find(o => o.id === optionId)
       if (opt) opt.is_shortlisted = !current
     }
     return !error
   }
 
-  async function decidePoll(pollId: string, optionId: string): Promise<boolean> {
+  async function decidePoll(
+    pollId: string,
+    optionId: string
+  ): Promise<boolean> {
     const now = new Date().toISOString()
 
     // Clear any previous winner for this poll
-    await supabase.from('poll_options').update({ is_winner: false }).eq('poll_id', pollId)
+    await supabase
+      .from('poll_options')
+      .update({ is_winner: false })
+      .eq('poll_id', pollId)
 
     const { error: optErr } = await supabase
       .from('poll_options')
@@ -268,10 +313,12 @@ export function useDecide() {
       .eq('id', pollId)
 
     if (!optErr && !pollErr) {
-      const poll = polls.value.find((p) => p.id === pollId)
+      const poll = polls.value.find(p => p.id === pollId)
       if (poll) {
         poll.status = 'decided'
-        poll.options.forEach((o) => { o.is_winner = o.id === optionId })
+        poll.options.forEach(o => {
+          o.is_winner = o.id === optionId
+        })
       }
     }
     return !optErr && !pollErr
@@ -284,7 +331,7 @@ export function useDecide() {
       .eq('id', pollId)
 
     if (!error) {
-      const poll = polls.value.find((p) => p.id === pollId)
+      const poll = polls.value.find(p => p.id === pollId)
       if (poll) poll.status = 'closed'
     }
     return !error
@@ -304,6 +351,6 @@ export function useDecide() {
     unvote,
     toggleShortlist,
     decidePoll,
-    closePoll,
+    closePoll
   }
 }

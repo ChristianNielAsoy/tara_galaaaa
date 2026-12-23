@@ -4,7 +4,7 @@ import type { BillLine, Centavo } from '../types'
 // assignments[profileId] = quantity taken; line.quantity = total units.
 export function splitByItem(line: BillLine): Record<string, Centavo> {
   const { amountCentavos, quantity = 1, assignments = {}, participants } = line
-  if (quantity <= 0) return Object.fromEntries(participants.map((id) => [id, 0]))
+  if (quantity <= 0) return Object.fromEntries(participants.map(id => [id, 0]))
 
   const unitCentavos = amountCentavos / quantity // kept as float for intermediate calc
   const result: Record<string, Centavo> = {}

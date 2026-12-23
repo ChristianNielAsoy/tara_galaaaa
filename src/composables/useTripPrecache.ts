@@ -31,14 +31,32 @@ export async function preCacheTrip(tripId: string): Promise<void> {
   // and render independently.
   const jobs: Array<Promise<unknown>> = [
     supabase.from('places').select('*').eq('trip_id', tripId),
-    supabase.from('itinerary_days').select('*, itinerary_slots(*)').eq('trip_id', tripId),
-    supabase.from('trip_members').select('*, profiles(id, display_name, is_deleted)').eq('trip_id', tripId),
-    supabase.from('chat_messages').select('*').eq('trip_id', tripId)
-      .order('created_at', { ascending: false }).limit(RECENT_CHAT_LIMIT),
-    supabase.from('trip_docs').select('*').eq('trip_id', tripId)
-      .order('created_at', { ascending: false }).limit(RECENT_DOCS_LIMIT),
-    supabase.from('expenses').select('*').eq('trip_id', tripId)
-      .order('expense_date', { ascending: false }).limit(50),
+    supabase
+      .from('itinerary_days')
+      .select('*, itinerary_slots(*)')
+      .eq('trip_id', tripId),
+    supabase
+      .from('trip_members')
+      .select('*, profiles(id, display_name, is_deleted)')
+      .eq('trip_id', tripId),
+    supabase
+      .from('chat_messages')
+      .select('*')
+      .eq('trip_id', tripId)
+      .order('created_at', { ascending: false })
+      .limit(RECENT_CHAT_LIMIT),
+    supabase
+      .from('trip_docs')
+      .select('*')
+      .eq('trip_id', tripId)
+      .order('created_at', { ascending: false })
+      .limit(RECENT_DOCS_LIMIT),
+    supabase
+      .from('expenses')
+      .select('*')
+      .eq('trip_id', tripId)
+      .order('expense_date', { ascending: false })
+      .limit(50)
   ]
 
   await Promise.allSettled(jobs)
@@ -55,11 +73,16 @@ function lonToX(lon: number, z: number) {
 function latToY(lat: number, z: number) {
   const rad = (lat * Math.PI) / 180
   return Math.floor(
-    ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) * Math.pow(2, z),
+    ((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2) *
+      Math.pow(2, z)
   )
 }
 
-export async function warmOsmTiles(lat: number, lon: number, zooms = [11, 13]): Promise<void> {
+export async function warmOsmTiles(
+  lat: number,
+  lon: number,
+  zooms = [11, 13]
+): Promise<void> {
   const key = `${lat.toFixed(3)},${lon.toFixed(3)}`
   if (warmedTiles.has(key)) return
   warmedTiles.add(key)
@@ -86,10 +109,14 @@ export async function warmOsmTiles(lat: number, lon: number, zooms = [11, 13]): 
   // Low-priority fetches; cache: 'force-cache' lets the SW's runtime cache
   // own the lifecycle once populated.
   await Promise.allSettled(
-    urls.map((u) =>
+    urls.map(u =>
       // `priority` is a Chromium-only hint; cast through unknown so TS
       // doesn't require the experimental RequestPriority type.
-      fetch(u, { mode: 'cors', cache: 'default', priority: 'low' } as unknown as RequestInit),
-    ),
+      fetch(u, {
+        mode: 'cors',
+        cache: 'default',
+        priority: 'low'
+      } as unknown as RequestInit)
+    )
   )
 }

@@ -2,7 +2,9 @@
   <q-page class="home-page">
     <!-- Header -->
     <header class="home-header">
-      <h1 class="home-header__title">Gala<span class="home-header__exclaim">!</span></h1>
+      <h1 class="home-header__title"
+        >Gala<span class="home-header__exclaim">!</span></h1
+      >
     </header>
 
     <!-- 6d: On this day — nostalgia card linking to past trip recaps -->
@@ -21,7 +23,9 @@
         <div class="otd-card__text">
           <span class="otd-card__eyebrow">{{ anniversaryLabel(card) }}</span>
           <span class="otd-card__name">{{ card.trip_name }}</span>
-          <span v-if="card.destination" class="otd-card__sub">{{ card.destination }}</span>
+          <span v-if="card.destination" class="otd-card__sub">{{
+            card.destination
+          }}</span>
         </div>
         <span class="ms otd-card__chev" aria-hidden="true">chevron_right</span>
       </router-link>
@@ -36,7 +40,10 @@
     <div v-else-if="error" class="home-state">
       <span class="ms ms--lg" aria-hidden="true">error_outline</span>
       <p class="home-state__text">{{ error }}</p>
-      <button class="gala-btn gala-btn--outline home-state__btn" @click="listTrips">
+      <button
+        class="gala-btn gala-btn--outline home-state__btn"
+        @click="listTrips"
+      >
         {{ t('common.tryAgain') }}
       </button>
     </div>
@@ -46,7 +53,10 @@
       <span class="ms ms--lg" aria-hidden="true">luggage</span>
       <p class="home-state__label">{{ t('home.noTrips') }}</p>
       <p class="home-state__hint">{{ t('home.noTripsHint') }}</p>
-      <button class="gala-btn gala-btn--primary home-state__btn" @click="openCreate">
+      <button
+        class="gala-btn gala-btn--primary home-state__btn"
+        @click="openCreate"
+      >
         {{ t('home.createTrip') }}
       </button>
     </div>
@@ -65,7 +75,10 @@ import { inject, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useTrips } from '@/composables/useTrips'
-import { useCrossTripMemory, type OnThisDayCard } from '@/composables/useCrossTripMemory'
+import {
+  useCrossTripMemory,
+  type OnThisDayCard
+} from '@/composables/useCrossTripMemory'
 import TripCard from '@/components/TripCard.vue'
 
 const { t } = useI18n()
@@ -93,12 +106,12 @@ function anniversaryLabel(card: OnThisDayCard): string {
 // Watch for user so we re-fetch if the anon sign-in completes after mount
 watch(
   () => authStore.user,
-  async (user) => {
+  async user => {
     if (!user) return
     void listTrips()
     onThisDayCards.value = await onThisDay(user.id)
   },
-  { immediate: true },
+  { immediate: true }
 )
 </script>
 
@@ -136,21 +149,57 @@ watch(
   margin: 0;
 }
 
+// Phase 8c: at tablet widths the list caps for readability; at desktop it
+// becomes a 2- or 3-across card grid instead of the vertical scroll so the
+// extra space actually pulls its weight.
+@media (min-width: 600px) {
+  .home-list {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+}
+@media (min-width: 1024px) {
+  .home-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    max-width: 1080px;
+    padding: 16px 32px 32px;
+  }
+}
+@media (min-width: 1280px) {
+  .home-list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 .home-skeleton {
   height: 90px;
   border-radius: 16px;
-  background: linear-gradient(90deg, var(--gala-card-border) 25%, var(--gala-papel) 50%, var(--gala-card-border) 75%);
+  background: linear-gradient(
+    90deg,
+    var(--gala-card-border) 25%,
+    var(--gala-papel) 50%,
+    var(--gala-card-border) 75%
+  );
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }
 
 @keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-skeleton { animation: none; background: var(--gala-card-border); }
+  .home-skeleton {
+    animation: none;
+    background: var(--gala-card-border);
+  }
 }
 
 .home-state {
@@ -164,7 +213,9 @@ watch(
   color: var(--gala-muted);
   text-align: center;
 
-  .ms { font-size: 48px !important; }
+  .ms {
+    font-size: 48px !important;
+  }
 }
 
 .home-state__label {
@@ -200,14 +251,21 @@ watch(
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  background: linear-gradient(135deg, rgba(242, 178, 27, 0.14) 0%, rgba(200, 64, 47, 0.08) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(242, 178, 27, 0.14) 0%,
+    rgba(200, 64, 47, 0.08) 100%
+  );
   border: 1px solid rgba(200, 64, 47, 0.2);
   border-radius: 14px;
   color: var(--gala-tinta);
   text-decoration: none;
   min-height: 72px;
 
-  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 
   &__icon {
     color: var(--gala-jeep);
@@ -240,6 +298,9 @@ watch(
     font-size: 0.8125rem;
     color: var(--gala-muted);
   }
-  &__chev { color: var(--gala-muted); flex-shrink: 0; }
+  &__chev {
+    color: var(--gala-muted);
+    flex-shrink: 0;
+  }
 }
 </style>

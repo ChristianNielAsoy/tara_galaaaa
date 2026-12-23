@@ -1,62 +1,2357 @@
-<!DOCTYPE html>
+<!doctype html>
 <html>
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="./support.js"></script>
-</head>
-<body>
-<x-dc>
-<helmet data-dc-atomics>
-<meta name="design_doc_mode" content="canvas">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,400,0..1&display=swap" rel="stylesheet">
-<style>body{margin:0;background:#ECE6D8;font-family:'Figtree',system-ui,sans-serif;color:#22201C}a{color:#2A6FBF}a:hover{color:#174A85}.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;font-feature-settings:'liga';-webkit-font-smoothing:antialiased;vertical-align:middle}</style>
-</helmet>
-<div style="position:sticky;top:0;z-index:5;background:#22201C;padding:10px 44px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font:800 18px 'Bricolage Grotesque';color:#FBF7EE;margin-right:10px">Gala<span style="color:#C8402F">!</span></span><a href="./Gala%20Overview.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">Overview</a><a href="./Gala%200%20-%20First%20Run.dc.html" style="font:800 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;background:#F2B21B;color:#22201C">0 · First Run</a><a href="./Gala%201%20-%20Home%20-%20Join.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">1 · Home & Join</a><a href="./Gala%202%20-%20Decide.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">2 · Decide</a><a href="./Gala%203%20-%20Plan.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">3 · Plan</a><a href="./Gala%204%20-%20Collect.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">4 · Collect</a><a href="./Gala%205%20-%20Go.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">5 · Go</a><a href="./Gala%206%20-%20Money.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">6 · Money</a><a href="./Gala%207%20-%20Settle%20-%20Recap.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">7 · Settle & Recap</a><a href="./Gala%208%20-%20Ako.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">8 · Ako</a><a href="./Gala%209%20-%20Desktop.dc.html" style="font:600 12px 'Figtree';padding:6px 10px;border-radius:99px;text-decoration:none;color:#D8CDB6">9 · Desktop</a></div>
-<section id="s0" style="padding:40px 44px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px"><div style="display:flex;align-items:baseline;gap:12px;margin:0 0 8px"><a href="#s0" style="font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none">0</a><span style="font:800 28px 'Bricolage Grotesque';letter-spacing:-.02em">First run, creating & edge states</span></div><p style="margin:0 0 28px;max-width:860px;font:400 14px/1.55 'Figtree';color:#4A453D;text-wrap:pretty">How people arrive, how a trip starts, and how Gala behaves with no signal or when everything is done.</p><div style="display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start;max-width:1544px"><div id="0a" style="display:flex;flex-direction:column;gap:10px;width:356px;scroll-margin-top:16px"><div style="display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.55)"><a href="#0a" style="font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none">0a</a>Welcome · sign in</div><div style="width:356px;height:740px;background:#111;border-radius:46px;padding:8px;box-sizing:border-box"><div style="width:100%;height:100%;border-radius:38px;overflow:hidden;background:#F2B21B;display:flex;flex-direction:column;color:#22201C;position:relative;font-family:'Figtree'"><div style="display:flex;justify-content:space-between;padding:12px 24px 0;font:600 12px 'Figtree'"><span>9:41</span><span>●●● 5G</span></div>
-<div style="padding:60px 28px 0;display:flex;flex-direction:column;gap:18px"><div style="font:800 110px/0.8 'Bricolage Grotesque';letter-spacing:-.05em">Gala<span style="color:#C8402F">!</span></div><div style="font:700 26px/1.15 'Bricolage Grotesque';letter-spacing:-.02em;max-width:260px">Plan the trip. Split the gastos. Stay friends.</div><div style="font:500 14px/1.5 'Figtree';max-width:270px">Para sa barkada: from “G ka ba?” to “bayad na lahat.”</div></div>
-<div style="margin:30px 28px 0;display:flex;gap:8px;flex-wrap:wrap"><span style="font:700 12px 'Figtree';padding:6px 10px;border-radius:99px;border:1.5px solid #22201C">No ads</span><span style="font:700 12px 'Figtree';padding:6px 10px;border-radius:99px;border:1.5px solid #22201C">Free</span><span style="font:700 12px 'Figtree';padding:6px 10px;border-radius:99px;border:1.5px solid #22201C">Peso first</span></div><div style="position:absolute;left:0;right:0;bottom:0;padding:12px 20px 22px;background:linear-gradient(transparent,#FBF7EE 22%);display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:center;justify-content:center;gap:8px;font:700 15px 'Figtree';padding:15px 0;border-radius:14px;background:#22201C;color:#FBF7EE"><span class="ms" style="font-size:20px;color:inherit">login</span>Continue with Google</div><div style="display:flex;align-items:center;justify-content:center;gap:8px;font:700 15px 'Figtree';padding:15px 0;border-radius:14px;background:#fff;border:1px solid #D8CDB6">Continue with Facebook</div><div style="text-align:center;font:600 12px 'Figtree'">English · <b>Taglish</b> · Filipino</div></div></div></div><div style="font:400 13px/1.5 'Figtree';color:#3a342a;text-wrap:pretty">The first screen carries the brand at full volume, then gets out of the way. <b>Google or Facebook</b> sign-in only, with no new passwords. Copy is Taglish by default, and the language can be switched right here.</div></div><div id="0b" style="display:flex;flex-direction:column;gap:10px;width:356px;scroll-margin-top:16px"><div style="display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.55)"><a href="#0b" style="font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none">0b</a>First run · empty home</div><div style="width:356px;height:740px;background:#111;border-radius:46px;padding:8px;box-sizing:border-box"><div style="width:100%;height:100%;border-radius:38px;overflow:hidden;background:#FBF7EE;display:flex;flex-direction:column;color:#22201C;position:relative;font-family:'Figtree'"><div style="display:flex;justify-content:space-between;padding:12px 24px 0;font:600 12px 'Figtree'"><span>9:41</span><span>●●● 5G</span></div>
-<div style="padding:14px 20px 0;display:flex;justify-content:space-between;align-items:center"><span style="font:800 26px 'Bricolage Grotesque';letter-spacing:-.03em">Gala<span style="color:#C8402F">!</span></span><div style="width:30px;height:30px;flex:none;border-radius:50%;background:#22201C;color:#FBF7EE;font:700 9px 'Figtree';display:flex;align-items:center;justify-content:center">MG</div></div>
-<div style="padding:30px 20px 0;display:flex;flex-direction:column;gap:8px"><div style="font:800 34px/0.95 'Bricolage Grotesque';letter-spacing:-.03em">Kumusta, Migs!<br>Saan tayo?</div><span style="font:500 12px/1.4 'Figtree';color:#6B6458">Wala ka pang trip o barkada dito.</span></div>
-<div style="margin:22px 20px 0;display:flex;flex-direction:column;gap:10px">
-<div style="background:#F2B21B;border:1.5px solid #22201C;border-radius:16px;box-shadow:3px 3px 0 #22201C;padding:16px;display:flex;align-items:center;gap:12px"><span class="ms" style="font-size:28px;color:inherit">add_location_alt</span><div style="flex:1"><div style="font:800 17px 'Bricolage Grotesque'">Plan a trip</div><span style="font:500 12px/1.4 'Figtree';color:#4A453D">Start deciding where and when</span></div><span class="ms" style="font-size:20px;color:inherit">arrow_forward</span></div>
-<div style="background:#fff;border:1px solid #EAE2D2;border-radius:16px;padding:16px;display:flex;align-items:center;gap:12px"><span class="ms" style="font-size:26px;color:#2A6FBF">link</span><div style="flex:1"><div style="font:800 17px 'Bricolage Grotesque'">I have an invite link</div><span style="font:500 12px/1.4 'Figtree';color:#6B6458">Paste it or scan the QR</span></div><span class="ms" style="font-size:20px;color:#6B6458">arrow_forward</span></div>
-<div style="background:#fff;border:1px solid #EAE2D2;border-radius:16px;padding:16px;display:flex;align-items:center;gap:12px"><span class="ms" style="font-size:26px;color:#1F6B43">call_split</span><div style="flex:1"><div style="font:800 17px 'Bricolage Grotesque'">Quick split lang</div><span style="font:500 12px/1.4 'Figtree';color:#6B6458">Dinner, inuman, Grab, no trip needed</span></div><span class="ms" style="font-size:20px;color:#6B6458">arrow_forward</span></div>
-</div>
-<div style="margin:18px 20px 0;padding:10px 12px;border-radius:12px;background:#FDF0CC;display:flex;gap:8px;align-items:center;font:500 12px/1.4 'Figtree';color:#4A453D"><span class="ms" style="font-size:18px;color:inherit">qr_code_2</span><span>Add your GCash or InstaPay QR so friends can pay you back. <b>Set up</b></span></div><div style="position:absolute;left:0;right:0;bottom:0;height:74px;background:#FFFDF8;border-top:1px solid #EAE2D2;display:flex;align-items:center;justify-content:space-around;color:#9A9182;font:600 12px 'Figtree'"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;color:#22201C"><span class="ms" style="font-size:22px;color:inherit;font-variation-settings:'FILL' 1">home</span>Home</div><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span class="ms" style="font-size:22px;color:inherit">groups</span>Barkada</div><div style="width:50px;height:50px;border-radius:16px;background:#C8402F;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(200,64,47,.3)"><span class="ms" style="font-size:28px;color:inherit">add</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span class="ms" style="font-size:22px;color:inherit">inbox</span>Inbox</div><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span class="ms" style="font-size:22px;color:inherit">person</span>Ako</div></div></div></div><div style="font:400 13px/1.5 'Figtree';color:#3a342a;text-wrap:pretty">The empty state offers three real starting points instead of a tour. Most people arrive with a <b>link from a friend</b>, so pasting an invite comes first. A quick split gives instant value without planning a whole trip.</div></div><div id="0c" style="display:flex;flex-direction:column;gap:10px;width:356px;scroll-margin-top:16px"><div style="display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.55)"><a href="#0c" style="font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none">0c</a>Create trip · 1 screen, rest later</div><div style="width:356px;height:740px;background:#111;border-radius:46px;padding:8px;box-sizing:border-box"><div style="width:100%;height:100%;border-radius:38px;overflow:hidden;background:#FBF7EE;display:flex;flex-direction:column;color:#22201C;position:relative;font-family:'Figtree'"><div style="display:flex;justify-content:space-between;padding:12px 24px 0;font:600 12px 'Figtree'"><span>9:44</span><span>●●● 5G</span></div>
-<div style="padding:12px 20px 0;display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="ms" style="font-size:24px;color:inherit">close</span><span style="flex:1;font:700 15px 'Figtree'">New trip</span></div>
-<div style="padding:18px 20px 0;display:flex;flex-direction:column;gap:16px">
-<div style="display:flex;flex-direction:column;gap:6px"><span style="font:700 12px 'Figtree';letter-spacing:.06em;text-transform:uppercase;color:#6B6458">Trip name</span><div style="background:#fff;border:1px solid #22201C;border-radius:12px;padding:12px 14px;font:600 15px 'Figtree';color:#22201C">Siargao Summer ’27</div></div>
-<div style="display:flex;flex-direction:column;gap:6px"><span style="font:700 12px 'Figtree';letter-spacing:.06em;text-transform:uppercase;color:#6B6458">Barkada</span><div style="display:flex;gap:6px;flex-wrap:wrap"><span style="font:700 12px 'Figtree';padding:7px 12px;border-radius:99px;white-space:nowrap;background:#F2B21B;border:1.5px solid #22201C">Tropa ng UP</span><span style="font:600 12px 'Figtree';padding:7px 12px;border-radius:99px;white-space:nowrap;background:#fff;border:1px solid #D8CDB6">Office Tropa</span><span style="font:600 12px 'Figtree';padding:7px 12px;border-radius:99px;white-space:nowrap;background:#fff;border:1px solid #D8CDB6">＋ New</span></div></div>
-<div style="display:flex;flex-direction:column;gap:6px"><span style="font:700 12px 'Figtree';letter-spacing:.06em;text-transform:uppercase;color:#6B6458">Where?</span><div style="display:flex;gap:6px"><span style="font:600 12px 'Figtree';padding:7px 12px;border-radius:99px;white-space:nowrap;background:#fff;border:1px solid #D8CDB6">I know</span><span style="font:700 12px 'Figtree';padding:7px 12px;border-radius:99px;white-space:nowrap;background:#F2B21B;border:1.5px solid #22201C">Decide together</span></div></div>
-<div style="display:flex;flex-direction:column;gap:6px"><span style="font:700 12px 'Figtree';letter-spacing:.06em;text-transform:uppercase;color:#6B6458">When?</span><div style="display:flex;gap:6px"><span style="font:600 12px 'Figtree';padding:7px 12px;border-radius:99px;white-space:nowrap;background:#fff;border:1px solid #D8CDB6">Pick dates</span><span style="font:700 12px 'Figtree';padding:7px 12px;border-radius:99px;white-space:nowrap;background:#F2B21B;border:1.5px solid #22201C">Poll availability</span></div></div>
-<div style="display:flex;flex-direction:column;gap:6px"><span style="font:700 12px 'Figtree';letter-spacing:.06em;text-transform:uppercase;color:#6B6458">Money setup</span><div style="margin:0;background:#fff;border:1px solid #EAE2D2;border-radius:14px;padding:0 12px"><div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F1EADB;"><span class="ms" style="font-size:20px;color:#1F6B43">savings</span><div style="flex:1;min-width:0"><div style="font:600 13px 'Figtree'">Collect an ambagan fund</div><div style="font:500 12px/1.35 'Figtree';color:#6B6458">Set target & dues later</div></div><div style="width:38px;height:22px;border-radius:99px;background:#22201C;position:relative;flex:none"><div style="position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#F2B21B"></div></div></div><div style="display:flex;gap:10px;align-items:center;padding:10px 0;"><span class="ms" style="font-size:20px;color:#6B6458">gavel</span><div style="flex:1;min-width:0"><div style="font:600 13px 'Figtree'">Back-out rule</div><div style="font:500 12px/1.35 'Figtree';color:#6B6458">Person covers until replaced</div></div><span class="ms" style="font-size:18px;color:#8A8170">chevron_right</span></div></div></div>
-</div><div style="position:absolute;left:0;right:0;bottom:0;padding:12px 20px 22px;background:linear-gradient(transparent,#FBF7EE 22%);display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:center;justify-content:center;gap:8px;font:700 15px 'Figtree';padding:15px 0;border-radius:14px;background:#C8402F;color:#fff">Create & get invite link</div></div></div></div><div style="font:400 13px/1.5 'Figtree';color:#3a342a;text-wrap:pretty">Creating a trip asks for <b>a name and a barkada</b>, and nothing else is required. Dates and destination can stay "Decide together", which opens the Decide stage with polls ready. The invite link is ready the moment the trip exists.</div></div><div id="0d" style="display:flex;flex-direction:column;gap:10px;width:356px;scroll-margin-top:16px"><div style="display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.55)"><a href="#0d" style="font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none">0d</a>Offline · Today on an island</div><div style="width:356px;height:740px;background:#111;border-radius:46px;padding:8px;box-sizing:border-box"><div style="width:100%;height:100%;border-radius:38px;overflow:hidden;background:#FBF7EE;display:flex;flex-direction:column;color:#22201C;position:relative;font-family:'Figtree'"><div style="display:flex;justify-content:space-between;padding:12px 24px 0;font:600 12px 'Figtree'"><span>2:47</span><span>✕ No signal</span></div>
-<div style="margin:10px 16px 0;padding:8px 12px;border-radius:10px;background:#22201C;color:#FBF7EE;display:flex;align-items:center;gap:8px;font:600 12px 'Figtree'"><span class="ms" style="font-size:18px;color:#F2B21B">cloud_off</span><span style="flex:1">Offline · last synced 1:15 PM</span><span style="color:#F2B21B">3 waiting</span></div>
-<div style="padding:12px 20px 0;display:flex;justify-content:space-between;align-items:center"><span style="font:700 12px 'Figtree';letter-spacing:.06em;text-transform:uppercase;color:#6B6458">Day 2 · Sat Apr 3</span><span style="font:500 12px/1.4 'Figtree';color:#6B6458">saved plan</span></div>
-<div style="padding:6px 20px 0"><div style="font:800 38px/0.92 'Bricolage Grotesque';letter-spacing:-.03em">NAKED<br>ISLAND</div><div style="margin-top:6px;font:500 13px 'Figtree';color:#6B6458">3:00 PM · then Kermit 7:00</div></div>
-<div style="margin:14px 20px 0;background:#fff;border:1.5px solid #22201C;border-radius:16px;box-shadow:3px 3px 0 #F2B21B;padding:14px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center"><div><span style="font:700 12px 'Figtree';letter-spacing:.06em;text-transform:uppercase;color:#C8402F">Last bangka back</span><div><span style="font:700 28px 'Bricolage Grotesque';color:#22201C;font-variant-numeric:tabular-nums;letter-spacing:-.02em">5:30 PM</span></div></div><span style="font:500 12px/1.4 'Figtree';color:#4A453D">from cached schedule</span></div></div>
-<div style="padding:16px 20px 8px;font:700 12px 'Figtree';letter-spacing:.06em;text-transform:uppercase;color:#6B6458;display:flex;justify-content:space-between;align-items:baseline"><span>Waiting to send</span></div>
-<div style="margin:0 20px;background:#fff;border:1px solid #EAE2D2;border-radius:14px;padding:0 12px"><div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F1EADB;"><span class="ms" style="font-size:20px;color:#6B6458">schedule</span><div style="flex:1;min-width:0"><div style="font:600 13px 'Figtree'">Expense: Buko ×8</div><div style="font:500 12px/1.35 'Figtree';color:#6B6458">₱400 · you paid · split equal</div></div><span style="font:600 12px 'IBM Plex Mono';color:#6B6458;font-variant-numeric:tabular-nums;white-space:nowrap">queued</span></div><div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F1EADB;"><span class="ms" style="font-size:20px;color:#6B6458">schedule</span><div style="flex:1;min-width:0"><div style="font:600 13px 'Figtree'">Check-in: Naked Island</div><div style="font:500 12px/1.35 'Figtree';color:#6B6458">2:40 PM</div></div><span style="font:600 12px 'IBM Plex Mono';color:#6B6458;font-variant-numeric:tabular-nums;white-space:nowrap">queued</span></div><div style="display:flex;gap:10px;align-items:center;padding:10px 0;"><span class="ms" style="font-size:20px;color:#6B6458">schedule</span><div style="flex:1;min-width:0"><div style="font:600 13px 'Figtree'">Chat: “Dito na kami sa…”</div></div><span style="font:600 12px 'IBM Plex Mono';color:#6B6458;font-variant-numeric:tabular-nums;white-space:nowrap">queued</span></div></div>
-<div style="margin:12px 20px 0;padding:10px 12px;border-radius:12px;background:#F1EADB;display:flex;gap:8px;align-items:center;font:500 12px/1.4 'Figtree';color:#4A453D"><span class="ms" style="font-size:18px;color:inherit">offline_pin</span><span>Map area, IDs, bookings and emergency numbers are saved on this phone.</span></div><div style="position:absolute;left:0;right:0;bottom:0;height:74px;background:#FFFDF8;border-top:1px solid #EAE2D2;display:flex;align-items:center;justify-content:space-around;color:#9A9182;font:600 12px 'Figtree'"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;color:#22201C"><span class="ms" style="font-size:22px;color:inherit;font-variation-settings:'FILL' 1">luggage</span>Trip</div><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span class="ms" style="font-size:22px;color:inherit">payments</span>Pera</div><div style="width:50px;height:50px;border-radius:16px;background:#C8402F;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(200,64,47,.3)"><span class="ms" style="font-size:28px;color:inherit">add</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span class="ms" style="font-size:22px;color:inherit">forum</span>Chat</div><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span class="ms" style="font-size:22px;color:inherit">map</span>Mapa</div></div></div></div><div style="font:400 13px/1.5 'Figtree';color:#3a342a;text-wrap:pretty">Offline is a normal state on Philippine islands, not an error. A quiet banner shows what’s cached and what’s waiting to sync. Expenses, check-ins and chat messages are <b>queued with a clock icon</b> and sent automatically when signal returns.</div></div><div id="0e" style="display:flex;flex-direction:column;gap:10px;width:356px;scroll-margin-top:16px"><div style="display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.55)"><a href="#0e" style="font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none">0e</a>All settled · the payoff state</div><div style="width:356px;height:740px;background:#111;border-radius:46px;padding:8px;box-sizing:border-box"><div style="width:100%;height:100%;border-radius:38px;overflow:hidden;background:#267A4C;display:flex;flex-direction:column;color:#fff;position:relative;font-family:'Figtree'"><div style="display:flex;justify-content:space-between;padding:12px 24px 0;font:600 12px 'Figtree'"><span>9:41</span><span>●●● 5G</span></div>
-<div style="padding:70px 28px 0;display:flex;flex-direction:column;gap:14px"><div style="width:72px;height:72px;border-radius:50%;background:#F2B21B;color:#22201C;display:flex;align-items:center;justify-content:center;border:2px solid #22201C"><span class="ms" style="font-size:40px;color:inherit">done_all</span></div><div style="font:800 54px/0.88 'Bricolage Grotesque';letter-spacing:-.04em">BAYAD<br>NA LAHAT!</div><div style="font:500 15px/1.5 'Figtree';max-width:270px">Siargao Summer ’27 is fully settled. 7 transfers, all verified. Walang utang, walang tampo.</div></div>
-<div style="margin:24px 28px 0;background:rgba(255,255,255,.14);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font:500 13px 'Figtree'"><div style="display:flex;justify-content:space-between"><span>Total trip</span><span style="font:600 13px 'IBM Plex Mono';color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap">₱48,920</span></div><div style="display:flex;justify-content:space-between"><span>Your share</span><span style="font:600 13px 'IBM Plex Mono';color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap">₱6,210</span></div><div style="display:flex;justify-content:space-between"><span>Days to settle</span><span style="font:600 13px 'IBM Plex Mono';color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap">4</span></div></div><div style="position:absolute;left:0;right:0;bottom:0;padding:12px 20px 22px;background:linear-gradient(transparent,#FBF7EE 22%);display:flex;flex-direction:column;gap:8px"><div style="display:flex;align-items:center;justify-content:center;gap:8px;font:700 15px 'Figtree';padding:15px 0;border-radius:14px;background:#22201C;color:#FBF7EE">Open the recap</div><div style="text-align:center;font:600 12px 'Figtree';color:#fff">Share “Bayad na lahat!” to the GC</div></div></div></div><div style="font:400 13px/1.5 'Figtree';color:#3a342a;text-wrap:pretty">Settling is the hardest part socially, so it gets a <b>real celebration</b>: green screen, a clear "walang utang" statement, and a direct path to the recap. Green appears full-screen only here, so it reads as finished.</div></div><div id="0f" style="display:flex;flex-direction:column;gap:10px;width:356px;scroll-margin-top:16px"><div style="display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.55)"><a href="#0f" style="font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none">0f</a>Push notifications · Gala’s voice</div><div style="width:356px;height:740px;background:#111;border-radius:46px;padding:8px;box-sizing:border-box"><div style="width:100%;height:100%;border-radius:38px;overflow:hidden;background:#2B3A4A;display:flex;flex-direction:column;color:#fff;position:relative;font-family:'Figtree'"><div style="display:flex;justify-content:space-between;padding:12px 24px 0;font:600 12px 'Figtree'"><span>9:41</span><span>●●● 5G</span></div>
-<div style="padding:30px 0 0;text-align:center"><div style="font:300 72px/1 'Figtree'">7:12</div><div style="font:500 15px 'Figtree';opacity:.8">Friday, March 12</div></div>
-<div style="margin:40px 14px 0;display:flex;flex-direction:column;gap:8px">
-<div style="background:rgba(255,253,248,.9);border-radius:18px;padding:12px;display:flex;gap:10px;color:#22201C"><div style="width:34px;height:34px;border-radius:9px;background:#F2B21B;display:flex;align-items:center;justify-content:center;flex:none;font:800 13px 'Bricolage Grotesque'">G!</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between"><span style="font:700 12px 'Figtree'">Gala · Siargao ’27</span><span style="font:500 12px 'Figtree';color:#6B6458">now</span></div><div style="font:500 12px/1.4 'Figtree';color:#4A453D">Hi Migs! 2nd ambagan (₱1,500 to Bea) is due Mon. Tap to pay or snooze to Friday.</div></div></div>
-<div style="display:flex;gap:8px;padding:0 4px"><span style="font:700 12px 'Figtree';padding:8px 12px;border-radius:10px;white-space:nowrap;background:#22201C;color:#FBF7EE;flex:1;text-align:center;background:rgba(255,253,248,.9);color:#22201C">Pay now</span><span style="font:700 12px 'Figtree';padding:8px 12px;border-radius:10px;white-space:nowrap;background:#22201C;color:#FBF7EE;flex:1;text-align:center;background:rgba(255,253,248,.25);color:#fff">Remind me Fri</span></div>
-<div style="background:rgba(255,253,248,.9);border-radius:18px;padding:12px;display:flex;gap:10px;color:#22201C"><div style="width:34px;height:34px;border-radius:9px;background:#F2B21B;display:flex;align-items:center;justify-content:center;flex:none;font:800 13px 'Bricolage Grotesque'">G!</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between"><span style="font:700 12px 'Figtree'">Gala · Siargao ’27</span><span style="font:500 12px 'Figtree';color:#6B6458">6:58</span></div><div style="font:500 12px/1.4 'Figtree';color:#4A453D">Poll closes in 2h: Dinner Day 2. 2 votes missing, isa ka doon 😉</div></div></div>
-<div style="background:rgba(255,253,248,.9);border-radius:18px;padding:12px;display:flex;gap:10px;color:#22201C"><div style="width:34px;height:34px;border-radius:9px;background:#2E8B57;display:flex;align-items:center;justify-content:center;flex:none;font:800 13px 'Bricolage Grotesque'">G!</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between"><span style="font:700 12px 'Figtree'">Gala · Office Tropa</span><span style="font:500 12px 'Figtree';color:#6B6458">Yesterday</span></div><div style="font:500 12px/1.4 'Figtree';color:#4A453D">Joanna marked ₱450 as paid. Check your GCash, then tap Got it.</div></div></div>
-<div style="background:rgba(255,253,248,.9);border-radius:18px;padding:12px;display:flex;gap:10px;color:#22201C"><div style="width:34px;height:34px;border-radius:9px;background:#E7B8A8;display:flex;align-items:center;justify-content:center;flex:none;font:800 13px 'Bricolage Grotesque'">G!</div><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between"><span style="font:700 12px 'Figtree'">Gala · Siargao ’27</span><span style="font:500 12px 'Figtree';color:#6B6458">Yesterday</span></div><div style="font:500 12px/1.4 'Figtree';color:#4A453D">23 days to go! Pia added the OOTD themes 👕</div></div></div>
-</div></div></div><div style="font:400 13px/1.5 'Figtree';color:#3a342a;text-wrap:pretty">Notifications are written so <b>Gala is the one asking</b>, never "Bea says pay up". Each one names the amount and the action, and payment pushes offer a <b>Pay</b> or <b>Remind me Friday</b> action. Celebrations get pushes too, not just debts.</div></div><div id="0g" style="display:flex;flex-direction:column;gap:10px;width:356px;scroll-margin-top:16px"><div style="display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.55)"><a href="#0g" style="font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none">0g</a>Guest → account · keep your history</div><div style="width:356px;height:740px;background:#111;border-radius:46px;padding:8px;box-sizing:border-box"><div style="width:100%;height:100%;border-radius:38px;overflow:hidden;background:#FBF7EE;display:flex;flex-direction:column;color:#22201C;position:relative;font-family:'Figtree'"><div style="display:flex;justify-content:space-between;padding:12px 24px 0;font:600 12px 'Figtree'"><span>8:15</span><span>●●● 5G</span></div>
-<div style="padding:12px 20px 0;opacity:.5"><div style="font:800 40px/0.92 'Bricolage Grotesque';letter-spacing:-.03em">SIARGAO<br>SUMMER ’27</div></div>
-<div style="position:absolute;inset:0;background:rgba(34,32,28,.45)"></div><div style="position:absolute;left:0;right:0;bottom:0;background:#FBF7EE;border-radius:22px 22px 0 0;padding:10px 0 22px;display:flex;flex-direction:column"><div style="width:36px;height:4px;border-radius:2px;background:#D8CDB6;margin:0 auto 12px"></div><div style="padding:0 20px;font:800 22px 'Bricolage Grotesque';letter-spacing:-.02em">Save your Gala history?</div><div style="padding:6px 20px 0"><span style="font:500 12px/1.4 'Figtree';color:#6B6458">You’ve paid and claimed as a guest. Make it an account and keep:</span></div>
-<div style="margin:14px 20px 0;background:#fff;border:1px solid #EAE2D2;border-radius:14px;padding:0 12px"><div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F1EADB;"><span class="ms" style="font-size:20px;color:#1F6B43">receipt_long</span><div style="flex:1;min-width:0"><div style="font:600 13px 'Figtree'">2 trips, 9 expenses</div><div style="font:500 12px/1.35 'Figtree';color:#6B6458">All your shares & claims</div></div><span class="ms" style="font-size:18px;color:#1F6B43">check</span></div><div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F1EADB;"><span class="ms" style="font-size:20px;color:#1F6B43">verified</span><div style="flex:1;min-width:0"><div style="font:600 13px 'Figtree'">Payment records</div><div style="font:500 12px/1.35 'Figtree';color:#6B6458">₱980 paid to Bea, verified</div></div><span class="ms" style="font-size:18px;color:#1F6B43">check</span></div><div style="display:flex;gap:10px;align-items:center;padding:10px 0;"><span class="ms" style="font-size:20px;color:#1F6B43">photo_library</span><div style="flex:1;min-width:0"><div style="font:600 13px 'Figtree'">Photos you uploaded</div><div style="font:500 12px/1.35 'Figtree';color:#6B6458">14 photos</div></div><span class="ms" style="font-size:18px;color:#1F6B43">check</span></div></div>
-<div style="margin:12px 20px 0;padding:10px 12px;border-radius:12px;background:#F1EADB;display:flex;gap:8px;align-items:center;font:500 12px/1.4 'Figtree';color:#4A453D"><span class="ms" style="font-size:18px;color:inherit">lock</span><span>Same name in the barkada. Nothing changes for your friends.</span></div><div style="padding:16px 20px 0;display:flex;flex-direction:column;gap:8px"><div style="text-align:center;font:700 15px 'Figtree';padding:15px 0;border-radius:14px;background:#22201C;color:#FBF7EE">Continue with Google</div><div style="text-align:center;font:600 13px 'Figtree';color:#6B6458">Stay as guest</div></div></div></div></div><div style="font:400 13px/1.5 'Figtree';color:#3a342a;text-wrap:pretty">Upgrading is offered <b>after</b> the guest has gotten something out of Gala, such as paying or claiming items, never before. The sheet shows exactly what they’ll keep, and it takes one tap with Google or FB.</div></div><div id="0h" style="display:flex;flex-direction:column;gap:10px;width:356px;scroll-margin-top:16px"><div style="display:flex;align-items:baseline;gap:8px;font:400 11px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.55)"><a href="#0h" style="font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none">0h</a>Install prompt · add Gala to home screen</div><div style="width:356px;height:740px;background:#111;border-radius:46px;padding:8px;box-sizing:border-box"><div style="width:100%;height:100%;border-radius:38px;overflow:hidden;background:#FBF7EE;display:flex;flex-direction:column;color:#22201C;position:relative;font-family:'Figtree'"><div style="display:flex;justify-content:space-between;padding:12px 24px 0;font:600 12px 'Figtree'"><span>9:50</span><span>●●● 5G</span></div>
-<div style="padding:12px 20px 0;opacity:.5"><div style="font:800 40px/0.92 'Bricolage Grotesque';letter-spacing:-.03em">SIARGAO<br>SUMMER ’27</div></div>
-<div style="position:absolute;inset:0;background:rgba(34,32,28,.45)"></div><div style="position:absolute;left:0;right:0;bottom:0;background:#FBF7EE;border-radius:22px 22px 0 0;padding:10px 0 22px;display:flex;flex-direction:column"><div style="width:36px;height:4px;border-radius:2px;background:#D8CDB6;margin:0 auto 12px"></div><div style="padding:0 20px;font:800 22px 'Bricolage Grotesque';letter-spacing:-.02em">Ilagay sa home screen?</div><div style="margin:16px 20px 0;display:flex;align-items:center;gap:14px"><div style="width:64px;height:64px;border-radius:16px;background:#F2B21B;border:2px solid #22201C;display:flex;align-items:center;justify-content:center;font:800 26px 'Bricolage Grotesque'">G!</div><div><span style="font:500 12px/1.4 'Figtree';color:#22201C">Gala · 1.2 MB · no ads</span><span style="font:500 12px/1.4 'Figtree';color:#6B6458">Works like an app, from your browser</span></div></div>
-<div style="margin:14px 20px 0;background:#fff;border:1px solid #EAE2D2;border-radius:14px;padding:0 12px"><div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F1EADB;"><span class="ms" style="font-size:20px;color:#1F6B43">cloud_off</span><div style="flex:1;min-width:0"><div style="font:600 13px 'Figtree'">Works offline</div><div style="font:500 12px/1.35 'Figtree';color:#6B6458">Itinerary, IDs, map saved</div></div></div><div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #F1EADB;"><span class="ms" style="font-size:20px;color:#1F6B43">bolt</span><div style="flex:1;min-width:0"><div style="font:600 13px 'Figtree'">Shortcuts</div><div style="font:500 12px/1.35 'Figtree';color:#6B6458">Quick expense · Today · SOS</div></div></div><div style="display:flex;gap:10px;align-items:center;padding:10px 0;"><span class="ms" style="font-size:20px;color:#1F6B43">notifications_active</span><div style="flex:1;min-width:0"><div style="font:600 13px 'Figtree'">Reminders</div><div style="font:500 12px/1.35 'Figtree';color:#6B6458">Only the ones you choose</div></div></div></div><div style="padding:16px 20px 0;display:flex;flex-direction:column;gap:8px"><div style="text-align:center;font:700 15px 'Figtree';padding:15px 0;border-radius:14px;background:#22201C;color:#FBF7EE">Install Gala</div><div style="text-align:center;font:600 13px 'Figtree';color:#6B6458">Later</div></div></div></div></div><div style="font:400 13px/1.5 'Figtree';color:#3a342a;text-wrap:pretty">On the web, Gala asks to be installed only after the <b>second visit</b> or the first expense, when it has earned the spot. The value is concrete: works offline, quick-add and SOS shortcuts, and payment reminders. On Android the same screen leads to the Play Store build.</div></div></div></section>
-</x-dc>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet data-dc-atomics>
+        <meta name="design_doc_mode" content="canvas" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,400,0..1&display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          body {
+            margin: 0;
+            background: #ece6d8;
+            font-family: 'Figtree', system-ui, sans-serif;
+            color: #22201c;
+          }
+          a {
+            color: #2a6fbf;
+          }
+          a:hover {
+            color: #174a85;
+          }
+          .ms {
+            font-family: 'Material Symbols Rounded';
+            font-weight: 400;
+            font-style: normal;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            white-space: nowrap;
+            font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+            vertical-align: middle;
+          }
+        </style>
+      </helmet>
+      <div
+        style="
+          position: sticky;
+          top: 0;
+          z-index: 5;
+          background: #22201c;
+          padding: 10px 44px;
+          display: flex;
+          gap: 6px;
+          flex-wrap: wrap;
+          align-items: center;
+        "
+        ><span
+          style="
+            font: 800 18px 'Bricolage Grotesque';
+            color: #fbf7ee;
+            margin-right: 10px;
+          "
+          >Gala<span style="color: #c8402f">!</span></span
+        ><a
+          href="./Gala%20Overview.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >Overview</a
+        ><a
+          href="./Gala%200%20-%20First%20Run.dc.html"
+          style="
+            font: 800 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            background: #f2b21b;
+            color: #22201c;
+          "
+          >0 · First Run</a
+        ><a
+          href="./Gala%201%20-%20Home%20-%20Join.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >1 · Home & Join</a
+        ><a
+          href="./Gala%202%20-%20Decide.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >2 · Decide</a
+        ><a
+          href="./Gala%203%20-%20Plan.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >3 · Plan</a
+        ><a
+          href="./Gala%204%20-%20Collect.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >4 · Collect</a
+        ><a
+          href="./Gala%205%20-%20Go.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >5 · Go</a
+        ><a
+          href="./Gala%206%20-%20Money.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >6 · Money</a
+        ><a
+          href="./Gala%207%20-%20Settle%20-%20Recap.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >7 · Settle & Recap</a
+        ><a
+          href="./Gala%208%20-%20Ako.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >8 · Ako</a
+        ><a
+          href="./Gala%209%20-%20Desktop.dc.html"
+          style="
+            font: 600 12px 'Figtree';
+            padding: 6px 10px;
+            border-radius: 99px;
+            text-decoration: none;
+            color: #d8cdb6;
+          "
+          >9 · Desktop</a
+        ></div
+      >
+      <section
+        id="s0"
+        style="
+          padding: 40px 44px;
+          border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+          scroll-margin-top: 16px;
+        "
+        ><div
+          style="
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            margin: 0 0 8px;
+          "
+          ><a
+            href="#s0"
+            style="
+              font:
+                600 10px ui-monospace,
+                Menlo,
+                monospace;
+              padding: 3px 7px;
+              background: #1a1a1a;
+              color: #fff;
+              border-radius: 4px;
+              text-decoration: none;
+            "
+            >0</a
+          ><span
+            style="
+              font: 800 28px 'Bricolage Grotesque';
+              letter-spacing: -0.02em;
+            "
+            >First run, creating & edge states</span
+          ></div
+        ><p
+          style="
+            margin: 0 0 28px;
+            max-width: 860px;
+            font: 400 14px/1.55 'Figtree';
+            color: #4a453d;
+            text-wrap: pretty;
+          "
+          >How people arrive, how a trip starts, and how Gala behaves with no
+          signal or when everything is done.</p
+        ><div
+          style="
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            align-items: flex-start;
+            max-width: 1544px;
+          "
+          ><div
+            id="0a"
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 10px;
+              width: 356px;
+              scroll-margin-top: 16px;
+            "
+            ><div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 8px;
+                font:
+                  400 11px/1.3 system-ui,
+                  sans-serif;
+                color: rgba(0, 0, 0, 0.55);
+              "
+              ><a
+                href="#0a"
+                style="
+                  font:
+                    600 10.5px ui-monospace,
+                    Menlo,
+                    monospace;
+                  padding: 3px 7px;
+                  background: rgba(0, 0, 0, 0.08);
+                  color: #1a1a1a;
+                  border-radius: 5px;
+                  text-decoration: none;
+                "
+                >0a</a
+              >Welcome · sign in</div
+            ><div
+              style="
+                width: 356px;
+                height: 740px;
+                background: #111;
+                border-radius: 46px;
+                padding: 8px;
+                box-sizing: border-box;
+              "
+              ><div
+                style="
+                  width: 100%;
+                  height: 100%;
+                  border-radius: 38px;
+                  overflow: hidden;
+                  background: #f2b21b;
+                  display: flex;
+                  flex-direction: column;
+                  color: #22201c;
+                  position: relative;
+                  font-family: 'Figtree';
+                "
+                ><div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    padding: 12px 24px 0;
+                    font: 600 12px 'Figtree';
+                  "
+                  ><span>9:41</span><span>●●● 5G</span></div
+                >
+                <div
+                  style="
+                    padding: 60px 28px 0;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 18px;
+                  "
+                  ><div
+                    style="
+                      font: 800 110px/0.8 'Bricolage Grotesque';
+                      letter-spacing: -0.05em;
+                    "
+                    >Gala<span style="color: #c8402f">!</span></div
+                  ><div
+                    style="
+                      font: 700 26px/1.15 'Bricolage Grotesque';
+                      letter-spacing: -0.02em;
+                      max-width: 260px;
+                    "
+                    >Plan the trip. Split the gastos. Stay friends.</div
+                  ><div style="font: 500 14px/1.5 'Figtree'; max-width: 270px"
+                    >Para sa barkada: from “G ka ba?” to “bayad na lahat.”</div
+                  ></div
+                >
+                <div
+                  style="
+                    margin: 30px 28px 0;
+                    display: flex;
+                    gap: 8px;
+                    flex-wrap: wrap;
+                  "
+                  ><span
+                    style="
+                      font: 700 12px 'Figtree';
+                      padding: 6px 10px;
+                      border-radius: 99px;
+                      border: 1.5px solid #22201c;
+                    "
+                    >No ads</span
+                  ><span
+                    style="
+                      font: 700 12px 'Figtree';
+                      padding: 6px 10px;
+                      border-radius: 99px;
+                      border: 1.5px solid #22201c;
+                    "
+                    >Free</span
+                  ><span
+                    style="
+                      font: 700 12px 'Figtree';
+                      padding: 6px 10px;
+                      border-radius: 99px;
+                      border: 1.5px solid #22201c;
+                    "
+                    >Peso first</span
+                  ></div
+                ><div
+                  style="
+                    position: absolute;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    padding: 12px 20px 22px;
+                    background: linear-gradient(transparent, #fbf7ee 22%);
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                  "
+                  ><div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      gap: 8px;
+                      font: 700 15px 'Figtree';
+                      padding: 15px 0;
+                      border-radius: 14px;
+                      background: #22201c;
+                      color: #fbf7ee;
+                    "
+                    ><span class="ms" style="font-size: 20px; color: inherit"
+                      >login</span
+                    >Continue with Google</div
+                  ><div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      gap: 8px;
+                      font: 700 15px 'Figtree';
+                      padding: 15px 0;
+                      border-radius: 14px;
+                      background: #fff;
+                      border: 1px solid #d8cdb6;
+                    "
+                    >Continue with Facebook</div
+                  ><div style="text-align: center; font: 600 12px 'Figtree'"
+                    >English · <b>Taglish</b> · Filipino</div
+                  ></div
+                ></div
+              ></div
+            ><div
+              style="
+                font: 400 13px/1.5 'Figtree';
+                color: #3a342a;
+                text-wrap: pretty;
+              "
+              >The first screen carries the brand at full volume, then gets out
+              of the way. <b>Google or Facebook</b> sign-in only, with no new
+              passwords. Copy is Taglish by default, and the language can be
+              switched right here.</div
+            ></div
+          ><div
+            id="0b"
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 10px;
+              width: 356px;
+              scroll-margin-top: 16px;
+            "
+            ><div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 8px;
+                font:
+                  400 11px/1.3 system-ui,
+                  sans-serif;
+                color: rgba(0, 0, 0, 0.55);
+              "
+              ><a
+                href="#0b"
+                style="
+                  font:
+                    600 10.5px ui-monospace,
+                    Menlo,
+                    monospace;
+                  padding: 3px 7px;
+                  background: rgba(0, 0, 0, 0.08);
+                  color: #1a1a1a;
+                  border-radius: 5px;
+                  text-decoration: none;
+                "
+                >0b</a
+              >First run · empty home</div
+            ><div
+              style="
+                width: 356px;
+                height: 740px;
+                background: #111;
+                border-radius: 46px;
+                padding: 8px;
+                box-sizing: border-box;
+              "
+              ><div
+                style="
+                  width: 100%;
+                  height: 100%;
+                  border-radius: 38px;
+                  overflow: hidden;
+                  background: #fbf7ee;
+                  display: flex;
+                  flex-direction: column;
+                  color: #22201c;
+                  position: relative;
+                  font-family: 'Figtree';
+                "
+                ><div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    padding: 12px 24px 0;
+                    font: 600 12px 'Figtree';
+                  "
+                  ><span>9:41</span><span>●●● 5G</span></div
+                >
+                <div
+                  style="
+                    padding: 14px 20px 0;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                  "
+                  ><span
+                    style="
+                      font: 800 26px 'Bricolage Grotesque';
+                      letter-spacing: -0.03em;
+                    "
+                    >Gala<span style="color: #c8402f">!</span></span
+                  ><div
+                    style="
+                      width: 30px;
+                      height: 30px;
+                      flex: none;
+                      border-radius: 50%;
+                      background: #22201c;
+                      color: #fbf7ee;
+                      font: 700 9px 'Figtree';
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    "
+                    >MG</div
+                  ></div
+                >
+                <div
+                  style="
+                    padding: 30px 20px 0;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                  "
+                  ><div
+                    style="
+                      font: 800 34px/0.95 'Bricolage Grotesque';
+                      letter-spacing: -0.03em;
+                    "
+                    >Kumusta, Migs!<br />Saan tayo?</div
+                  ><span style="font: 500 12px/1.4 'Figtree'; color: #6b6458"
+                    >Wala ka pang trip o barkada dito.</span
+                  ></div
+                >
+                <div
+                  style="
+                    margin: 22px 20px 0;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                  "
+                >
+                  <div
+                    style="
+                      background: #f2b21b;
+                      border: 1.5px solid #22201c;
+                      border-radius: 16px;
+                      box-shadow: 3px 3px 0 #22201c;
+                      padding: 16px;
+                      display: flex;
+                      align-items: center;
+                      gap: 12px;
+                    "
+                    ><span class="ms" style="font-size: 28px; color: inherit"
+                      >add_location_alt</span
+                    ><div style="flex: 1"
+                      ><div style="font: 800 17px 'Bricolage Grotesque'"
+                        >Plan a trip</div
+                      ><span
+                        style="font: 500 12px/1.4 'Figtree'; color: #4a453d"
+                        >Start deciding where and when</span
+                      ></div
+                    ><span class="ms" style="font-size: 20px; color: inherit"
+                      >arrow_forward</span
+                    ></div
+                  >
+                  <div
+                    style="
+                      background: #fff;
+                      border: 1px solid #eae2d2;
+                      border-radius: 16px;
+                      padding: 16px;
+                      display: flex;
+                      align-items: center;
+                      gap: 12px;
+                    "
+                    ><span class="ms" style="font-size: 26px; color: #2a6fbf"
+                      >link</span
+                    ><div style="flex: 1"
+                      ><div style="font: 800 17px 'Bricolage Grotesque'"
+                        >I have an invite link</div
+                      ><span
+                        style="font: 500 12px/1.4 'Figtree'; color: #6b6458"
+                        >Paste it or scan the QR</span
+                      ></div
+                    ><span class="ms" style="font-size: 20px; color: #6b6458"
+                      >arrow_forward</span
+                    ></div
+                  >
+                  <div
+                    style="
+                      background: #fff;
+                      border: 1px solid #eae2d2;
+                      border-radius: 16px;
+                      padding: 16px;
+                      display: flex;
+                      align-items: center;
+                      gap: 12px;
+                    "
+                    ><span class="ms" style="font-size: 26px; color: #1f6b43"
+                      >call_split</span
+                    ><div style="flex: 1"
+                      ><div style="font: 800 17px 'Bricolage Grotesque'"
+                        >Quick split lang</div
+                      ><span
+                        style="font: 500 12px/1.4 'Figtree'; color: #6b6458"
+                        >Dinner, inuman, Grab, no trip needed</span
+                      ></div
+                    ><span class="ms" style="font-size: 20px; color: #6b6458"
+                      >arrow_forward</span
+                    ></div
+                  >
+                </div>
+                <div
+                  style="
+                    margin: 18px 20px 0;
+                    padding: 10px 12px;
+                    border-radius: 12px;
+                    background: #fdf0cc;
+                    display: flex;
+                    gap: 8px;
+                    align-items: center;
+                    font: 500 12px/1.4 'Figtree';
+                    color: #4a453d;
+                  "
+                  ><span class="ms" style="font-size: 18px; color: inherit"
+                    >qr_code_2</span
+                  ><span
+                    >Add your GCash or InstaPay QR so friends can pay you back.
+                    <b>Set up</b></span
+                  ></div
+                ><div
+                  style="
+                    position: absolute;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    height: 74px;
+                    background: #fffdf8;
+                    border-top: 1px solid #eae2d2;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-around;
+                    color: #9a9182;
+                    font: 600 12px 'Figtree';
+                  "
+                  ><div
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      gap: 3px;
+                      color: #22201c;
+                    "
+                    ><span
+                      class="ms"
+                      style="
+                        font-size: 22px;
+                        color: inherit;
+                        font-variation-settings: 'FILL' 1;
+                      "
+                      >home</span
+                    >Home</div
+                  ><div
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      gap: 3px;
+                    "
+                    ><span class="ms" style="font-size: 22px; color: inherit"
+                      >groups</span
+                    >Barkada</div
+                  ><div
+                    style="
+                      width: 50px;
+                      height: 50px;
+                      border-radius: 16px;
+                      background: #c8402f;
+                      color: #fff;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      box-shadow: 0 4px 10px rgba(200, 64, 47, 0.3);
+                    "
+                    ><span class="ms" style="font-size: 28px; color: inherit"
+                      >add</span
+                    ></div
+                  ><div
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      gap: 3px;
+                    "
+                    ><span class="ms" style="font-size: 22px; color: inherit"
+                      >inbox</span
+                    >Inbox</div
+                  ><div
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      gap: 3px;
+                    "
+                    ><span class="ms" style="font-size: 22px; color: inherit"
+                      >person</span
+                    >Ako</div
+                  ></div
+                ></div
+              ></div
+            ><div
+              style="
+                font: 400 13px/1.5 'Figtree';
+                color: #3a342a;
+                text-wrap: pretty;
+              "
+              >The empty state offers three real starting points instead of a
+              tour. Most people arrive with a <b>link from a friend</b>, so
+              pasting an invite comes first. A quick split gives instant value
+              without planning a whole trip.</div
+            ></div
+          ><div
+            id="0c"
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 10px;
+              width: 356px;
+              scroll-margin-top: 16px;
+            "
+            ><div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 8px;
+                font:
+                  400 11px/1.3 system-ui,
+                  sans-serif;
+                color: rgba(0, 0, 0, 0.55);
+              "
+              ><a
+                href="#0c"
+                style="
+                  font:
+                    600 10.5px ui-monospace,
+                    Menlo,
+                    monospace;
+                  padding: 3px 7px;
+                  background: rgba(0, 0, 0, 0.08);
+                  color: #1a1a1a;
+                  border-radius: 5px;
+                  text-decoration: none;
+                "
+                >0c</a
+              >Create trip · 1 screen, rest later</div
+            ><div
+              style="
+                width: 356px;
+                height: 740px;
+                background: #111;
+                border-radius: 46px;
+                padding: 8px;
+                box-sizing: border-box;
+              "
+              ><div
+                style="
+                  width: 100%;
+                  height: 100%;
+                  border-radius: 38px;
+                  overflow: hidden;
+                  background: #fbf7ee;
+                  display: flex;
+                  flex-direction: column;
+                  color: #22201c;
+                  position: relative;
+                  font-family: 'Figtree';
+                "
+                ><div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    padding: 12px 24px 0;
+                    font: 600 12px 'Figtree';
+                  "
+                  ><span>9:44</span><span>●●● 5G</span></div
+                >
+                <div
+                  style="
+                    padding: 12px 20px 0;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    gap: 10px;
+                  "
+                  ><span class="ms" style="font-size: 24px; color: inherit"
+                    >close</span
+                  ><span style="flex: 1; font: 700 15px 'Figtree'"
+                    >New trip</span
+                  ></div
+                >
+                <div
+                  style="
+                    padding: 18px 20px 0;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 16px;
+                  "
+                >
+                  <div style="display: flex; flex-direction: column; gap: 6px"
+                    ><span
+                      style="
+                        font: 700 12px 'Figtree';
+                        letter-spacing: 0.06em;
+                        text-transform: uppercase;
+                        color: #6b6458;
+                      "
+                      >Trip name</span
+                    ><div
+                      style="
+                        background: #fff;
+                        border: 1px solid #22201c;
+                        border-radius: 12px;
+                        padding: 12px 14px;
+                        font: 600 15px 'Figtree';
+                        color: #22201c;
+                      "
+                      >Siargao Summer ’27</div
+                    ></div
+                  >
+                  <div style="display: flex; flex-direction: column; gap: 6px"
+                    ><span
+                      style="
+                        font: 700 12px 'Figtree';
+                        letter-spacing: 0.06em;
+                        text-transform: uppercase;
+                        color: #6b6458;
+                      "
+                      >Barkada</span
+                    ><div style="display: flex; gap: 6px; flex-wrap: wrap"
+                      ><span
+                        style="
+                          font: 700 12px 'Figtree';
+                          padding: 7px 12px;
+                          border-radius: 99px;
+                          white-space: nowrap;
+                          background: #f2b21b;
+                          border: 1.5px solid #22201c;
+                        "
+                        >Tropa ng UP</span
+                      ><span
+                        style="
+                          font: 600 12px 'Figtree';
+                          padding: 7px 12px;
+                          border-radius: 99px;
+                          white-space: nowrap;
+                          background: #fff;
+                          border: 1px solid #d8cdb6;
+                        "
+                        >Office Tropa</span
+                      ><span
+                        style="
+                          font: 600 12px 'Figtree';
+                          padding: 7px 12px;
+                          border-radius: 99px;
+                          white-space: nowrap;
+                          background: #fff;
+                          border: 1px solid #d8cdb6;
+                        "
+                        >＋ New</span
+                      ></div
+                    ></div
+                  >
+                  <div style="display: flex; flex-direction: column; gap: 6px"
+                    ><span
+                      style="
+                        font: 700 12px 'Figtree';
+                        letter-spacing: 0.06em;
+                        text-transform: uppercase;
+                        color: #6b6458;
+                      "
+                      >Where?</span
+                    ><div style="display: flex; gap: 6px"
+                      ><span
+                        style="
+                          font: 600 12px 'Figtree';
+                          padding: 7px 12px;
+                          border-radius: 99px;
+                          white-space: nowrap;
+                          background: #fff;
+                          border: 1px solid #d8cdb6;
+                        "
+                        >I know</span
+                      ><span
+                        style="
+                          font: 700 12px 'Figtree';
+                          padding: 7px 12px;
+                          border-radius: 99px;
+                          white-space: nowrap;
+                          background: #f2b21b;
+                          border: 1.5px solid #22201c;
+                        "
+                        >Decide together</span
+                      ></div
+                    ></div
+                  >
+                  <div style="display: flex; flex-direction: column; gap: 6px"
+                    ><span
+                      style="
+                        font: 700 12px 'Figtree';
+                        letter-spacing: 0.06em;
+                        text-transform: uppercase;
+                        color: #6b6458;
+                      "
+                      >When?</span
+                    ><div style="display: flex; gap: 6px"
+                      ><span
+                        style="
+                          font: 600 12px 'Figtree';
+                          padding: 7px 12px;
+                          border-radius: 99px;
+                          white-space: nowrap;
+                          background: #fff;
+                          border: 1px solid #d8cdb6;
+                        "
+                        >Pick dates</span
+                      ><span
+                        style="
+                          font: 700 12px 'Figtree';
+                          padding: 7px 12px;
+                          border-radius: 99px;
+                          white-space: nowrap;
+                          background: #f2b21b;
+                          border: 1.5px solid #22201c;
+                        "
+                        >Poll availability</span
+                      ></div
+                    ></div
+                  >
+                  <div style="display: flex; flex-direction: column; gap: 6px"
+                    ><span
+                      style="
+                        font: 700 12px 'Figtree';
+                        letter-spacing: 0.06em;
+                        text-transform: uppercase;
+                        color: #6b6458;
+                      "
+                      >Money setup</span
+                    ><div
+                      style="
+                        margin: 0;
+                        background: #fff;
+                        border: 1px solid #eae2d2;
+                        border-radius: 14px;
+                        padding: 0 12px;
+                      "
+                      ><div
+                        style="
+                          display: flex;
+                          gap: 10px;
+                          align-items: center;
+                          padding: 10px 0;
+                          border-bottom: 1px solid #f1eadb;
+                        "
+                        ><span
+                          class="ms"
+                          style="font-size: 20px; color: #1f6b43"
+                          >savings</span
+                        ><div style="flex: 1; min-width: 0"
+                          ><div style="font: 600 13px 'Figtree'"
+                            >Collect an ambagan fund</div
+                          ><div
+                            style="
+                              font: 500 12px/1.35 'Figtree';
+                              color: #6b6458;
+                            "
+                            >Set target & dues later</div
+                          ></div
+                        ><div
+                          style="
+                            width: 38px;
+                            height: 22px;
+                            border-radius: 99px;
+                            background: #22201c;
+                            position: relative;
+                            flex: none;
+                          "
+                          ><div
+                            style="
+                              position: absolute;
+                              right: 3px;
+                              top: 3px;
+                              width: 16px;
+                              height: 16px;
+                              border-radius: 50%;
+                              background: #f2b21b;
+                            "
+                          ></div></div></div
+                      ><div
+                        style="
+                          display: flex;
+                          gap: 10px;
+                          align-items: center;
+                          padding: 10px 0;
+                        "
+                        ><span
+                          class="ms"
+                          style="font-size: 20px; color: #6b6458"
+                          >gavel</span
+                        ><div style="flex: 1; min-width: 0"
+                          ><div style="font: 600 13px 'Figtree'"
+                            >Back-out rule</div
+                          ><div
+                            style="
+                              font: 500 12px/1.35 'Figtree';
+                              color: #6b6458;
+                            "
+                            >Person covers until replaced</div
+                          ></div
+                        ><span
+                          class="ms"
+                          style="font-size: 18px; color: #8a8170"
+                          >chevron_right</span
+                        ></div
+                      ></div
+                    ></div
+                  > </div
+                ><div
+                  style="
+                    position: absolute;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    padding: 12px 20px 22px;
+                    background: linear-gradient(transparent, #fbf7ee 22%);
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                  "
+                  ><div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      gap: 8px;
+                      font: 700 15px 'Figtree';
+                      padding: 15px 0;
+                      border-radius: 14px;
+                      background: #c8402f;
+                      color: #fff;
+                    "
+                    >Create & get invite link</div
+                  ></div
+                ></div
+              ></div
+            ><div
+              style="
+                font: 400 13px/1.5 'Figtree';
+                color: #3a342a;
+                text-wrap: pretty;
+              "
+              >Creating a trip asks for <b>a name and a barkada</b>, and nothing
+              else is required. Dates and destination can stay "Decide
+              together", which opens the Decide stage with polls ready. The
+              invite link is ready the moment the trip exists.</div
+            ></div
+          ><div
+            id="0d"
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 10px;
+              width: 356px;
+              scroll-margin-top: 16px;
+            "
+            ><div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 8px;
+                font:
+                  400 11px/1.3 system-ui,
+                  sans-serif;
+                color: rgba(0, 0, 0, 0.55);
+              "
+              ><a
+                href="#0d"
+                style="
+                  font:
+                    600 10.5px ui-monospace,
+                    Menlo,
+                    monospace;
+                  padding: 3px 7px;
+                  background: rgba(0, 0, 0, 0.08);
+                  color: #1a1a1a;
+                  border-radius: 5px;
+                  text-decoration: none;
+                "
+                >0d</a
+              >Offline · Today on an island</div
+            ><div
+              style="
+                width: 356px;
+                height: 740px;
+                background: #111;
+                border-radius: 46px;
+                padding: 8px;
+                box-sizing: border-box;
+              "
+              ><div
+                style="
+                  width: 100%;
+                  height: 100%;
+                  border-radius: 38px;
+                  overflow: hidden;
+                  background: #fbf7ee;
+                  display: flex;
+                  flex-direction: column;
+                  color: #22201c;
+                  position: relative;
+                  font-family: 'Figtree';
+                "
+                ><div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    padding: 12px 24px 0;
+                    font: 600 12px 'Figtree';
+                  "
+                  ><span>2:47</span><span>✕ No signal</span></div
+                >
+                <div
+                  style="
+                    margin: 10px 16px 0;
+                    padding: 8px 12px;
+                    border-radius: 10px;
+                    background: #22201c;
+                    color: #fbf7ee;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    font: 600 12px 'Figtree';
+                  "
+                  ><span class="ms" style="font-size: 18px; color: #f2b21b"
+                    >cloud_off</span
+                  ><span style="flex: 1">Offline · last synced 1:15 PM</span
+                  ><span style="color: #f2b21b">3 waiting</span></div
+                >
+                <div
+                  style="
+                    padding: 12px 20px 0;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                  "
+                  ><span
+                    style="
+                      font: 700 12px 'Figtree';
+                      letter-spacing: 0.06em;
+                      text-transform: uppercase;
+                      color: #6b6458;
+                    "
+                    >Day 2 · Sat Apr 3</span
+                  ><span style="font: 500 12px/1.4 'Figtree'; color: #6b6458"
+                    >saved plan</span
+                  ></div
+                >
+                <div style="padding: 6px 20px 0"
+                  ><div
+                    style="
+                      font: 800 38px/0.92 'Bricolage Grotesque';
+                      letter-spacing: -0.03em;
+                    "
+                    >NAKED<br />ISLAND</div
+                  ><div
+                    style="
+                      margin-top: 6px;
+                      font: 500 13px 'Figtree';
+                      color: #6b6458;
+                    "
+                    >3:00 PM · then Kermit 7:00</div
+                  ></div
+                >
+                <div
+                  style="
+                    margin: 14px 20px 0;
+                    background: #fff;
+                    border: 1.5px solid #22201c;
+                    border-radius: 16px;
+                    box-shadow: 3px 3px 0 #f2b21b;
+                    padding: 14px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                  "
+                  ><div
+                    style="
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                    "
+                    ><div
+                      ><span
+                        style="
+                          font: 700 12px 'Figtree';
+                          letter-spacing: 0.06em;
+                          text-transform: uppercase;
+                          color: #c8402f;
+                        "
+                        >Last bangka back</span
+                      ><div
+                        ><span
+                          style="
+                            font: 700 28px 'Bricolage Grotesque';
+                            color: #22201c;
+                            font-variant-numeric: tabular-nums;
+                            letter-spacing: -0.02em;
+                          "
+                          >5:30 PM</span
+                        ></div
+                      ></div
+                    ><span style="font: 500 12px/1.4 'Figtree'; color: #4a453d"
+                      >from cached schedule</span
+                    ></div
+                  ></div
+                >
+                <div
+                  style="
+                    padding: 16px 20px 8px;
+                    font: 700 12px 'Figtree';
+                    letter-spacing: 0.06em;
+                    text-transform: uppercase;
+                    color: #6b6458;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: baseline;
+                  "
+                  ><span>Waiting to send</span></div
+                >
+                <div
+                  style="
+                    margin: 0 20px;
+                    background: #fff;
+                    border: 1px solid #eae2d2;
+                    border-radius: 14px;
+                    padding: 0 12px;
+                  "
+                  ><div
+                    style="
+                      display: flex;
+                      gap: 10px;
+                      align-items: center;
+                      padding: 10px 0;
+                      border-bottom: 1px solid #f1eadb;
+                    "
+                    ><span class="ms" style="font-size: 20px; color: #6b6458"
+                      >schedule</span
+                    ><div style="flex: 1; min-width: 0"
+                      ><div style="font: 600 13px 'Figtree'"
+                        >Expense: Buko ×8</div
+                      ><div
+                        style="font: 500 12px/1.35 'Figtree'; color: #6b6458"
+                        >₱400 · you paid · split equal</div
+                      ></div
+                    ><span
+                      style="
+                        font: 600 12px 'IBM Plex Mono';
+                        color: #6b6458;
+                        font-variant-numeric: tabular-nums;
+                        white-space: nowrap;
+                      "
+                      >queued</span
+                    ></div
+                  ><div
+                    style="
+                      display: flex;
+                      gap: 10px;
+                      align-items: center;
+                      padding: 10px 0;
+                      border-bottom: 1px solid #f1eadb;
+                    "
+                    ><span class="ms" style="font-size: 20px; color: #6b6458"
+                      >schedule</span
+                    ><div style="flex: 1; min-width: 0"
+                      ><div style="font: 600 13px 'Figtree'"
+                        >Check-in: Naked Island</div
+                      ><div
+                        style="font: 500 12px/1.35 'Figtree'; color: #6b6458"
+                        >2:40 PM</div
+                      ></div
+                    ><span
+                      style="
+                        font: 600 12px 'IBM Plex Mono';
+                        color: #6b6458;
+                        font-variant-numeric: tabular-nums;
+                        white-space: nowrap;
+                      "
+                      >queued</span
+                    ></div
+                  ><div
+                    style="
+                      display: flex;
+                      gap: 10px;
+                      align-items: center;
+                      padding: 10px 0;
+                    "
+                    ><span class="ms" style="font-size: 20px; color: #6b6458"
+                      >schedule</span
+                    ><div style="flex: 1; min-width: 0"
+                      ><div style="font: 600 13px 'Figtree'"
+                        >Chat: “Dito na kami sa…”</div
+                      ></div
+                    ><span
+                      style="
+                        font: 600 12px 'IBM Plex Mono';
+                        color: #6b6458;
+                        font-variant-numeric: tabular-nums;
+                        white-space: nowrap;
+                      "
+                      >queued</span
+                    ></div
+                  ></div
+                >
+                <div
+                  style="
+                    margin: 12px 20px 0;
+                    padding: 10px 12px;
+                    border-radius: 12px;
+                    background: #f1eadb;
+                    display: flex;
+                    gap: 8px;
+                    align-items: center;
+                    font: 500 12px/1.4 'Figtree';
+                    color: #4a453d;
+                  "
+                  ><span class="ms" style="font-size: 18px; color: inherit"
+                    >offline_pin</span
+                  ><span
+                    >Map area, IDs, bookings and emergency numbers are saved on
+                    this phone.</span
+                  ></div
+                ><div
+                  style="
+                    position: absolute;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    height: 74px;
+                    background: #fffdf8;
+                    border-top: 1px solid #eae2d2;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-around;
+                    color: #9a9182;
+                    font: 600 12px 'Figtree';
+                  "
+                  ><div
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      gap: 3px;
+                      color: #22201c;
+                    "
+                    ><span
+                      class="ms"
+                      style="
+                        font-size: 22px;
+                        color: inherit;
+                        font-variation-settings: 'FILL' 1;
+                      "
+                      >luggage</span
+                    >Trip</div
+                  ><div
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      gap: 3px;
+                    "
+                    ><span class="ms" style="font-size: 22px; color: inherit"
+                      >payments</span
+                    >Pera</div
+                  ><div
+                    style="
+                      width: 50px;
+                      height: 50px;
+                      border-radius: 16px;
+                      background: #c8402f;
+                      color: #fff;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      box-shadow: 0 4px 10px rgba(200, 64, 47, 0.3);
+                    "
+                    ><span class="ms" style="font-size: 28px; color: inherit"
+                      >add</span
+                    ></div
+                  ><div
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      gap: 3px;
+                    "
+                    ><span class="ms" style="font-size: 22px; color: inherit"
+                      >forum</span
+                    >Chat</div
+                  ><div
+                    style="
+                      display: flex;
+                      flex-direction: column;
+                      align-items: center;
+                      gap: 3px;
+                    "
+                    ><span class="ms" style="font-size: 22px; color: inherit"
+                      >map</span
+                    >Mapa</div
+                  ></div
+                ></div
+              ></div
+            ><div
+              style="
+                font: 400 13px/1.5 'Figtree';
+                color: #3a342a;
+                text-wrap: pretty;
+              "
+              >Offline is a normal state on Philippine islands, not an error. A
+              quiet banner shows what’s cached and what’s waiting to sync.
+              Expenses, check-ins and chat messages are
+              <b>queued with a clock icon</b> and sent automatically when signal
+              returns.</div
+            ></div
+          ><div
+            id="0e"
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 10px;
+              width: 356px;
+              scroll-margin-top: 16px;
+            "
+            ><div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 8px;
+                font:
+                  400 11px/1.3 system-ui,
+                  sans-serif;
+                color: rgba(0, 0, 0, 0.55);
+              "
+              ><a
+                href="#0e"
+                style="
+                  font:
+                    600 10.5px ui-monospace,
+                    Menlo,
+                    monospace;
+                  padding: 3px 7px;
+                  background: rgba(0, 0, 0, 0.08);
+                  color: #1a1a1a;
+                  border-radius: 5px;
+                  text-decoration: none;
+                "
+                >0e</a
+              >All settled · the payoff state</div
+            ><div
+              style="
+                width: 356px;
+                height: 740px;
+                background: #111;
+                border-radius: 46px;
+                padding: 8px;
+                box-sizing: border-box;
+              "
+              ><div
+                style="
+                  width: 100%;
+                  height: 100%;
+                  border-radius: 38px;
+                  overflow: hidden;
+                  background: #267a4c;
+                  display: flex;
+                  flex-direction: column;
+                  color: #fff;
+                  position: relative;
+                  font-family: 'Figtree';
+                "
+                ><div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    padding: 12px 24px 0;
+                    font: 600 12px 'Figtree';
+                  "
+                  ><span>9:41</span><span>●●● 5G</span></div
+                >
+                <div
+                  style="
+                    padding: 70px 28px 0;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 14px;
+                  "
+                  ><div
+                    style="
+                      width: 72px;
+                      height: 72px;
+                      border-radius: 50%;
+                      background: #f2b21b;
+                      color: #22201c;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      border: 2px solid #22201c;
+                    "
+                    ><span class="ms" style="font-size: 40px; color: inherit"
+                      >done_all</span
+                    ></div
+                  ><div
+                    style="
+                      font: 800 54px/0.88 'Bricolage Grotesque';
+                      letter-spacing: -0.04em;
+                    "
+                    >BAYAD<br />NA LAHAT!</div
+                  ><div style="font: 500 15px/1.5 'Figtree'; max-width: 270px"
+                    >Siargao Summer ’27 is fully settled. 7 transfers, all
+                    verified. Walang utang, walang tampo.</div
+                  ></div
+                >
+                <div
+                  style="
+                    margin: 24px 28px 0;
+                    background: rgba(255, 255, 255, 0.14);
+                    border-radius: 14px;
+                    padding: 12px 14px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 6px;
+                    font: 500 13px 'Figtree';
+                  "
+                  ><div style="display: flex; justify-content: space-between"
+                    ><span>Total trip</span
+                    ><span
+                      style="
+                        font: 600 13px 'IBM Plex Mono';
+                        color: #fff;
+                        font-variant-numeric: tabular-nums;
+                        white-space: nowrap;
+                      "
+                      >₱48,920</span
+                    ></div
+                  ><div style="display: flex; justify-content: space-between"
+                    ><span>Your share</span
+                    ><span
+                      style="
+                        font: 600 13px 'IBM Plex Mono';
+                        color: #fff;
+                        font-variant-numeric: tabular-nums;
+                        white-space: nowrap;
+                      "
+                      >₱6,210</span
+                    ></div
+                  ><div style="display: flex; justify-content: space-between"
+                    ><span>Days to settle</span
+                    ><span
+                      style="
+                        font: 600 13px 'IBM Plex Mono';
+                        color: #fff;
+                        font-variant-numeric: tabular-nums;
+                        white-space: nowrap;
+                      "
+                      >4</span
+                    ></div
+                  ></div
+                ><div
+                  style="
+                    position: absolute;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    padding: 12px 20px 22px;
+                    background: linear-gradient(transparent, #fbf7ee 22%);
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                  "
+                  ><div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                      gap: 8px;
+                      font: 700 15px 'Figtree';
+                      padding: 15px 0;
+                      border-radius: 14px;
+                      background: #22201c;
+                      color: #fbf7ee;
+                    "
+                    >Open the recap</div
+                  ><div
+                    style="
+                      text-align: center;
+                      font: 600 12px 'Figtree';
+                      color: #fff;
+                    "
+                    >Share “Bayad na lahat!” to the GC</div
+                  ></div
+                ></div
+              ></div
+            ><div
+              style="
+                font: 400 13px/1.5 'Figtree';
+                color: #3a342a;
+                text-wrap: pretty;
+              "
+              >Settling is the hardest part socially, so it gets a
+              <b>real celebration</b>: green screen, a clear "walang utang"
+              statement, and a direct path to the recap. Green appears
+              full-screen only here, so it reads as finished.</div
+            ></div
+          ><div
+            id="0f"
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 10px;
+              width: 356px;
+              scroll-margin-top: 16px;
+            "
+            ><div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 8px;
+                font:
+                  400 11px/1.3 system-ui,
+                  sans-serif;
+                color: rgba(0, 0, 0, 0.55);
+              "
+              ><a
+                href="#0f"
+                style="
+                  font:
+                    600 10.5px ui-monospace,
+                    Menlo,
+                    monospace;
+                  padding: 3px 7px;
+                  background: rgba(0, 0, 0, 0.08);
+                  color: #1a1a1a;
+                  border-radius: 5px;
+                  text-decoration: none;
+                "
+                >0f</a
+              >Push notifications · Gala’s voice</div
+            ><div
+              style="
+                width: 356px;
+                height: 740px;
+                background: #111;
+                border-radius: 46px;
+                padding: 8px;
+                box-sizing: border-box;
+              "
+              ><div
+                style="
+                  width: 100%;
+                  height: 100%;
+                  border-radius: 38px;
+                  overflow: hidden;
+                  background: #2b3a4a;
+                  display: flex;
+                  flex-direction: column;
+                  color: #fff;
+                  position: relative;
+                  font-family: 'Figtree';
+                "
+                ><div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    padding: 12px 24px 0;
+                    font: 600 12px 'Figtree';
+                  "
+                  ><span>9:41</span><span>●●● 5G</span></div
+                >
+                <div style="padding: 30px 0 0; text-align: center"
+                  ><div style="font: 300 72px/1 'Figtree'">7:12</div
+                  ><div style="font: 500 15px 'Figtree'; opacity: 0.8"
+                    >Friday, March 12</div
+                  ></div
+                >
+                <div
+                  style="
+                    margin: 40px 14px 0;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 8px;
+                  "
+                >
+                  <div
+                    style="
+                      background: rgba(255, 253, 248, 0.9);
+                      border-radius: 18px;
+                      padding: 12px;
+                      display: flex;
+                      gap: 10px;
+                      color: #22201c;
+                    "
+                    ><div
+                      style="
+                        width: 34px;
+                        height: 34px;
+                        border-radius: 9px;
+                        background: #f2b21b;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        flex: none;
+                        font: 800 13px 'Bricolage Grotesque';
+                      "
+                      >G!</div
+                    ><div style="flex: 1; min-width: 0"
+                      ><div
+                        style="display: flex; justify-content: space-between"
+                        ><span style="font: 700 12px 'Figtree'"
+                          >Gala · Siargao ’27</span
+                        ><span style="font: 500 12px 'Figtree'; color: #6b6458"
+                          >now</span
+                        ></div
+                      ><div style="font: 500 12px/1.4 'Figtree'; color: #4a453d"
+                        >Hi Migs! 2nd ambagan (₱1,500 to Bea) is due Mon. Tap to
+                        pay or snooze to Friday.</div
+                      ></div
+                    ></div
+                  >
+                  <div style="display: flex; gap: 8px; padding: 0 4px"
+                    ><span
+                      style="
+                        font: 700 12px 'Figtree';
+                        padding: 8px 12px;
+                        border-radius: 10px;
+                        white-space: nowrap;
+                        background: #22201c;
+                        color: #fbf7ee;
+                        flex: 1;
+                        text-align: center;
+                        background: rgba(255, 253, 248, 0.9);
+                        color: #22201c;
+                      "
+                      >Pay now</span
+                    ><span
+                      style="
+                        font: 700 12px 'Figtree';
+                        padding: 8px 12px;
+                        border-radius: 10px;
+                        white-space: nowrap;
+                        background: #22201c;
+                        color: #fbf7ee;
+                        flex: 1;
+                        text-align: center;
+                        background: rgba(255, 253, 248, 0.25);
+                        color: #fff;
+                      "
+                      >Remind me Fri</span
+                    ></div
+                  >
+                  <div
+                    style="
+                      background: rgba(255, 253, 248, 0.9);
+                      border-radius: 18px;
+                      padding: 12px;
+                      display: flex;
+                      gap: 10px;
+                      color: #22201c;
+                    "
+                    ><div
+                      style="
+                        width: 34px;
+                        height: 34px;
+                        border-radius: 9px;
+                        background: #f2b21b;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        flex: none;
+                        font: 800 13px 'Bricolage Grotesque';
+                      "
+                      >G!</div
+                    ><div style="flex: 1; min-width: 0"
+                      ><div
+                        style="display: flex; justify-content: space-between"
+                        ><span style="font: 700 12px 'Figtree'"
+                          >Gala · Siargao ’27</span
+                        ><span style="font: 500 12px 'Figtree'; color: #6b6458"
+                          >6:58</span
+                        ></div
+                      ><div style="font: 500 12px/1.4 'Figtree'; color: #4a453d"
+                        >Poll closes in 2h: Dinner Day 2. 2 votes missing, isa
+                        ka doon 😉</div
+                      ></div
+                    ></div
+                  >
+                  <div
+                    style="
+                      background: rgba(255, 253, 248, 0.9);
+                      border-radius: 18px;
+                      padding: 12px;
+                      display: flex;
+                      gap: 10px;
+                      color: #22201c;
+                    "
+                    ><div
+                      style="
+                        width: 34px;
+                        height: 34px;
+                        border-radius: 9px;
+                        background: #2e8b57;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        flex: none;
+                        font: 800 13px 'Bricolage Grotesque';
+                      "
+                      >G!</div
+                    ><div style="flex: 1; min-width: 0"
+                      ><div
+                        style="display: flex; justify-content: space-between"
+                        ><span style="font: 700 12px 'Figtree'"
+                          >Gala · Office Tropa</span
+                        ><span style="font: 500 12px 'Figtree'; color: #6b6458"
+                          >Yesterday</span
+                        ></div
+                      ><div style="font: 500 12px/1.4 'Figtree'; color: #4a453d"
+                        >Joanna marked ₱450 as paid. Check your GCash, then tap
+                        Got it.</div
+                      ></div
+                    ></div
+                  >
+                  <div
+                    style="
+                      background: rgba(255, 253, 248, 0.9);
+                      border-radius: 18px;
+                      padding: 12px;
+                      display: flex;
+                      gap: 10px;
+                      color: #22201c;
+                    "
+                    ><div
+                      style="
+                        width: 34px;
+                        height: 34px;
+                        border-radius: 9px;
+                        background: #e7b8a8;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        flex: none;
+                        font: 800 13px 'Bricolage Grotesque';
+                      "
+                      >G!</div
+                    ><div style="flex: 1; min-width: 0"
+                      ><div
+                        style="display: flex; justify-content: space-between"
+                        ><span style="font: 700 12px 'Figtree'"
+                          >Gala · Siargao ’27</span
+                        ><span style="font: 500 12px 'Figtree'; color: #6b6458"
+                          >Yesterday</span
+                        ></div
+                      ><div style="font: 500 12px/1.4 'Figtree'; color: #4a453d"
+                        >23 days to go! Pia added the OOTD themes 👕</div
+                      ></div
+                    ></div
+                  >
+                </div></div
+              ></div
+            ><div
+              style="
+                font: 400 13px/1.5 'Figtree';
+                color: #3a342a;
+                text-wrap: pretty;
+              "
+              >Notifications are written so <b>Gala is the one asking</b>, never
+              "Bea says pay up". Each one names the amount and the action, and
+              payment pushes offer a <b>Pay</b> or
+              <b>Remind me Friday</b> action. Celebrations get pushes too, not
+              just debts.</div
+            ></div
+          ><div
+            id="0g"
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 10px;
+              width: 356px;
+              scroll-margin-top: 16px;
+            "
+            ><div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 8px;
+                font:
+                  400 11px/1.3 system-ui,
+                  sans-serif;
+                color: rgba(0, 0, 0, 0.55);
+              "
+              ><a
+                href="#0g"
+                style="
+                  font:
+                    600 10.5px ui-monospace,
+                    Menlo,
+                    monospace;
+                  padding: 3px 7px;
+                  background: rgba(0, 0, 0, 0.08);
+                  color: #1a1a1a;
+                  border-radius: 5px;
+                  text-decoration: none;
+                "
+                >0g</a
+              >Guest → account · keep your history</div
+            ><div
+              style="
+                width: 356px;
+                height: 740px;
+                background: #111;
+                border-radius: 46px;
+                padding: 8px;
+                box-sizing: border-box;
+              "
+              ><div
+                style="
+                  width: 100%;
+                  height: 100%;
+                  border-radius: 38px;
+                  overflow: hidden;
+                  background: #fbf7ee;
+                  display: flex;
+                  flex-direction: column;
+                  color: #22201c;
+                  position: relative;
+                  font-family: 'Figtree';
+                "
+                ><div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    padding: 12px 24px 0;
+                    font: 600 12px 'Figtree';
+                  "
+                  ><span>8:15</span><span>●●● 5G</span></div
+                >
+                <div style="padding: 12px 20px 0; opacity: 0.5"
+                  ><div
+                    style="
+                      font: 800 40px/0.92 'Bricolage Grotesque';
+                      letter-spacing: -0.03em;
+                    "
+                    >SIARGAO<br />SUMMER ’27</div
+                  ></div
+                >
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    background: rgba(34, 32, 28, 0.45);
+                  "
+                ></div
+                ><div
+                  style="
+                    position: absolute;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: #fbf7ee;
+                    border-radius: 22px 22px 0 0;
+                    padding: 10px 0 22px;
+                    display: flex;
+                    flex-direction: column;
+                  "
+                  ><div
+                    style="
+                      width: 36px;
+                      height: 4px;
+                      border-radius: 2px;
+                      background: #d8cdb6;
+                      margin: 0 auto 12px;
+                    "
+                  ></div
+                  ><div
+                    style="
+                      padding: 0 20px;
+                      font: 800 22px 'Bricolage Grotesque';
+                      letter-spacing: -0.02em;
+                    "
+                    >Save your Gala history?</div
+                  ><div style="padding: 6px 20px 0"
+                    ><span style="font: 500 12px/1.4 'Figtree'; color: #6b6458"
+                      >You’ve paid and claimed as a guest. Make it an account
+                      and keep:</span
+                    ></div
+                  >
+                  <div
+                    style="
+                      margin: 14px 20px 0;
+                      background: #fff;
+                      border: 1px solid #eae2d2;
+                      border-radius: 14px;
+                      padding: 0 12px;
+                    "
+                    ><div
+                      style="
+                        display: flex;
+                        gap: 10px;
+                        align-items: center;
+                        padding: 10px 0;
+                        border-bottom: 1px solid #f1eadb;
+                      "
+                      ><span class="ms" style="font-size: 20px; color: #1f6b43"
+                        >receipt_long</span
+                      ><div style="flex: 1; min-width: 0"
+                        ><div style="font: 600 13px 'Figtree'"
+                          >2 trips, 9 expenses</div
+                        ><div
+                          style="font: 500 12px/1.35 'Figtree'; color: #6b6458"
+                          >All your shares & claims</div
+                        ></div
+                      ><span class="ms" style="font-size: 18px; color: #1f6b43"
+                        >check</span
+                      ></div
+                    ><div
+                      style="
+                        display: flex;
+                        gap: 10px;
+                        align-items: center;
+                        padding: 10px 0;
+                        border-bottom: 1px solid #f1eadb;
+                      "
+                      ><span class="ms" style="font-size: 20px; color: #1f6b43"
+                        >verified</span
+                      ><div style="flex: 1; min-width: 0"
+                        ><div style="font: 600 13px 'Figtree'"
+                          >Payment records</div
+                        ><div
+                          style="font: 500 12px/1.35 'Figtree'; color: #6b6458"
+                          >₱980 paid to Bea, verified</div
+                        ></div
+                      ><span class="ms" style="font-size: 18px; color: #1f6b43"
+                        >check</span
+                      ></div
+                    ><div
+                      style="
+                        display: flex;
+                        gap: 10px;
+                        align-items: center;
+                        padding: 10px 0;
+                      "
+                      ><span class="ms" style="font-size: 20px; color: #1f6b43"
+                        >photo_library</span
+                      ><div style="flex: 1; min-width: 0"
+                        ><div style="font: 600 13px 'Figtree'"
+                          >Photos you uploaded</div
+                        ><div
+                          style="font: 500 12px/1.35 'Figtree'; color: #6b6458"
+                          >14 photos</div
+                        ></div
+                      ><span class="ms" style="font-size: 18px; color: #1f6b43"
+                        >check</span
+                      ></div
+                    ></div
+                  >
+                  <div
+                    style="
+                      margin: 12px 20px 0;
+                      padding: 10px 12px;
+                      border-radius: 12px;
+                      background: #f1eadb;
+                      display: flex;
+                      gap: 8px;
+                      align-items: center;
+                      font: 500 12px/1.4 'Figtree';
+                      color: #4a453d;
+                    "
+                    ><span class="ms" style="font-size: 18px; color: inherit"
+                      >lock</span
+                    ><span
+                      >Same name in the barkada. Nothing changes for your
+                      friends.</span
+                    ></div
+                  ><div
+                    style="
+                      padding: 16px 20px 0;
+                      display: flex;
+                      flex-direction: column;
+                      gap: 8px;
+                    "
+                    ><div
+                      style="
+                        text-align: center;
+                        font: 700 15px 'Figtree';
+                        padding: 15px 0;
+                        border-radius: 14px;
+                        background: #22201c;
+                        color: #fbf7ee;
+                      "
+                      >Continue with Google</div
+                    ><div
+                      style="
+                        text-align: center;
+                        font: 600 13px 'Figtree';
+                        color: #6b6458;
+                      "
+                      >Stay as guest</div
+                    ></div
+                  ></div
+                ></div
+              ></div
+            ><div
+              style="
+                font: 400 13px/1.5 'Figtree';
+                color: #3a342a;
+                text-wrap: pretty;
+              "
+              >Upgrading is offered <b>after</b> the guest has gotten something
+              out of Gala, such as paying or claiming items, never before. The
+              sheet shows exactly what they’ll keep, and it takes one tap with
+              Google or FB.</div
+            ></div
+          ><div
+            id="0h"
+            style="
+              display: flex;
+              flex-direction: column;
+              gap: 10px;
+              width: 356px;
+              scroll-margin-top: 16px;
+            "
+            ><div
+              style="
+                display: flex;
+                align-items: baseline;
+                gap: 8px;
+                font:
+                  400 11px/1.3 system-ui,
+                  sans-serif;
+                color: rgba(0, 0, 0, 0.55);
+              "
+              ><a
+                href="#0h"
+                style="
+                  font:
+                    600 10.5px ui-monospace,
+                    Menlo,
+                    monospace;
+                  padding: 3px 7px;
+                  background: rgba(0, 0, 0, 0.08);
+                  color: #1a1a1a;
+                  border-radius: 5px;
+                  text-decoration: none;
+                "
+                >0h</a
+              >Install prompt · add Gala to home screen</div
+            ><div
+              style="
+                width: 356px;
+                height: 740px;
+                background: #111;
+                border-radius: 46px;
+                padding: 8px;
+                box-sizing: border-box;
+              "
+              ><div
+                style="
+                  width: 100%;
+                  height: 100%;
+                  border-radius: 38px;
+                  overflow: hidden;
+                  background: #fbf7ee;
+                  display: flex;
+                  flex-direction: column;
+                  color: #22201c;
+                  position: relative;
+                  font-family: 'Figtree';
+                "
+                ><div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    padding: 12px 24px 0;
+                    font: 600 12px 'Figtree';
+                  "
+                  ><span>9:50</span><span>●●● 5G</span></div
+                >
+                <div style="padding: 12px 20px 0; opacity: 0.5"
+                  ><div
+                    style="
+                      font: 800 40px/0.92 'Bricolage Grotesque';
+                      letter-spacing: -0.03em;
+                    "
+                    >SIARGAO<br />SUMMER ’27</div
+                  ></div
+                >
+                <div
+                  style="
+                    position: absolute;
+                    inset: 0;
+                    background: rgba(34, 32, 28, 0.45);
+                  "
+                ></div
+                ><div
+                  style="
+                    position: absolute;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: #fbf7ee;
+                    border-radius: 22px 22px 0 0;
+                    padding: 10px 0 22px;
+                    display: flex;
+                    flex-direction: column;
+                  "
+                  ><div
+                    style="
+                      width: 36px;
+                      height: 4px;
+                      border-radius: 2px;
+                      background: #d8cdb6;
+                      margin: 0 auto 12px;
+                    "
+                  ></div
+                  ><div
+                    style="
+                      padding: 0 20px;
+                      font: 800 22px 'Bricolage Grotesque';
+                      letter-spacing: -0.02em;
+                    "
+                    >Ilagay sa home screen?</div
+                  ><div
+                    style="
+                      margin: 16px 20px 0;
+                      display: flex;
+                      align-items: center;
+                      gap: 14px;
+                    "
+                    ><div
+                      style="
+                        width: 64px;
+                        height: 64px;
+                        border-radius: 16px;
+                        background: #f2b21b;
+                        border: 2px solid #22201c;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font: 800 26px 'Bricolage Grotesque';
+                      "
+                      >G!</div
+                    ><div
+                      ><span
+                        style="font: 500 12px/1.4 'Figtree'; color: #22201c"
+                        >Gala · 1.2 MB · no ads</span
+                      ><span
+                        style="font: 500 12px/1.4 'Figtree'; color: #6b6458"
+                        >Works like an app, from your browser</span
+                      ></div
+                    ></div
+                  >
+                  <div
+                    style="
+                      margin: 14px 20px 0;
+                      background: #fff;
+                      border: 1px solid #eae2d2;
+                      border-radius: 14px;
+                      padding: 0 12px;
+                    "
+                    ><div
+                      style="
+                        display: flex;
+                        gap: 10px;
+                        align-items: center;
+                        padding: 10px 0;
+                        border-bottom: 1px solid #f1eadb;
+                      "
+                      ><span class="ms" style="font-size: 20px; color: #1f6b43"
+                        >cloud_off</span
+                      ><div style="flex: 1; min-width: 0"
+                        ><div style="font: 600 13px 'Figtree'"
+                          >Works offline</div
+                        ><div
+                          style="font: 500 12px/1.35 'Figtree'; color: #6b6458"
+                          >Itinerary, IDs, map saved</div
+                        ></div
+                      ></div
+                    ><div
+                      style="
+                        display: flex;
+                        gap: 10px;
+                        align-items: center;
+                        padding: 10px 0;
+                        border-bottom: 1px solid #f1eadb;
+                      "
+                      ><span class="ms" style="font-size: 20px; color: #1f6b43"
+                        >bolt</span
+                      ><div style="flex: 1; min-width: 0"
+                        ><div style="font: 600 13px 'Figtree'">Shortcuts</div
+                        ><div
+                          style="font: 500 12px/1.35 'Figtree'; color: #6b6458"
+                          >Quick expense · Today · SOS</div
+                        ></div
+                      ></div
+                    ><div
+                      style="
+                        display: flex;
+                        gap: 10px;
+                        align-items: center;
+                        padding: 10px 0;
+                      "
+                      ><span class="ms" style="font-size: 20px; color: #1f6b43"
+                        >notifications_active</span
+                      ><div style="flex: 1; min-width: 0"
+                        ><div style="font: 600 13px 'Figtree'">Reminders</div
+                        ><div
+                          style="font: 500 12px/1.35 'Figtree'; color: #6b6458"
+                          >Only the ones you choose</div
+                        ></div
+                      ></div
+                    ></div
+                  ><div
+                    style="
+                      padding: 16px 20px 0;
+                      display: flex;
+                      flex-direction: column;
+                      gap: 8px;
+                    "
+                    ><div
+                      style="
+                        text-align: center;
+                        font: 700 15px 'Figtree';
+                        padding: 15px 0;
+                        border-radius: 14px;
+                        background: #22201c;
+                        color: #fbf7ee;
+                      "
+                      >Install Gala</div
+                    ><div
+                      style="
+                        text-align: center;
+                        font: 600 13px 'Figtree';
+                        color: #6b6458;
+                      "
+                      >Later</div
+                    ></div
+                  ></div
+                ></div
+              ></div
+            ><div
+              style="
+                font: 400 13px/1.5 'Figtree';
+                color: #3a342a;
+                text-wrap: pretty;
+              "
+              >On the web, Gala asks to be installed only after the
+              <b>second visit</b> or the first expense, when it has earned the
+              spot. The value is concrete: works offline, quick-add and SOS
+              shortcuts, and payment reminders. On Android the same screen leads
+              to the Play Store build.</div
+            ></div
+          ></div
+        ></section
+      >
+    </x-dc>
+  </body>
 </html>

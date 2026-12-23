@@ -13,24 +13,24 @@ export default [
     name: 'App shell (first paint)',
     path: 'dist/spa/assets/index-*.js',
     limit: '180 KB',
-    gzip: true,
+    gzip: true
   },
   {
     name: 'App shell CSS',
     path: 'dist/spa/assets/index-*.css',
     limit: '45 KB',
-    gzip: true,
+    gzip: true
   },
   {
     name: 'Trip-page route (dynamic)',
     path: 'dist/spa/assets/TripPage-*.js',
     limit: '80 KB',
-    gzip: true,
+    gzip: true
   },
   {
     name: 'Pera-page route (dynamic)',
     path: 'dist/spa/assets/PeraPage-*.js',
     limit: '90 KB',
-    gzip: true,
-  },
+    gzip: true
+  }
 ]

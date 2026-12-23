@@ -69,18 +69,20 @@ describe('splitMixedBill — voucher wiring', () => {
       voucherTargetId: 'a',
       roundingRule: 'none',
       roundingAbsorberId: 'a',
-      lines: [{
-        id: 'l1',
-        description: 'Dinner',
-        amountCentavos: 30000, // ₱300 split equally → ₱100 each
-        mode: 'equal',
-        participants: ['a', 'b', 'c'],
-        skipOverflow: 'spread',
-      }],
+      lines: [
+        {
+          id: 'l1',
+          description: 'Dinner',
+          amountCentavos: 30000, // ₱300 split equally → ₱100 each
+          mode: 'equal',
+          participants: ['a', 'b', 'c'],
+          skipOverflow: 'spread'
+        }
+      ]
     }
 
     const result = splitMixedBill(bill)
-    const byId = Object.fromEntries(result.map((p) => [p.profileId, p]))
+    const byId = Object.fromEntries(result.map(p => [p.profileId, p]))
     // a gets 10000 - 10000 voucher = 0 share; others untouched at 10000
     expect(byId['a']!.shareCentavos).toBe(0)
     expect(byId['b']!.shareCentavos).toBe(10000)
@@ -94,14 +96,16 @@ describe('splitMixedBill — voucher wiring', () => {
       voucherCentavos: 4000,
       roundingRule: 'none',
       roundingAbsorberId: 'a',
-      lines: [{
-        id: 'l1',
-        description: 'Food',
-        amountCentavos: 20000,
-        mode: 'equal',
-        participants: ['a', 'b'],
-        skipOverflow: 'spread',
-      }],
+      lines: [
+        {
+          id: 'l1',
+          description: 'Food',
+          amountCentavos: 20000,
+          mode: 'equal',
+          participants: ['a', 'b'],
+          skipOverflow: 'spread'
+        }
+      ]
     }
 
     const result = splitMixedBill(bill)
@@ -115,14 +119,16 @@ describe('splitMixedBill — voucher wiring', () => {
       allParticipants: ['a', 'b'],
       roundingRule: 'none',
       roundingAbsorberId: 'a',
-      lines: [{
-        id: 'l1',
-        description: 'Food',
-        amountCentavos: 20000,
-        mode: 'equal',
-        participants: ['a', 'b'],
-        skipOverflow: 'spread',
-      }],
+      lines: [
+        {
+          id: 'l1',
+          description: 'Food',
+          amountCentavos: 20000,
+          mode: 'equal',
+          participants: ['a', 'b'],
+          skipOverflow: 'spread'
+        }
+      ]
     }
 
     const result = splitMixedBill(bill)
@@ -141,18 +147,20 @@ describe('splitMixedBill — senior/PWD wiring', () => {
       seniorPWDIds: ['b'],
       roundingRule: 'none',
       roundingAbsorberId: 'a',
-      lines: [{
-        id: 'l1',
-        description: 'Food',
-        amountCentavos: 30000, // ₱100 each
-        mode: 'equal',
-        participants: ['a', 'b', 'c'],
-        skipOverflow: 'spread',
-      }],
+      lines: [
+        {
+          id: 'l1',
+          description: 'Food',
+          amountCentavos: 30000, // ₱100 each
+          mode: 'equal',
+          participants: ['a', 'b', 'c'],
+          skipOverflow: 'spread'
+        }
+      ]
     }
 
     const result = splitMixedBill(bill)
-    const byId = Object.fromEntries(result.map((p) => [p.profileId, p]))
+    const byId = Object.fromEntries(result.map(p => [p.profileId, p]))
     expect(byId['a']!.shareCentavos).toBe(10000)
     expect(byId['b']!.shareCentavos).toBe(8000) // 10000 - 20%
     expect(byId['c']!.shareCentavos).toBe(10000)
@@ -165,19 +173,21 @@ describe('splitMixedBill — senior/PWD wiring', () => {
       seniorPWDIds: ['a'],
       roundingRule: 'none',
       roundingAbsorberId: 'a',
-      lines: [{
-        id: 'l1',
-        description: 'Food',
-        amountCentavos: 20000,
-        mode: 'equal',
-        participants: ['a', 'b'],
-        skipOverflow: 'spread',
-      }],
+      lines: [
+        {
+          id: 'l1',
+          description: 'Food',
+          amountCentavos: 20000,
+          mode: 'equal',
+          participants: ['a', 'b'],
+          skipOverflow: 'spread'
+        }
+      ]
     }
 
     const result = splitMixedBill(bill)
-    const byId = Object.fromEntries(result.map((p) => [p.profileId, p]))
-    expect(byId['a']!.shareCentavos).toBe(8000)  // 10000 - 2000
+    const byId = Object.fromEntries(result.map(p => [p.profileId, p]))
+    expect(byId['a']!.shareCentavos).toBe(8000) // 10000 - 2000
     expect(byId['b']!.shareCentavos).toBe(10000) // unchanged
   })
 
@@ -188,18 +198,20 @@ describe('splitMixedBill — senior/PWD wiring', () => {
       seniorPWDIds: ['a', 'c'],
       roundingRule: 'none',
       roundingAbsorberId: 'a',
-      lines: [{
-        id: 'l1',
-        description: 'Food',
-        amountCentavos: 30000,
-        mode: 'equal',
-        participants: ['a', 'b', 'c'],
-        skipOverflow: 'spread',
-      }],
+      lines: [
+        {
+          id: 'l1',
+          description: 'Food',
+          amountCentavos: 30000,
+          mode: 'equal',
+          participants: ['a', 'b', 'c'],
+          skipOverflow: 'spread'
+        }
+      ]
     }
 
     const result = splitMixedBill(bill)
-    const byId = Object.fromEntries(result.map((p) => [p.profileId, p]))
+    const byId = Object.fromEntries(result.map(p => [p.profileId, p]))
     expect(byId['a']!.shareCentavos).toBe(8000)
     expect(byId['b']!.shareCentavos).toBe(10000)
     expect(byId['c']!.shareCentavos).toBe(8000)
@@ -218,18 +230,20 @@ describe('splitMixedBill — senior/PWD + voucher combined', () => {
       voucherTargetId: 'a',
       roundingRule: 'none',
       roundingAbsorberId: 'b',
-      lines: [{
-        id: 'l1',
-        description: 'Food',
-        amountCentavos: 20000, // ₱100 each
-        mode: 'equal',
-        participants: ['a', 'b'],
-        skipOverflow: 'spread',
-      }],
+      lines: [
+        {
+          id: 'l1',
+          description: 'Food',
+          amountCentavos: 20000, // ₱100 each
+          mode: 'equal',
+          participants: ['a', 'b'],
+          skipOverflow: 'spread'
+        }
+      ]
     }
 
     const result = splitMixedBill(bill)
-    const byId = Object.fromEntries(result.map((p) => [p.profileId, p]))
+    const byId = Object.fromEntries(result.map(p => [p.profileId, p]))
     // a: 10000 - 2000 (PWD) - 1000 (voucher) = 7000
     expect(byId['a']!.shareCentavos).toBe(7000)
     expect(byId['b']!.shareCentavos).toBe(10000)

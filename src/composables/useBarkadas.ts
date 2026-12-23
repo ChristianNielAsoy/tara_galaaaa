@@ -59,20 +59,25 @@ export function useBarkadas() {
       .eq('profile_id', authStore.user.id)
 
     loading.value = false
-    if (sbError) { error.value = sbError.message; return }
+    if (sbError) {
+      error.value = sbError.message
+      return
+    }
 
     barkadas.value = (data ?? [])
-      .map((row) => {
+      .map(row => {
         // Supabase nested select — joined `barkada` object has no static type.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const b = row.barkada as any
         if (!b) return null
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const members: BarkadaMemberPreview[] = ((b.barkada_members as any[]) ?? []).map((m: any) => ({
+        const members: BarkadaMemberPreview[] = (
+          (b.barkada_members as any[]) ?? []
+        ).map((m: any) => ({
           profile_id: m.profile_id,
           display_name: m.profiles?.display_name ?? '?',
           avatar_url: m.profiles?.avatar_url ?? null,
-          joined_at: m.joined_at,
+          joined_at: m.joined_at
         }))
         return {
           id: b.id,
@@ -80,19 +85,31 @@ export function useBarkadas() {
           created_by: b.created_by,
           created_at: b.created_at,
           member_count: members.length,
-          members,
+          members
         } as Barkada
       })
       .filter((b): b is Barkada => b !== null)
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+      .sort(
+        (a, b) =>
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      )
   }
 
-  async function createBarkada(name: string, memberIds: string[] = []): Promise<Barkada | null> {
+  async function createBarkada(
+    name: string,
+    memberIds: string[] = []
+  ): Promise<Barkada | null> {
     const authStore = useAuthStore()
-    if (!authStore.user) { error.value = 'Not signed in.'; return null }
+    if (!authStore.user) {
+      error.value = 'Not signed in.'
+      return null
+    }
 
     const trimmed = name.trim()
-    if (!trimmed) { error.value = 'Name required.'; return null }
+    if (!trimmed) {
+      error.value = 'Name required.'
+      return null
+    }
 
     const { data: barkada, error: sbError } = await supabase
       .from('barkadas')
@@ -106,12 +123,16 @@ export function useBarkadas() {
     }
 
     // Add the creator + any seeded members.
-    const memberRows = Array.from(new Set([authStore.user.id, ...memberIds])).map((pid) => ({
+    const memberRows = Array.from(
+      new Set([authStore.user.id, ...memberIds])
+    ).map(pid => ({
       barkada_id: barkada.id,
-      profile_id: pid,
+      profile_id: pid
     }))
 
-    const { error: memberErr } = await supabase.from('barkada_members').insert(memberRows)
+    const { error: memberErr } = await supabase
+      .from('barkada_members')
+      .insert(memberRows)
 
     if (memberErr) {
       // Keep the barkada row; creator can retry adding members later.
@@ -119,10 +140,13 @@ export function useBarkadas() {
     }
 
     await listBarkadas()
-    return barkadas.value.find((b) => b.id === barkada.id) ?? null
+    return barkadas.value.find(b => b.id === barkada.id) ?? null
   }
 
-  async function addMember(barkadaId: string, profileId: string): Promise<boolean> {
+  async function addMember(
+    barkadaId: string,
+    profileId: string
+  ): Promise<boolean> {
     const { error: sbError } = await supabase
       .from('barkada_members')
       .insert({ barkada_id: barkadaId, profile_id: profileId })
@@ -135,13 +159,13 @@ export function useBarkadas() {
         .eq('id', profileId)
         .single()
 
-      const barkada = barkadas.value.find((b) => b.id === barkadaId)
+      const barkada = barkadas.value.find(b => b.id === barkadaId)
       if (barkada && profile) {
         barkada.members.push({
           profile_id: profileId,
           display_name: profile.display_name,
           avatar_url: profile.avatar_url,
-          joined_at: new Date().toISOString(),
+          joined_at: new Date().toISOString()
         })
         barkada.member_count = barkada.members.length
       }
@@ -153,7 +177,10 @@ export function useBarkadas() {
   // so this function will succeed only when a user is removing themself. To let
   // the creator kick others, a future migration would need a wider policy or
   // an RPC with `SECURITY DEFINER`.
-  async function removeMember(barkadaId: string, profileId: string): Promise<boolean> {
+  async function removeMember(
+    barkadaId: string,
+    profileId: string
+  ): Promise<boolean> {
     const { error: sbError } = await supabase
       .from('barkada_members')
       .delete()
@@ -161,9 +188,11 @@ export function useBarkadas() {
       .eq('profile_id', profileId)
 
     if (!sbError) {
-      const barkada = barkadas.value.find((b) => b.id === barkadaId)
+      const barkada = barkadas.value.find(b => b.id === barkadaId)
       if (barkada) {
-        barkada.members = barkada.members.filter((m) => m.profile_id !== profileId)
+        barkada.members = barkada.members.filter(
+          m => m.profile_id !== profileId
+        )
         barkada.member_count = barkada.members.length
       }
     }
@@ -179,7 +208,10 @@ export function useBarkadas() {
       .neq('status', 'deleted')
       .order('created_at', { ascending: false })
 
-    if (sbError) { error.value = sbError.message; return }
+    if (sbError) {
+      error.value = sbError.message
+      return
+    }
     pastTrips.value = (data ?? []) as BarkadaTrip[]
   }
 
@@ -192,6 +224,6 @@ export function useBarkadas() {
     createBarkada,
     addMember,
     removeMember,
-    listPastTrips,
+    listPastTrips
   }
 }
