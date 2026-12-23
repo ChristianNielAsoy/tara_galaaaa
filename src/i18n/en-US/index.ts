@@ -595,7 +595,9 @@ export default {
     category: {
       food: 'Food',
       transit: 'Transit',
-      attractions: 'Attractions'
+      attractions: 'Attractions',
+      attraction: 'Attractions',
+      stay: 'Stay'
     },
     overpassError: 'Could not fetch nearby places.',
     overpassEmpty: 'No results in this area.',
@@ -606,6 +608,76 @@ export default {
     placeAdded: 'Place added',
     addToTrip: 'Add to trip',
     addError: 'Could not add place. Try again.',
+    attribution: '© OpenStreetMap · Protomaps',
+    showEveryone: 'Show everyone',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    seeAllPlaces: 'See all places',
+    seeAllBarkada: 'Barkada',
+    legend: {
+      open: 'Legend',
+      title: 'Map legend',
+      tripPin: 'Trip place',
+      barkada: 'Your barkada',
+      arrived: 'Arrived at stop',
+      lowBattery: 'Low battery',
+      noSignal: 'No signal'
+    },
+    explore: {
+      title: 'Nearby places',
+      empty: 'No places yet — tap a category chip to look around.',
+      count: '{n} place | {n} places',
+      barkadaStar: 'Barkada ★ {n}',
+      openNow: 'Open now',
+      closed: 'Closed now',
+      hoursUnknown: 'Hours not added yet',
+      addInfo: 'Add',
+      addInfoFor: 'Add info for {name}',
+      focusOn: 'Center on {name}'
+    },
+    barkada: {
+      title: 'Barkada',
+      empty: 'Nobody is sharing location in this trip yet.',
+      rollCall: 'Kumpleto na ba?',
+      complete: '{n} of {total} arrived',
+      nudge: 'Nudge',
+      nudged: 'Nudged {name}',
+      nudgeAria: 'Nudge {name}',
+      status: {
+        arrived: 'Arrived',
+        enroute: 'On the way',
+        noSignal: 'No signal',
+        notSharing: 'Not sharing',
+        lowBattery: 'Low battery ({pct}%)'
+      }
+    },
+    addNote: {
+      title: 'Add what you know',
+      hours: 'Opening hours',
+      hoursHint: 'Leave blank if you’re not sure — never guess.',
+      hoursIncomplete: 'Enter both open and close for every day you fill in.',
+      openAt: 'Opens — {day}',
+      closeAt: 'Closes — {day}',
+      day: {
+        mon: 'Mon',
+        tue: 'Tue',
+        wed: 'Wed',
+        thu: 'Thu',
+        fri: 'Fri',
+        sat: 'Sat',
+        sun: 'Sun'
+      },
+      price: 'Typical spend (₱)',
+      pricePlaceholder: 'e.g. 250',
+      rating: 'Barkada rating',
+      stars: '{n} stars',
+      photo: 'Photo',
+      note: 'Note for the barkada',
+      notePlaceholder: 'e.g. Ask for the back-table view',
+      save: 'Save what I know',
+      saved: 'Saved — salamat!',
+      saveError: 'Could not save. Try again.'
+    },
     sos: {
       button: 'SOS',
       title: 'Emergency',

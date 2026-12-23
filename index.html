@@ -17,7 +17,7 @@
         style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
         font-src 'self' https://fonts.gstatic.com;
         img-src 'self' data: blob: https://*.supabase.co https://*.tile.openstreetmap.org https://tile.openstreetmap.org;
-        connect-src 'self' https://*.supabase.co wss://*.supabase.co https://overpass-api.de https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://open.er-api.com<% if (ctx.dev) { %> ws://localhost:* http://localhost:*<% } %>;
+        connect-src 'self' https://*.supabase.co wss://*.supabase.co https://overpass-api.de https://cdn.jsdelivr.net https://tessdata.projectnaptha.com https://open.er-api.com https://build.protomaps.com https://*.protomaps.com https://api.heigit.org<% if (ctx.dev) { %> ws://localhost:* http://localhost:*<% } %>;
         worker-src 'self' blob:;"
     />
 

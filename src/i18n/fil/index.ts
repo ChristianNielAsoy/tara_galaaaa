@@ -603,7 +603,9 @@ export default {
     category: {
       food: 'Pagkain',
       transit: 'Byahe',
-      attractions: 'Attraction'
+      attractions: 'Attraction',
+      attraction: 'Attraction',
+      stay: 'Tulugan'
     },
     overpassError: 'Hindi makuha ang mga malapit na lugar.',
     overpassEmpty: 'Walang nakita sa paligid.',
@@ -614,6 +616,77 @@ export default {
     placeAdded: 'Nadagdag ang lugar',
     addToTrip: 'Idagdag sa trip',
     addError: 'Hindi maidagdag ang lugar. Subukan ulit.',
+    attribution: '© OpenStreetMap · Protomaps',
+    showEveryone: 'Ipakita lahat',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
+    seeAllPlaces: 'Mga lugar',
+    seeAllBarkada: 'Barkada',
+    legend: {
+      open: 'Legend',
+      title: 'Legend ng mapa',
+      tripPin: 'Lugar sa trip',
+      barkada: 'Barkada mo',
+      arrived: 'Dumating na sa stop',
+      lowBattery: 'Konting bateriya',
+      noSignal: 'Walang signal'
+    },
+    explore: {
+      title: 'Mga lugar sa paligid',
+      empty: 'Wala pang lugar — i-tap ang chip para maghanap.',
+      count: '{n} lugar | {n} na lugar',
+      barkadaStar: 'Barkada ★ {n}',
+      openNow: 'Bukas ngayon',
+      closed: 'Sarado ngayon',
+      hoursUnknown: 'Wala pang oras',
+      addInfo: 'Dagdag',
+      addInfoFor: 'Dagdagan ang info ng {name}',
+      focusOn: 'I-center sa {name}'
+    },
+    barkada: {
+      title: 'Barkada',
+      empty: 'Wala pang nagshe-share ng lokasyon sa trip na ito.',
+      rollCall: 'Kumpleto na ba?',
+      complete: '{n} sa {total} dumating na',
+      nudge: 'I-nudge',
+      nudged: 'Na-nudge si {name}',
+      nudgeAria: 'I-nudge si {name}',
+      status: {
+        arrived: 'Dumating na',
+        enroute: 'Palapit na',
+        noSignal: 'Walang signal',
+        notSharing: 'Hindi nagshe-share',
+        lowBattery: 'Konting bateriya ({pct}%)'
+      }
+    },
+    addNote: {
+      title: 'Idagdag ang alam mo',
+      hours: 'Oras ng bukas',
+      hoursHint: 'Iwan kung hindi sigurado — huwag mag-guess.',
+      hoursIncomplete:
+        'Puna-in ang bukas at sarado para sa bawat araw na pupunan.',
+      openAt: 'Bukas — {day}',
+      closeAt: 'Sarado — {day}',
+      day: {
+        mon: 'Lun',
+        tue: 'Mar',
+        wed: 'Miy',
+        thu: 'Huw',
+        fri: 'Biy',
+        sat: 'Sab',
+        sun: 'Lin'
+      },
+      price: 'Karaniwang gastos (₱)',
+      pricePlaceholder: 'hal. 250',
+      rating: 'Rating ng barkada',
+      stars: '{n} na bituin',
+      photo: 'Larawan',
+      note: 'Paalala para sa barkada',
+      notePlaceholder: 'hal. Hingin ang likurang table',
+      save: 'I-save ang alam ko',
+      saved: 'Na-save — salamat!',
+      saveError: 'Hindi na-save. Subukan ulit.'
+    },
     sos: {
       button: 'SOS',
       title: 'Emergency',
