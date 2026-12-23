@@ -15,8 +15,8 @@ export function applyVoucher(
   const ids = Object.keys(shares)
   const result: Record<string, Centavo> = Object.fromEntries(ids.map((id) => [id, 0]))
 
-  if (targetId) {
-    result[targetId] = Math.min(voucherCentavos, shares[targetId] ?? 0)
+  if (targetId && shares[targetId] !== undefined) {
+    result[targetId] = Math.min(voucherCentavos, shares[targetId])
   } else {
     // Spread proportionally
     const total = Object.values(shares).reduce((a, b) => a + b, 0)

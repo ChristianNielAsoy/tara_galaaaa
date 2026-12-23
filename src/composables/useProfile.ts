@@ -1,0 +1,77 @@
+import { ref } from 'vue'
+import { supabase } from '@/boot/supabase'
+import { useAuthStore } from '@/stores/auth'
+
+export interface PaymentHandle {
+  id: string
+  user_id: string
+  method: 'gcash' | 'maya' | 'bank' | 'cash'
+  number: string | null
+  account_name: string | null
+  is_default: boolean
+  created_at: string
+}
+
+export function useProfile() {
+  const handles = ref<PaymentHandle[]>([])
+  const loadingHandles = ref(false)
+
+  async function loadHandles() {
+    const authStore = useAuthStore()
+    if (!authStore.user) return
+    loadingHandles.value = true
+    const { data } = await supabase
+      .from('payment_handles')
+      .select('*')
+      .eq('user_id', authStore.user.id)
+      .order('created_at', { ascending: true })
+    loadingHandles.value = false
+    handles.value = (data ?? []) as PaymentHandle[]
+  }
+
+  async function updateName(name: string): Promise<boolean> {
+    const authStore = useAuthStore()
+    if (!authStore.user) return false
+    const { error } = await supabase
+      .from('profiles')
+      .update({ display_name: name.trim() })
+      .eq('id', authStore.user.id)
+    if (error) return false
+    await authStore.loadProfile()
+    return true
+  }
+
+  async function addHandle(
+    method: PaymentHandle['method'],
+    number: string,
+    isDefault: boolean,
+  ): Promise<boolean> {
+    const authStore = useAuthStore()
+    if (!authStore.user) return false
+
+    if (isDefault) {
+      await supabase
+        .from('payment_handles')
+        .update({ is_default: false })
+        .eq('user_id', authStore.user.id)
+    }
+
+    const { error } = await supabase.from('payment_handles').insert({
+      user_id: authStore.user.id,
+      method,
+      number: number.trim(),
+      is_default: isDefault,
+    })
+
+    if (error) return false
+    await loadHandles()
+    return true
+  }
+
+  async function deleteHandle(id: string) {
+    await supabase.from('payment_handles').delete().eq('id', id)
+    await loadHandles()
+  }
+
+  return { handles, loadingHandles, loadHandles, updateName, addHandle, deleteHandle }
+}

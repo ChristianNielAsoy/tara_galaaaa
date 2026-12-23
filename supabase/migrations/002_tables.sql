@@ -1,30 +1,5 @@
--- Gala — core schema migration
--- Run once against a fresh Supabase project.
--- Tables are created in dependency order; RLS enabled on every table.
-
--- ─── HELPER FUNCTIONS ────────────────────────────────────────────────────────
-
-CREATE OR REPLACE FUNCTION is_trip_member(p_trip_id UUID)
-RETURNS BOOLEAN LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $$
-  SELECT EXISTS (
-    SELECT 1 FROM public.trip_members
-    WHERE trip_id = p_trip_id
-      AND profile_id = auth.uid()
-      AND is_active = TRUE
-  );
-$$;
-
-CREATE OR REPLACE FUNCTION trip_member_role(p_trip_id UUID)
-RETURNS TEXT LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $$
-  SELECT role FROM public.trip_members
-  WHERE trip_id = p_trip_id AND profile_id = auth.uid() AND is_active = TRUE
-  LIMIT 1;
-$$;
-
-CREATE OR REPLACE FUNCTION owns_wallet(p_wallet_id UUID)
-RETURNS BOOLEAN LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $$
-  SELECT EXISTS (SELECT 1 FROM public.pocket_wallets WHERE id = p_wallet_id AND user_id = auth.uid());
-$$;
+-- Gala — tables
+-- Depends on: 001_functions.sql
 
 -- ─── PROFILES ────────────────────────────────────────────────────────────────
 
@@ -38,25 +13,6 @@ CREATE TABLE profiles (
   created_at       TIMESTAMPTZ DEFAULT NOW(),
   updated_at       TIMESTAMPTZ DEFAULT NOW()
 );
-
-ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "profiles_select" ON profiles FOR SELECT USING (auth.uid() IS NOT NULL);
-CREATE POLICY "profiles_insert" ON profiles FOR INSERT WITH CHECK (id = auth.uid());
-CREATE POLICY "profiles_update" ON profiles FOR UPDATE USING (id = auth.uid());
-
--- Auto-create profile row when a new auth user is created
-CREATE OR REPLACE FUNCTION handle_new_user()
-RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
-BEGIN
-  INSERT INTO public.profiles (id, display_name)
-  VALUES (NEW.id, COALESCE(NEW.raw_user_meta_data->>'display_name', 'User'));
-  RETURN NEW;
-END;
-$$;
-
-CREATE TRIGGER on_auth_user_created
-  AFTER INSERT ON auth.users
-  FOR EACH ROW EXECUTE FUNCTION handle_new_user();
 
 -- ─── BARKADAS ────────────────────────────────────────────────────────────────
 
@@ -73,18 +29,6 @@ CREATE TABLE barkada_members (
   joined_at   TIMESTAMPTZ DEFAULT NOW(),
   PRIMARY KEY (barkada_id, profile_id)
 );
-
-ALTER TABLE barkadas ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "barkadas_select" ON barkadas FOR SELECT
-  USING (EXISTS (SELECT 1 FROM barkada_members bm WHERE bm.barkada_id = id AND bm.profile_id = auth.uid()));
-CREATE POLICY "barkadas_insert" ON barkadas FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
-CREATE POLICY "barkadas_update" ON barkadas FOR UPDATE USING (created_by = auth.uid());
-
-ALTER TABLE barkada_members ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "barkada_members_select" ON barkada_members FOR SELECT
-  USING (EXISTS (SELECT 1 FROM barkada_members bm WHERE bm.barkada_id = barkada_id AND bm.profile_id = auth.uid()));
-CREATE POLICY "barkada_members_insert" ON barkada_members FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
-CREATE POLICY "barkada_members_delete" ON barkada_members FOR DELETE USING (profile_id = auth.uid());
 
 -- ─── TRIPS ───────────────────────────────────────────────────────────────────
 
@@ -108,11 +52,6 @@ CREATE TABLE trips (
   updated_at            TIMESTAMPTZ DEFAULT NOW()
 );
 
-ALTER TABLE trips ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "trips_select" ON trips FOR SELECT USING (is_trip_member(id));
-CREATE POLICY "trips_insert" ON trips FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
-CREATE POLICY "trips_update" ON trips FOR UPDATE USING (owner_id = auth.uid());
-
 -- ─── TRIP MEMBERS ────────────────────────────────────────────────────────────
 
 CREATE TABLE trip_members (
@@ -128,15 +67,6 @@ CREATE TABLE trip_members (
   is_active   BOOLEAN DEFAULT TRUE,
   UNIQUE (trip_id, profile_id)
 );
-
-ALTER TABLE trip_members ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "trip_members_select" ON trip_members FOR SELECT USING (is_trip_member(trip_id));
-CREATE POLICY "trip_members_insert" ON trip_members FOR INSERT WITH CHECK (
-  auth.uid() IS NOT NULL AND trip_member_role(trip_id) IN ('owner','co-organizer')
-  OR profile_id = auth.uid()  -- joining via invite token
-);
-CREATE POLICY "trip_members_update" ON trip_members FOR UPDATE
-  USING (trip_member_role(trip_id) IN ('owner','co-organizer') OR profile_id = auth.uid());
 
 -- ─── PLACES ──────────────────────────────────────────────────────────────────
 
@@ -157,15 +87,6 @@ CREATE TABLE places (
   gate_time        TIME,
   reminder_minutes SMALLINT[] DEFAULT '{30}',
   created_at       TIMESTAMPTZ DEFAULT NOW()
-);
-
-ALTER TABLE places ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "places_select" ON places FOR SELECT USING (is_trip_member(trip_id));
-CREATE POLICY "places_insert" ON places FOR INSERT WITH CHECK (
-  trip_member_role(trip_id) IN ('owner','co-organizer','member')
-);
-CREATE POLICY "places_update" ON places FOR UPDATE USING (
-  trip_member_role(trip_id) IN ('owner','co-organizer','member')
 );
 
 -- ─── EXPENSES ────────────────────────────────────────────────────────────────
@@ -190,13 +111,6 @@ CREATE TABLE expenses (
   updated_at        TIMESTAMPTZ DEFAULT NOW()
 );
 
-ALTER TABLE expenses ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "expenses_select" ON expenses FOR SELECT USING (is_trip_member(trip_id));
-CREATE POLICY "expenses_insert" ON expenses FOR INSERT
-  WITH CHECK (trip_member_role(trip_id) IN ('owner','co-organizer','member'));
-CREATE POLICY "expenses_update" ON expenses FOR UPDATE
-  USING (created_by = auth.uid() OR trip_member_role(trip_id) IN ('owner','co-organizer'));
-
 -- ─── EXPENSE ITEMS ───────────────────────────────────────────────────────────
 
 CREATE TABLE expense_items (
@@ -219,20 +133,6 @@ CREATE TABLE expense_items (
   created_at        TIMESTAMPTZ DEFAULT NOW()
 );
 
-ALTER TABLE expense_items ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "expense_items_select" ON expense_items FOR SELECT
-  USING (EXISTS (SELECT 1 FROM expenses e WHERE e.id = expense_id AND is_trip_member(e.trip_id)));
-CREATE POLICY "expense_items_insert" ON expense_items FOR INSERT
-  WITH CHECK (EXISTS (
-    SELECT 1 FROM expenses e WHERE e.id = expense_id
-    AND trip_member_role(e.trip_id) IN ('owner','co-organizer','member')
-  ));
-CREATE POLICY "expense_items_update" ON expense_items FOR UPDATE
-  USING (EXISTS (
-    SELECT 1 FROM expenses e WHERE e.id = expense_id
-    AND (e.created_by = auth.uid() OR trip_member_role(e.trip_id) IN ('owner','co-organizer'))
-  ));
-
 -- ─── EXPENSE SHARES ──────────────────────────────────────────────────────────
 
 CREATE TABLE expense_shares (
@@ -252,15 +152,6 @@ CREATE TABLE expense_shares (
 CREATE INDEX expense_shares_expense_idx ON expense_shares (expense_id);
 CREATE INDEX expense_shares_profile_idx ON expense_shares (profile_id);
 
-ALTER TABLE expense_shares ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "expense_shares_select" ON expense_shares FOR SELECT
-  USING (EXISTS (SELECT 1 FROM expenses e WHERE e.id = expense_id AND is_trip_member(e.trip_id)));
-CREATE POLICY "expense_shares_insert" ON expense_shares FOR INSERT
-  WITH CHECK (EXISTS (
-    SELECT 1 FROM expenses e WHERE e.id = expense_id
-    AND trip_member_role(e.trip_id) IN ('owner','co-organizer','member')
-  ));
-
 -- ─── SETTLEMENTS ─────────────────────────────────────────────────────────────
 
 CREATE TABLE settlements (
@@ -279,13 +170,6 @@ CREATE TABLE settlements (
   updated_at        TIMESTAMPTZ DEFAULT NOW()
 );
 
-ALTER TABLE settlements ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "settlements_select" ON settlements FOR SELECT USING (is_trip_member(trip_id));
-CREATE POLICY "settlements_insert" ON settlements FOR INSERT
-  WITH CHECK (trip_member_role(trip_id) IN ('owner','co-organizer','member'));
-CREATE POLICY "settlements_update" ON settlements FOR UPDATE
-  USING (from_id = auth.uid() OR to_id = auth.uid() OR trip_member_role(trip_id) IN ('owner','co-organizer'));
-
 -- ─── AUDIT LOG ───────────────────────────────────────────────────────────────
 
 CREATE TABLE audit_log (
@@ -303,10 +187,6 @@ CREATE TABLE audit_log (
 CREATE INDEX audit_log_entity_idx ON audit_log (entity_type, entity_id);
 CREATE INDEX audit_log_trip_idx   ON audit_log (trip_id, created_at DESC);
 
-ALTER TABLE audit_log ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "audit_select" ON audit_log FOR SELECT USING (is_trip_member(trip_id));
--- INSERT only via SECURITY DEFINER trigger functions; no direct INSERT policy
-
 -- ─── JOIN REQUESTS ───────────────────────────────────────────────────────────
 
 CREATE TABLE join_requests (
@@ -321,16 +201,7 @@ CREATE TABLE join_requests (
   resolved_by   UUID REFERENCES profiles(id)
 );
 
-ALTER TABLE join_requests ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "join_requests_select" ON join_requests FOR SELECT
-  USING (profile_id = auth.uid() OR trip_member_role(trip_id) IN ('owner','co-organizer'));
-CREATE POLICY "join_requests_insert" ON join_requests FOR INSERT WITH CHECK (profile_id = auth.uid());
-CREATE POLICY "join_requests_update" ON join_requests FOR UPDATE
-  USING (trip_member_role(trip_id) IN ('owner','co-organizer'));
-
 -- ─── BUDGET LINES ────────────────────────────────────────────────────────────
--- Group trip budget per category. Owner and co-organizer only for writes.
--- Changes write to audit_log and trigger notification to members with reserves.
 
 CREATE TABLE budget_lines (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -340,35 +211,6 @@ CREATE TABLE budget_lines (
   updated_by        UUID REFERENCES profiles(id),
   updated_at        TIMESTAMPTZ DEFAULT NOW()
 );
-
-ALTER TABLE budget_lines ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "budget_lines_select" ON budget_lines FOR SELECT USING (is_trip_member(trip_id));
-CREATE POLICY "budget_lines_insert" ON budget_lines FOR INSERT
-  WITH CHECK (trip_member_role(trip_id) IN ('owner','co-organizer'));
-CREATE POLICY "budget_lines_update" ON budget_lines FOR UPDATE
-  USING (trip_member_role(trip_id) IN ('owner','co-organizer'));
-
--- Trigger: write audit_log entry on budget_line change
-CREATE OR REPLACE FUNCTION log_budget_line_change()
-RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
-BEGIN
-  INSERT INTO public.audit_log (trip_id, entity_type, entity_id, action, changed_by, old_value, new_value)
-  VALUES (
-    NEW.trip_id,
-    'budget_line',
-    NEW.id,
-    CASE WHEN TG_OP = 'INSERT' THEN 'create' ELSE 'update' END,
-    auth.uid(),
-    CASE WHEN TG_OP = 'UPDATE' THEN row_to_json(OLD)::JSONB ELSE NULL END,
-    row_to_json(NEW)::JSONB
-  );
-  RETURN NEW;
-END;
-$$;
-
-CREATE TRIGGER budget_line_audit
-  AFTER INSERT OR UPDATE ON budget_lines
-  FOR EACH ROW EXECUTE FUNCTION log_budget_line_change();
 
 -- ─── POCKET WALLETS ──────────────────────────────────────────────────────────
 
@@ -384,10 +226,6 @@ CREATE TABLE pocket_wallets (
   UNIQUE (trip_id, user_id)
 );
 
-ALTER TABLE pocket_wallets ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "pocket_wallets_own" ON pocket_wallets
-  USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
-
 -- ─── POCKET ENVELOPES ────────────────────────────────────────────────────────
 
 CREATE TABLE pocket_envelopes (
@@ -398,10 +236,6 @@ CREATE TABLE pocket_envelopes (
   planned_centavos  BIGINT NOT NULL CHECK (planned_centavos >= 0),
   sort              SMALLINT DEFAULT 0
 );
-
-ALTER TABLE pocket_envelopes ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "pocket_envelopes_own" ON pocket_envelopes
-  USING (owns_wallet(wallet_id)) WITH CHECK (owns_wallet(wallet_id));
 
 -- ─── POCKET MOVES ────────────────────────────────────────────────────────────
 
@@ -414,10 +248,6 @@ CREATE TABLE pocket_moves (
   reason            TEXT,
   created_at        TIMESTAMPTZ DEFAULT NOW()
 );
-
-ALTER TABLE pocket_moves ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "pocket_moves_own" ON pocket_moves
-  USING (owns_wallet(wallet_id)) WITH CHECK (owns_wallet(wallet_id));
 
 -- ─── PERSONAL EXPENSES ───────────────────────────────────────────────────────
 
@@ -432,13 +262,7 @@ CREATE TABLE personal_expenses (
   promoted_to_expense_id  UUID REFERENCES expenses(id)
 );
 
-ALTER TABLE personal_expenses ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "personal_expenses_own" ON personal_expenses
-  USING (owns_wallet(wallet_id)) WITH CHECK (owns_wallet(wallet_id));
-
 -- ─── POCKET SHARE TAGS ───────────────────────────────────────────────────────
--- Maps each of the user's expense_shares rows to one of their envelopes.
--- RLS: owns_wallet AND the referenced expense_share belongs to auth.uid().
 
 CREATE TABLE pocket_share_tags (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -447,26 +271,20 @@ CREATE TABLE pocket_share_tags (
   envelope_id       UUID REFERENCES pocket_envelopes(id)
 );
 
-ALTER TABLE pocket_share_tags ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "pocket_share_tags_own" ON pocket_share_tags
-  USING (
-    owns_wallet(wallet_id)
-    AND EXISTS (
-      SELECT 1 FROM public.expense_shares es
-      WHERE es.id = expense_share_id AND es.profile_id = auth.uid()
-    )
-  )
-  WITH CHECK (
-    owns_wallet(wallet_id)
-    AND EXISTS (
-      SELECT 1 FROM public.expense_shares es
-      WHERE es.id = expense_share_id AND es.profile_id = auth.uid()
-    )
-  );
+-- ─── PAYMENT HANDLES ─────────────────────────────────────────────────────────
+
+CREATE TABLE payment_handles (
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id      UUID REFERENCES profiles(id) ON DELETE CASCADE,
+  method       TEXT NOT NULL CHECK (method IN ('gcash','maya','bank','cash')),
+  number       TEXT,
+  account_name TEXT,
+  qr_url       TEXT,
+  is_default   BOOLEAN DEFAULT FALSE,
+  created_at   TIMESTAMPTZ DEFAULT NOW()
+);
 
 -- ─── POCKET RESERVES ─────────────────────────────────────────────────────────
--- Reserved amounts inside envelopes.
--- For group_budget source: also verify budget_line belongs to a trip the user is a member of.
 
 CREATE TABLE pocket_reserves (
   id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -478,44 +296,3 @@ CREATE TABLE pocket_reserves (
   status            TEXT DEFAULT 'active'
                       CHECK (status IN ('active','released','spent'))
 );
-
-ALTER TABLE pocket_reserves ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "pocket_reserves_own" ON pocket_reserves
-  USING (
-    owns_wallet(wallet_id)
-    AND (
-      budget_line_id IS NULL
-      OR EXISTS (
-        SELECT 1 FROM public.budget_lines bl
-        WHERE bl.id = budget_line_id AND public.is_trip_member(bl.trip_id)
-      )
-    )
-  )
-  WITH CHECK (
-    owns_wallet(wallet_id)
-    AND (
-      budget_line_id IS NULL
-      OR EXISTS (
-        SELECT 1 FROM public.budget_lines bl
-        WHERE bl.id = budget_line_id AND public.is_trip_member(bl.trip_id)
-      )
-    )
-  );
-
--- ─── PUBLIC RPC ──────────────────────────────────────────────────────────────
--- get_trip_preview: called before the user is a member (join-link flow).
--- Returns minimal public info so the app can render the join screen.
-
-CREATE OR REPLACE FUNCTION get_trip_preview(p_token TEXT)
-RETURNS TABLE(trip_id UUID, trip_name TEXT, destination TEXT, member_count BIGINT, is_expired BOOLEAN)
-LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $$
-  SELECT
-    t.id,
-    t.name,
-    t.destination,
-    (SELECT COUNT(*) FROM public.trip_members tm WHERE tm.trip_id = t.id AND tm.is_active = TRUE),
-    (t.join_token_expires_at IS NOT NULL AND t.join_token_expires_at < NOW())
-  FROM public.trips t
-  WHERE t.join_token = p_token
-    AND t.status NOT IN ('deleted','archived');
-$$;

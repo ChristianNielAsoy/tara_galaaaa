@@ -1,0 +1,14 @@
+-- Gala — master migration (runs all parts in dependency order)
+-- Usage: psql -f 000_run_all.sql  (or run this file in the Supabase SQL editor)
+
+\i 001_functions.sql
+\i 002_tables.sql
+\i 003_policies.sql
+\i 004_triggers.sql
+\i 005_rpc.sql
+\i 007_fix_trigger.sql
+\i 008_decide_plan.sql
+\i 009_expense_audit.sql
+\i 010_location_sessions.sql
+\i 011_chat.sql
+\i 012_trip_settled_status.sql

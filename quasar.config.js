@@ -1,7 +1,7 @@
 // Configuration for your app
 // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file
 
-import { defineConfig } from '#q-app'
+import { defineConfig } from '@quasar/app-vite'
 
 export default defineConfig((/* ctx */) => {
   return {
@@ -11,7 +11,7 @@ export default defineConfig((/* ctx */) => {
     // app boot file (/src/boot)
     // --> boot files are part of "main.js"
     // https://v2.quasar.dev/quasar-cli-vite/boot-files
-    boot: ['i18n', 'supabase'],
+    boot: ['i18n', 'supabase', 'auth'],
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#css
     css: ['app.scss'],
@@ -38,7 +38,14 @@ export default defineConfig((/* ctx */) => {
       // https://v2.quasar.dev/quasar-cli-vite/page-routing-with-vue-router#filename-based-routing
       // filenameBasedRouting: true,
 
-      vueRouterMode: 'history' // available values: 'hash', 'history'
+      vueRouterMode: 'history', // available values: 'hash', 'history'
+
+      // Expose VITE_* vars from .env.local to import.meta.env (Quasar's
+      // default client prefix is QCLI_, which silently drops VITE_ vars).
+      env: {
+        clientPrefix: 'VITE_'
+      }
+
       // vueRouterBase,
 
       // publicPath: '/',
@@ -159,10 +166,16 @@ export default defineConfig((/* ctx */) => {
 
     // https://v2.quasar.dev/quasar-cli-vite/developing-pwa/configuring-pwa
     pwa: {
-      workboxMode: 'GenerateSW' // 'GenerateSW' or 'InjectManifest'
+      workboxMode: 'GenerateSW', // 'GenerateSW' or 'InjectManifest'
       // swFilename: 'sw.js',
       // manifestFilename: 'manifest.json',
-      // extendPWAManifestJson (json) {},
+      extendPWAManifestJson (json) {
+        json.name = 'Gala'
+        json.short_name = 'Gala'
+        json.description = 'Plan trips. Split fairly. No drama.'
+        json.theme_color = '#C8402F'
+        json.background_color = '#FBF7EE'
+      },
       // useCredentialsForManifestTag: true,
       // injectPWAMetaTags: false,
       // extendPWACustomSWConf (rolldownConf) {},

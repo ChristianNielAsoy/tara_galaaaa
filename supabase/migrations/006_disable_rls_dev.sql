@@ -1,0 +1,41 @@
+-- DEV ONLY — disable RLS on all tables for local testing
+-- Re-enable before shipping: run 003_policies.sql again (ALTER TABLE ... ENABLE ROW LEVEL SECURITY)
+
+ALTER TABLE profiles          DISABLE ROW LEVEL SECURITY;
+ALTER TABLE barkadas          DISABLE ROW LEVEL SECURITY;
+ALTER TABLE barkada_members   DISABLE ROW LEVEL SECURITY;
+ALTER TABLE trips             DISABLE ROW LEVEL SECURITY;
+ALTER TABLE trip_members      DISABLE ROW LEVEL SECURITY;
+ALTER TABLE places            DISABLE ROW LEVEL SECURITY;
+ALTER TABLE expenses          DISABLE ROW LEVEL SECURITY;
+ALTER TABLE expense_items     DISABLE ROW LEVEL SECURITY;
+ALTER TABLE expense_shares    DISABLE ROW LEVEL SECURITY;
+ALTER TABLE settlements       DISABLE ROW LEVEL SECURITY;
+ALTER TABLE audit_log         DISABLE ROW LEVEL SECURITY;
+ALTER TABLE join_requests     DISABLE ROW LEVEL SECURITY;
+ALTER TABLE budget_lines      DISABLE ROW LEVEL SECURITY;
+ALTER TABLE pocket_wallets    DISABLE ROW LEVEL SECURITY;
+ALTER TABLE pocket_envelopes  DISABLE ROW LEVEL SECURITY;
+ALTER TABLE pocket_moves      DISABLE ROW LEVEL SECURITY;
+ALTER TABLE personal_expenses DISABLE ROW LEVEL SECURITY;
+ALTER TABLE pocket_share_tags DISABLE ROW LEVEL SECURITY;
+ALTER TABLE payment_handles   DISABLE ROW LEVEL SECURITY;
+ALTER TABLE pocket_reserves   DISABLE ROW LEVEL SECURITY;
+
+-- Phase 3e/3f/3g tables (added in 008_decide_plan.sql)
+ALTER TABLE polls                    DISABLE ROW LEVEL SECURITY;
+ALTER TABLE poll_options             DISABLE ROW LEVEL SECURITY;
+ALTER TABLE poll_votes               DISABLE ROW LEVEL SECURITY;
+ALTER TABLE itinerary_days           DISABLE ROW LEVEL SECURITY;
+ALTER TABLE itinerary_slots          DISABLE ROW LEVEL SECURITY;
+ALTER TABLE trip_tasks               DISABLE ROW LEVEL SECURITY;
+ALTER TABLE ambagan                  DISABLE ROW LEVEL SECURITY;
+ALTER TABLE ambagan_contributions    DISABLE ROW LEVEL SECURITY;
+
+-- Phase 4b table (added in 010_location_sessions.sql)
+ALTER TABLE location_sessions        DISABLE ROW LEVEL SECURITY;
+
+-- Phase 4c tables (added in 011_chat.sql)
+ALTER TABLE chat_messages            DISABLE ROW LEVEL SECURITY;
+ALTER TABLE chat_reactions           DISABLE ROW LEVEL SECURITY;
+ALTER TABLE chat_reads               DISABLE ROW LEVEL SECURITY;

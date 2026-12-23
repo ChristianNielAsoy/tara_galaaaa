@@ -11,5 +11,9 @@ export function applyLibre(line: BillLine): Record<string, { share: Centavo; pai
       result[id] = { share: 0, paid: 0 }
     }
   }
+  // Ensure treater is always present even if omitted from participants
+  if (line.treaterId && !result[line.treaterId]) {
+    result[line.treaterId] = { share: line.amountCentavos, paid: line.amountCentavos }
+  }
   return result
 }

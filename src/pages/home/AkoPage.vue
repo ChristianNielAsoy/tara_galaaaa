@@ -1,6 +1,623 @@
 <template>
-  <q-page class="gala-placeholder">
-    <span class="ms ms--lg" aria-hidden="true">person</span>
-    <p>Ako</p>
+  <q-page class="ako-page">
+    <!-- Profile section -->
+    <section class="ako-section">
+      <div class="ako-profile">
+        <MemberAvatar
+          :name="authStore.profile?.display_name ?? '?'"
+          size="lg"
+          aria-hidden="true"
+        />
+
+        <!-- Name row -->
+        <div v-if="!editingName" class="ako-name-row">
+          <p class="ako-name">{{ authStore.profile?.display_name }}</p>
+          <button
+            type="button"
+            class="ako-icon-btn"
+            :aria-label="t('ako.editName')"
+            @click="startEditName"
+          >
+            <span class="ms ms--sm" aria-hidden="true">edit</span>
+          </button>
+        </div>
+
+        <!-- Name edit -->
+        <div v-else class="ako-name-edit">
+          <input
+            ref="nameInputRef"
+            v-model="nameValue"
+            type="text"
+            class="gala-input"
+            :aria-label="t('ako.nameLabel')"
+            maxlength="40"
+            :disabled="savingName"
+            @keydown.enter="saveNameEdit"
+            @keydown.escape="cancelNameEdit"
+          />
+          <div class="ako-name-edit__actions">
+            <button type="button" class="gala-btn gala-btn--outline" :disabled="savingName" @click="cancelNameEdit">
+              {{ t('ako.cancelEdit') }}
+            </button>
+            <button
+              type="button"
+              class="gala-btn gala-btn--primary"
+              :disabled="savingName || !nameValue.trim()"
+              @click="saveNameEdit"
+            >
+              {{ savingName ? '…' : t('ako.saveName') }}
+            </button>
+          </div>
+        </div>
+
+        <p class="ako-email">{{ authStore.user?.email ?? '—' }}</p>
+      </div>
+    </section>
+
+    <div class="ako-divider" />
+
+    <!-- Payment handles -->
+    <section class="ako-section">
+      <h2 class="ako-section__title">{{ t('ako.paymentHandles.title') }}</h2>
+      <p class="ako-section__subtitle">{{ t('ako.paymentHandles.subtitle') }}</p>
+
+      <div v-if="loadingHandles" class="ako-skeleton-list">
+        <div v-for="i in 2" :key="i" class="ako-skeleton" />
+      </div>
+
+      <ul v-else-if="handles.length > 0" class="ako-handle-list" role="list">
+        <li v-for="h in handles" :key="h.id" class="ako-handle-item">
+          <div class="ako-handle-left">
+            <span class="ms ms--sm ako-handle-icon" aria-hidden="true">{{ methodIcon(h.method) }}</span>
+            <div>
+              <p class="ako-handle-method">
+                {{ t(`ako.paymentHandles.methods.${h.method}`) }}
+                <span v-if="h.is_default" class="ako-handle-default">{{ t('ako.paymentHandles.default') }}</span>
+              </p>
+              <p class="ako-handle-number">{{ h.number || '—' }}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            class="ako-icon-btn ako-icon-btn--danger"
+            :aria-label="t('ako.paymentHandles.delete')"
+            @click="removeHandle(h.id)"
+          >
+            <span class="ms ms--sm" aria-hidden="true">delete</span>
+          </button>
+        </li>
+      </ul>
+
+      <p v-else class="ako-empty-hint">{{ t('ako.paymentHandles.empty') }}</p>
+
+      <button type="button" class="ako-add-handle-btn" @click="showAddHandle = true">
+        {{ t('ako.paymentHandles.add') }}
+      </button>
+    </section>
+
+    <div class="ako-divider" />
+
+    <!-- Language -->
+    <section class="ako-section">
+      <h2 class="ako-section__title">{{ t('ako.language.title') }}</h2>
+      <div class="ako-lang-toggle" role="radiogroup" :aria-label="t('ako.language.title')">
+        <button
+          type="button"
+          class="ako-lang-btn"
+          :class="{ 'ako-lang-btn--active': locale === 'en-US' }"
+          :aria-pressed="locale === 'en-US'"
+          @click="setLocale('en-US')"
+        >
+          {{ t('ako.language.en') }}
+        </button>
+        <button
+          type="button"
+          class="ako-lang-btn"
+          :class="{ 'ako-lang-btn--active': locale === 'fil' }"
+          :aria-pressed="locale === 'fil'"
+          @click="setLocale('fil')"
+        >
+          {{ t('ako.language.fil') }}
+        </button>
+      </div>
+    </section>
+
+    <div class="ako-divider" />
+
+    <!-- Sign out -->
+    <section class="ako-section">
+      <button
+        type="button"
+        class="ako-signout-btn"
+        :disabled="signingOut"
+        @click="handleSignOut"
+      >
+        {{ signingOut ? '…' : t('ako.signOut') }}
+      </button>
+    </section>
+
+    <!-- Add handle sheet -->
+    <q-dialog v-model="showAddHandle" position="bottom">
+      <q-card class="add-handle-sheet">
+        <div class="add-sheet__handle" aria-hidden="true" />
+        <h2 class="add-sheet__title">{{ t('ako.paymentHandles.add') }}</h2>
+
+        <div class="add-field">
+          <span class="add-label">Method</span>
+          <div class="handle-method-chips" role="radiogroup">
+            <button
+              v-for="m in METHODS"
+              :key="m.value"
+              type="button"
+              class="cat-chip"
+              :class="{ 'cat-chip--active': newHandle.method === m.value }"
+              :aria-pressed="newHandle.method === m.value"
+              @click="newHandle.method = m.value"
+            >
+              <span class="ms ms--sm" aria-hidden="true">{{ m.icon }}</span>
+              {{ m.label }}
+            </button>
+          </div>
+        </div>
+
+        <div class="add-field">
+          <label class="add-label" for="handle-number">{{ t('ako.paymentHandles.number') }}</label>
+          <input
+            id="handle-number"
+            v-model="newHandle.number"
+            type="tel"
+            class="gala-input"
+            placeholder="09xxxxxxxxx"
+            :disabled="addingHandle"
+            maxlength="30"
+          />
+        </div>
+
+        <div class="add-field">
+          <label class="ako-checkbox-label">
+            <input v-model="newHandle.isDefault" type="checkbox" class="ako-checkbox" :disabled="addingHandle" />
+            {{ t('ako.paymentHandles.makeDefault') }}
+          </label>
+        </div>
+
+        <p v-if="handleError" class="add-error" role="alert">{{ handleError }}</p>
+
+        <div class="add-sheet__actions">
+          <button type="button" class="gala-btn gala-btn--outline" :disabled="addingHandle" @click="showAddHandle = false">
+            {{ t('ako.paymentHandles.cancel') }}
+          </button>
+          <button
+            type="button"
+            class="gala-btn gala-btn--primary"
+            :disabled="addingHandle || !newHandle.number.trim()"
+            @click="handleAddHandle"
+          >
+            {{ addingHandle ? '…' : t('ako.paymentHandles.save') }}
+          </button>
+        </div>
+      </q-card>
+    </q-dialog>
   </q-page>
 </template>
+
+<script setup lang="ts">
+import { ref, reactive, onMounted, nextTick } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import { useProfile } from '@/composables/useProfile'
+import MemberAvatar from '@/components/MemberAvatar.vue'
+import type { PaymentHandle } from '@/composables/useProfile'
+
+const { t, locale } = useI18n()
+const router = useRouter()
+const authStore = useAuthStore()
+const { handles, loadingHandles, loadHandles, updateName, addHandle, deleteHandle } = useProfile()
+
+const editingName = ref(false)
+const nameValue = ref('')
+const savingName = ref(false)
+const nameInputRef = ref<HTMLInputElement | null>(null)
+const signingOut = ref(false)
+const showAddHandle = ref(false)
+const addingHandle = ref(false)
+const handleError = ref('')
+
+const newHandle = reactive<{ method: PaymentHandle['method']; number: string; isDefault: boolean }>({
+  method: 'gcash',
+  number: '',
+  isDefault: false,
+})
+
+const METHODS = [
+  { value: 'gcash' as const, icon: 'phone_iphone', label: 'GCash' },
+  { value: 'maya'  as const, icon: 'phone_iphone', label: 'Maya' },
+  { value: 'bank'  as const, icon: 'account_balance', label: 'Bank' },
+  { value: 'cash'  as const, icon: 'payments', label: 'Cash' },
+]
+
+onMounted(loadHandles)
+
+function methodIcon(method: string): string {
+  return METHODS.find((m) => m.value === method)?.icon ?? 'payments'
+}
+
+function startEditName() {
+  nameValue.value = authStore.profile?.display_name ?? ''
+  editingName.value = true
+  nextTick(() => nameInputRef.value?.focus())
+}
+
+function cancelNameEdit() {
+  editingName.value = false
+}
+
+async function saveNameEdit() {
+  if (!nameValue.value.trim()) return
+  savingName.value = true
+  await updateName(nameValue.value)
+  savingName.value = false
+  editingName.value = false
+}
+
+async function handleSignOut() {
+  signingOut.value = true
+  await authStore.signOut()
+  void router.replace('/auth/sign-in')
+}
+
+async function removeHandle(id: string) {
+  await deleteHandle(id)
+}
+
+async function handleAddHandle() {
+  handleError.value = ''
+  if (!newHandle.number.trim()) return
+  addingHandle.value = true
+  const ok = await addHandle(newHandle.method, newHandle.number, newHandle.isDefault)
+  addingHandle.value = false
+  if (!ok) {
+    handleError.value = 'Could not save. Try again.'
+    return
+  }
+  newHandle.number = ''
+  newHandle.isDefault = false
+  showAddHandle.value = false
+}
+
+function setLocale(lang: string) {
+  locale.value = lang
+  localStorage.setItem('locale', lang)
+}
+</script>
+
+<style scoped lang="scss">
+.ako-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+.ako-section {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ako-divider {
+  height: 1px;
+  background: var(--gala-card-border);
+  margin: 0 20px;
+}
+
+// Profile
+.ako-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.ako-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ako-name {
+  font-family: var(--gala-font-title);
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--gala-tinta);
+  margin: 0;
+}
+
+.ako-email {
+  font-size: 0.875rem;
+  color: var(--gala-muted);
+  margin: 0;
+}
+
+.ako-name-edit {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ako-name-edit__actions {
+  display: flex;
+  gap: 8px;
+  .gala-btn { flex: 1; min-height: 44px; }
+}
+
+.ako-icon-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--gala-card-border);
+  color: var(--gala-muted);
+  cursor: pointer;
+
+  &--danger { color: var(--gala-danger-text); background: rgba(158, 47, 32, 0.08); }
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+}
+
+// Section headings
+.ako-section__title {
+  font-family: var(--gala-font-title);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--gala-tinta);
+  margin: 0;
+}
+
+.ako-section__subtitle {
+  font-size: 0.8125rem;
+  color: var(--gala-muted);
+  margin: 0;
+  line-height: 1.4;
+}
+
+// Payment handles
+.ako-skeleton-list { display: flex; flex-direction: column; gap: 8px; }
+.ako-skeleton {
+  height: 56px;
+  border-radius: 10px;
+  background: var(--gala-card-border);
+}
+
+.ako-handle-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ako-handle-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--gala-card-border);
+
+  &:last-child { border-bottom: none; }
+}
+
+.ako-handle-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ako-handle-icon {
+  color: var(--gala-dagat);
+}
+
+.ako-handle-method {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--gala-tinta);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ako-handle-default {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(46, 139, 87, 0.12);
+  color: var(--gala-dahon-text);
+}
+
+.ako-handle-number {
+  font-family: var(--gala-font-money);
+  font-size: 0.8125rem;
+  color: var(--gala-muted);
+  margin: 2px 0 0;
+}
+
+.ako-empty-hint {
+  font-size: 0.875rem;
+  color: var(--gala-muted);
+  margin: 0;
+}
+
+.ako-add-handle-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--gala-dagat);
+  font-family: var(--gala-font-ui);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+}
+
+// Language toggle
+.ako-lang-toggle {
+  display: flex;
+  border: 1.5px solid var(--gala-card-border);
+  border-radius: 10px;
+  overflow: hidden;
+  align-self: flex-start;
+}
+
+.ako-lang-btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 20px;
+  border: none;
+  background: #fff;
+  color: var(--gala-muted);
+  font-family: var(--gala-font-ui);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+
+  &--active {
+    background: var(--gala-tinta);
+    color: #fff;
+  }
+
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: -2px; }
+}
+
+// Sign out
+.ako-signout-btn {
+  min-height: 50px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--gala-jeep);
+  font-family: var(--gala-font-ui);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  align-self: flex-start;
+  -webkit-tap-highlight-color: transparent;
+
+  &:disabled { opacity: 0.5; }
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+}
+
+// Add handle sheet
+.add-handle-sheet {
+  border-radius: 24px 24px 0 0 !important;
+  padding: 12px 20px 32px;
+  background: var(--gala-papel);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.add-sheet__handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--gala-card-border);
+  align-self: center;
+  margin-bottom: 4px;
+}
+
+.add-sheet__title {
+  font-family: var(--gala-font-title);
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--gala-tinta);
+  margin: 0;
+}
+
+.add-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.add-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--gala-tinta);
+}
+
+.add-error {
+  font-size: 0.875rem;
+  color: var(--gala-danger-text);
+  margin: 0;
+}
+
+.handle-method-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 99px;
+  border: 1.5px solid var(--gala-card-border);
+  background: #fff;
+  color: var(--gala-muted);
+  font-family: var(--gala-font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &--active {
+    border-color: var(--gala-jeep);
+    background: rgba(200, 64, 47, 0.07);
+    color: var(--gala-jeep);
+  }
+
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+}
+
+.ako-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9375rem;
+  color: var(--gala-tinta);
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.ako-checkbox {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--gala-jeep);
+  flex-shrink: 0;
+}
+
+.add-sheet__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 4px;
+  .gala-btn { flex: 1; }
+}
+</style>

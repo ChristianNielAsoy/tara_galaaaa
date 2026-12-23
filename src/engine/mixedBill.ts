@@ -126,35 +126,21 @@ export function splitMixedBill(bill: MixedBill): PersonShare[] {
       ? (c: Centavo) => Math.round(c / 500) * 500
       : (c: Centavo) => Math.round(c / 100) * 100
 
-    let totalRounded = 0
+    // Save total before rounding so absorber can close the gap exactly
+    const preRoundTotal = Object.values(shareMap).reduce((a, v) => a + v.share, 0) as Centavo
+
+    let sumOthers = 0
     for (const id of bill.allParticipants) {
       if (id !== bill.roundingAbsorberId && shareMap[id]) {
         const rounded = roundFn(shareMap[id]!.share)
         shareMap[id]!.share = rounded
-        totalRounded += rounded
+        sumOthers += rounded
       }
     }
 
-    // Absorber gets the remainder so the total stays consistent
+    // Absorber gets the remainder — total is always exactly preserved
     if (shareMap[bill.roundingAbsorberId]) {
-      const originalTotal = Object.values(shareMap).reduce((a, v) => a + v.share, 0)
-      // We already modified everyone except absorber; recompute absorber's share
-      // as: total - sum of others' rounded shares
-      // But we modified in-place, so just recalculate sum
-      let sumOthers = 0
-      for (const id of bill.allParticipants) {
-        if (id !== bill.roundingAbsorberId && shareMap[id]) sumOthers += shareMap[id]!.share
-      }
-      // The absorber's pre-round share
-      const absorberPre = shareMap[bill.roundingAbsorberId]!.share
-      // Total before rounding = sum of all pre-round shares
-      // We only have the post-round for others; we need pre-round total
-      // Since we didn't save pre-round total separately, compute it:
-      // pre-round total was stored before this phase — we can't recover it now.
-      // Instead: absorber keeps their raw share; adjustment is implicit.
-      // This is acceptable: absorber's amount may be un-rounded.
-      void originalTotal
-      void absorberPre
+      shareMap[bill.roundingAbsorberId]!.share = (preRoundTotal - sumOthers) as Centavo
     }
   }
 
