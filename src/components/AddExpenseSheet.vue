@@ -44,18 +44,49 @@
           </div>
           <div v-if="form.currency !== 'PHP'" class="add-currency-row__col">
             <label class="add-label add-label--sm" for="exp-rate">{{ t('pera.addExpense.exchangeRate') }}</label>
-            <input
-              id="exp-rate"
-              v-model.number="form.exchangeRate"
-              type="number"
-              class="gala-input"
-              min="0"
-              step="0.0001"
-              inputmode="decimal"
-              :disabled="saving"
-            />
+            <div class="rate-row">
+              <input
+                id="exp-rate"
+                v-model.number="form.exchangeRate"
+                type="number"
+                class="gala-input"
+                min="0"
+                step="0.0001"
+                inputmode="decimal"
+                :disabled="saving"
+              />
+              <button
+                type="button"
+                class="rate-fetch-btn"
+                :disabled="saving || fxRateStatus === 'fetching'"
+                :aria-label="t('pera.addExpense.fetchRate')"
+                @click="fetchFxRate"
+              >
+                <span
+                  class="ms ms--sm"
+                  aria-hidden="true"
+                  :class="{ 'rate-spin': fxRateStatus === 'fetching' }"
+                >{{ fxRateStatus === 'fetching' ? 'sync' : 'download' }}</span>
+                {{ fxRateStatus === 'fetching' ? t('pera.addExpense.fetchingRate') : t('pera.addExpense.fetchRate') }}
+              </button>
+            </div>
           </div>
         </div>
+
+        <p
+          v-if="fxRateStatus === 'ok' && fxRateAsOf"
+          class="add-currency-preview"
+          aria-live="polite"
+        >
+          {{ t('pera.addExpense.rateAsOf', { date: fxRateAsOf }) }}
+        </p>
+        <p
+          v-else-if="fxRateStatus === 'error'"
+          class="add-currency-preview add-currency-preview--err"
+          role="alert"
+        >
+          {{ t('pera.addExpense.rateError') }}
+        </p>
 
         <!-- Converted amount preview -->
         <p
@@ -150,20 +181,20 @@
       <div class="add-field">
         <span class="add-label" id="split-mode-label">{{ t('split.title') }}</span>
 
-        <!-- Primary modes row (Pantay always visible) -->
+        <!-- Primary modes row (Pantay + Per item) -->
         <div class="split-mode-chips" role="group" aria-labelledby="split-mode-label">
           <button
+            v-for="mode in PRIMARY_SPLIT_MODES"
+            :key="mode.value"
             type="button"
             class="split-chip"
-            :class="{ 'split-chip--active': form.splitMode === 'equal' }"
-            :aria-pressed="form.splitMode === 'equal'"
-            @click="setSplitMode('equal')"
+            :class="{ 'split-chip--active': form.splitMode === mode.value }"
+            :aria-pressed="form.splitMode === mode.value"
+            @click="setSplitMode(mode.value)"
           >
-            <span class="ms ms--sm" aria-hidden="true">group</span>
-            {{ t('split.pantay') }}
+            <span class="ms ms--sm" aria-hidden="true">{{ mode.icon }}</span>
+            {{ mode.label }}
           </button>
-
-          <!-- TODO: Per-item split (Phase 3b) -->
 
           <!-- More ways toggle -->
           <button
@@ -268,6 +299,208 @@
         </ul>
       </div>
 
+      <!-- PER ITEM: line items, assign each to members -->
+      <div v-if="form.splitMode === 'item'" class="split-subform">
+        <p class="split-subform__hint">{{ t('split.perItemHint') }}</p>
+        <ul class="item-list" role="list">
+          <li v-for="(line, idx) in form.lineItems" :key="line.id" class="item-row">
+            <div class="item-row__top">
+              <input
+                v-model="line.description"
+                type="text"
+                class="gala-input item-desc"
+                :placeholder="t('split.itemDescPlaceholder')"
+                :aria-label="t('split.itemDescAria', { n: idx + 1 })"
+                maxlength="60"
+              />
+              <div class="item-amount-wrap">
+                <span class="split-currency" aria-hidden="true">₱</span>
+                <input
+                  type="tel"
+                  inputmode="decimal"
+                  :value="toDisplay(line.amountCentavos)"
+                  class="split-amount-input"
+                  :aria-label="t('split.itemAmountAria', { n: idx + 1 })"
+                  @input="(e) => line.amountCentavos = Math.round((parseFloat(((e.target as HTMLInputElement).value).replace(/[^\d.]/g, '')) || 0) * 100)"
+                />
+              </div>
+              <button
+                type="button"
+                class="item-remove"
+                :aria-label="t('split.removeItem')"
+                @click="removeLineItem(line.id)"
+              >
+                <span class="ms ms--sm" aria-hidden="true">close</span>
+              </button>
+            </div>
+            <div class="item-row__members" role="group" :aria-label="t('split.itemMembersAria')">
+              <button
+                v-for="m in attendingMembers"
+                :key="m.profile_id"
+                type="button"
+                class="item-member-chip"
+                :class="{ 'item-member-chip--on': line.memberIds.includes(m.profile_id) }"
+                :aria-pressed="line.memberIds.includes(m.profile_id)"
+                @click="toggleItemMember(line, m.profile_id)"
+              >
+                {{ m.profile_id === currentUserId ? t('expense.you') : m.display_name }}
+              </button>
+            </div>
+          </li>
+        </ul>
+        <button type="button" class="item-add-btn" @click="addLineItem">
+          <span class="ms ms--sm" aria-hidden="true">add</span>
+          {{ t('split.addItem') }}
+        </button>
+        <div class="split-remaining" :class="{
+          'split-remaining--ok':   lineItemsRemaining === 0 && form.lineItems.length > 0,
+          'split-remaining--warn': lineItemsRemaining > 0,
+          'split-remaining--over': lineItemsRemaining < 0,
+        }">
+          <span class="ms ms--sm" aria-hidden="true">
+            {{ lineItemsRemaining === 0 ? 'check_circle' : lineItemsRemaining > 0 ? 'info' : 'warning' }}
+          </span>
+          <span v-if="lineItemsRemaining === 0 && form.lineItems.length > 0">{{ t('split.balanced') }}</span>
+          <span v-else-if="lineItemsRemaining > 0">{{ formatPHP(lineItemsRemaining) }} {{ t('split.unassigned') }}</span>
+          <span v-else-if="lineItemsRemaining < 0">{{ formatPHP(-lineItemsRemaining) }} {{ t('split.over') }}</span>
+          <span v-else>{{ t('split.noItems') }}</span>
+        </div>
+      </div>
+
+      <!-- EXCLUSION: skip people from an equal split -->
+      <div v-if="form.splitMode === 'exclusion'" class="split-subform">
+        <p class="split-subform__hint">{{ t('split.exclusionHint') }}</p>
+        <ul class="split-member-list" role="list">
+          <li v-for="m in attendingMembers" :key="m.profile_id" class="split-member-row split-exc-row">
+            <input
+              :id="`exc-${m.profile_id}`"
+              type="checkbox"
+              class="disc-check"
+              :checked="form.skipIds.includes(m.profile_id)"
+              @change="form.skipIds.includes(m.profile_id)
+                ? form.skipIds = form.skipIds.filter((x) => x !== m.profile_id)
+                : form.skipIds = [...form.skipIds, m.profile_id]"
+            />
+            <label :for="`exc-${m.profile_id}`" class="split-member-name split-exc-label">
+              {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+            </label>
+            <select
+              v-if="form.skipIds.includes(m.profile_id) && form.skipOverflow === 'partner'"
+              v-model="form.partnerMap[m.profile_id]"
+              class="gala-input gala-select split-partner-select"
+              :aria-label="t('split.partnerFor', { name: m.display_name })"
+            >
+              <option value="">{{ t('split.partnerPick') }}</option>
+              <option
+                v-for="p in attendingMembers.filter((x) => x.profile_id !== m.profile_id && !form.skipIds.includes(x.profile_id))"
+                :key="p.profile_id"
+                :value="p.profile_id"
+              >
+                {{ p.display_name }}
+              </option>
+            </select>
+          </li>
+        </ul>
+        <div class="exc-overflow" role="radiogroup" :aria-label="t('split.overflowLabel')">
+          <label class="exc-overflow__opt">
+            <input type="radio" value="spread" v-model="form.skipOverflow" />
+            {{ t('split.overflowSpread') }}
+          </label>
+          <label class="exc-overflow__opt">
+            <input type="radio" value="partner" v-model="form.skipOverflow" />
+            {{ t('split.overflowPartner') }}
+          </label>
+        </div>
+      </div>
+
+      <!-- PASALO (kontri): voluntary pledges per person -->
+      <div v-if="form.splitMode === 'pasalo'" class="split-subform">
+        <p class="split-subform__hint">{{ t('split.pasaloHint') }}</p>
+        <ul class="split-member-list" role="list">
+          <li v-for="m in attendingMembers" :key="m.profile_id" class="split-member-row">
+            <MemberAvatar :name="m.display_name" size="sm" />
+            <span class="split-member-name">
+              {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+            </span>
+            <div class="split-amount-wrap">
+              <span class="split-currency" aria-hidden="true">₱</span>
+              <input
+                type="tel"
+                inputmode="decimal"
+                :value="toDisplay(form.pledges[m.profile_id] ?? 0)"
+                class="split-amount-input"
+                :aria-label="t('split.pledgeAria', { name: m.display_name })"
+                @input="(e) => form.pledges[m.profile_id] = Math.round((parseFloat(((e.target as HTMLInputElement).value).replace(/[^\d.]/g, '')) || 0) * 100)"
+              />
+            </div>
+          </li>
+        </ul>
+        <div
+          class="pledge-bar"
+          role="progressbar"
+          :aria-valuenow="pledgeRatio"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-label="t('split.pledgeBarAria')"
+        >
+          <div
+            class="pledge-bar__fill"
+            :class="{ 'pledge-bar__fill--full': totalPledgedCentavos >= form.amountCentavos && form.amountCentavos > 0 }"
+            :style="{ width: pledgeRatio + '%' }"
+          />
+        </div>
+        <p class="pledge-status" :class="{
+          'pledge-status--full': totalPledgedCentavos === form.amountCentavos && form.amountCentavos > 0,
+          'pledge-status--over': totalPledgedCentavos > form.amountCentavos,
+        }">
+          <span class="ms ms--sm" aria-hidden="true">
+            {{ totalPledgedCentavos === form.amountCentavos ? 'check_circle' : totalPledgedCentavos > form.amountCentavos ? 'warning' : 'savings' }}
+          </span>
+          {{ t('split.pledgedOf', {
+            pledged: formatPHP(totalPledgedCentavos),
+            total: formatPHP(form.amountCentavos),
+          }) }}
+        </p>
+      </div>
+
+      <!-- ROOM COUNT: per-room split (fallback until Data 5d rooms ship) -->
+      <div v-if="form.splitMode === 'roomCount'" class="split-subform">
+        <p class="split-subform__hint">{{ t('split.roomCountHint') }}</p>
+        <div class="room-count-row">
+          <label class="add-label--sm" for="exp-rooms">{{ t('split.roomCountLabel') }}</label>
+          <input
+            id="exp-rooms"
+            v-model.number="form.roomCount"
+            type="number"
+            class="gala-input room-count-input"
+            min="1"
+            max="20"
+            step="1"
+            inputmode="numeric"
+          />
+          <span class="room-cost-hint" v-if="form.amountCentavos > 0 && form.roomCount > 0">
+            ≈ {{ formatPHP(Math.floor(form.amountCentavos / Math.max(1, form.roomCount))) }} {{ t('split.perRoom') }}
+          </span>
+        </div>
+        <div v-for="(room, idx) in form.roomMembers" :key="`room-${idx}`" class="room-slot">
+          <span class="room-slot__label">{{ t('split.roomN', { n: idx + 1 }) }}</span>
+          <div class="item-row__members" role="group" :aria-label="t('split.roomMembersAria', { n: idx + 1 })">
+            <button
+              v-for="m in attendingMembers"
+              :key="m.profile_id"
+              type="button"
+              class="item-member-chip"
+              :class="{ 'item-member-chip--on': room.includes(m.profile_id) }"
+              :aria-pressed="room.includes(m.profile_id)"
+              @click="toggleRoomMember(idx, m.profile_id)"
+            >
+              {{ m.profile_id === currentUserId ? t('expense.you') : m.display_name }}
+            </button>
+          </div>
+        </div>
+        <p class="pera-caveat">{{ t('split.roomCountCaveat') }}</p>
+      </div>
+
       <!-- LIBRE: one person treats -->
       <div v-if="form.splitMode === 'libre'" class="split-subform">
         <p class="split-subform__hint">{{ t('split.whoTreats') }}</p>
@@ -359,6 +592,189 @@
         </div>
       </div>
 
+      <!-- Partial attendance (5f-7) — who was here for this expense? -->
+      <div class="add-field">
+        <button
+          type="button"
+          class="disc-toggle"
+          :aria-expanded="showAttendance"
+          @click="showAttendance = !showAttendance"
+        >
+          <span class="ms ms--sm" aria-hidden="true">
+            {{ showAttendance ? 'expand_less' : 'people' }}
+          </span>
+          {{ t('split.whoWasHere') }}
+          <span
+            v-if="form.attendingIds.length !== members.length"
+            class="disc-toggle__badge"
+          >{{ form.attendingIds.length }}/{{ members.length }}</span>
+        </button>
+        <div v-if="showAttendance" class="disc-panel">
+          <p class="disc-hint">{{ t('split.whoWasHereHint') }}</p>
+          <ul class="disc-member-list" role="list">
+            <li v-for="m in members" :key="m.profile_id" class="disc-member-row">
+              <input
+                :id="`att-${m.profile_id}`"
+                type="checkbox"
+                class="disc-check"
+                :checked="form.attendingIds.includes(m.profile_id)"
+                @change="form.attendingIds.includes(m.profile_id)
+                  ? form.attendingIds = form.attendingIds.filter((x) => x !== m.profile_id)
+                  : form.attendingIds = [...form.attendingIds, m.profile_id]"
+              />
+              <label :for="`att-${m.profile_id}`" class="disc-member-label">
+                {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+              </label>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Group units (5f-4) — couple / family linking -->
+      <div class="add-field">
+        <button
+          type="button"
+          class="disc-toggle"
+          :aria-expanded="showGroupUnits"
+          @click="showGroupUnits = !showGroupUnits"
+        >
+          <span class="ms ms--sm" aria-hidden="true">
+            {{ showGroupUnits ? 'expand_less' : 'family_restroom' }}
+          </span>
+          {{ t('split.groupUnits') }}
+          <span
+            v-if="form.groupUnits.length > 0"
+            class="disc-toggle__badge"
+          >{{ form.groupUnits.length }}</span>
+        </button>
+        <div v-if="showGroupUnits" class="disc-panel">
+          <p class="disc-hint">{{ t('split.groupUnitsHint') }}</p>
+          <div v-for="(unit, uIdx) in form.groupUnits" :key="`gu-${uIdx}`" class="group-unit">
+            <div class="group-unit__header">
+              <span class="group-unit__label">{{ t('split.unitN', { n: uIdx + 1 }) }}</span>
+              <button
+                type="button"
+                class="group-unit__remove"
+                :aria-label="t('split.removeUnit')"
+                @click="removeGroupUnit(uIdx)"
+              >
+                <span class="ms ms--sm" aria-hidden="true">close</span>
+              </button>
+            </div>
+            <div class="item-row__members" role="group" :aria-label="t('split.unitMembersAria')">
+              <button
+                v-for="m in attendingMembers"
+                :key="m.profile_id"
+                type="button"
+                class="item-member-chip"
+                :class="{
+                  'item-member-chip--on': unit.includes(m.profile_id),
+                  'item-member-chip--disabled': !unit.includes(m.profile_id) && memberInAnyGroup(m.profile_id, uIdx),
+                }"
+                :aria-pressed="unit.includes(m.profile_id)"
+                :disabled="!unit.includes(m.profile_id) && memberInAnyGroup(m.profile_id, uIdx)"
+                @click="toggleGroupMember(uIdx, m.profile_id)"
+              >
+                {{ m.profile_id === currentUserId ? t('expense.you') : m.display_name }}
+              </button>
+            </div>
+          </div>
+          <button type="button" class="item-add-btn" @click="startGroupUnit">
+            <span class="ms ms--sm" aria-hidden="true">add_link</span>
+            {{ t('split.addUnit') }}
+          </button>
+
+          <!-- Kids pay 0 -->
+          <label class="disc-label" style="margin-top: 8px">{{ t('split.kidsLabel') }}</label>
+          <ul class="disc-member-list" role="list">
+            <li v-for="m in attendingMembers" :key="`kid-${m.profile_id}`" class="disc-member-row">
+              <input
+                :id="`kid-${m.profile_id}`"
+                type="checkbox"
+                class="disc-check"
+                :checked="form.kidsIds.includes(m.profile_id)"
+                @change="toggleKid(m.profile_id)"
+              />
+              <label :for="`kid-${m.profile_id}`" class="disc-member-label">
+                {{ m.profile_id === currentUserId ? `${m.display_name} (${t('expense.you')})` : m.display_name }}
+              </label>
+            </li>
+          </ul>
+          <p class="disc-hint">{{ t('split.kidsHint') }}</p>
+        </div>
+      </div>
+
+      <!-- Add-ons (5f-9) — service charge, tax, tip -->
+      <div class="add-field">
+        <button
+          type="button"
+          class="disc-toggle"
+          :aria-expanded="showAddOns"
+          @click="showAddOns = !showAddOns"
+        >
+          <span class="ms ms--sm" aria-hidden="true">
+            {{ showAddOns ? 'expand_less' : 'receipt_long' }}
+          </span>
+          {{ t('split.addOns') }}
+          <span
+            v-if="form.serviceChargePct > 0 || form.taxPct > 0 || form.tipCentavos > 0"
+            class="disc-toggle__badge"
+          >{{ t('discount.active') }}</span>
+        </button>
+        <div v-if="showAddOns" class="disc-panel">
+          <div class="addon-grid">
+            <div class="addon-col">
+              <label class="add-label--sm" for="addon-svc">{{ t('split.serviceCharge') }}</label>
+              <div class="addon-input-wrap">
+                <input
+                  id="addon-svc"
+                  v-model.number="form.serviceChargePct"
+                  type="number"
+                  min="0"
+                  max="30"
+                  step="0.5"
+                  inputmode="decimal"
+                  class="gala-input addon-input"
+                />
+                <span class="addon-input-unit" aria-hidden="true">%</span>
+              </div>
+            </div>
+            <div class="addon-col">
+              <label class="add-label--sm" for="addon-tax">{{ t('split.tax') }}</label>
+              <div class="addon-input-wrap">
+                <input
+                  id="addon-tax"
+                  v-model.number="form.taxPct"
+                  type="number"
+                  min="0"
+                  max="30"
+                  step="0.5"
+                  inputmode="decimal"
+                  class="gala-input addon-input"
+                />
+                <span class="addon-input-unit" aria-hidden="true">%</span>
+              </div>
+            </div>
+            <div class="addon-col">
+              <label class="add-label--sm" for="addon-tip">{{ t('split.tip') }}</label>
+              <div class="addon-input-wrap">
+                <span class="addon-input-unit addon-input-unit--leading" aria-hidden="true">₱</span>
+                <input
+                  id="addon-tip"
+                  v-model.number="tipPesos"
+                  type="number"
+                  min="0"
+                  step="1"
+                  inputmode="numeric"
+                  class="gala-input addon-input addon-input--leading"
+                />
+              </div>
+            </div>
+          </div>
+          <p class="disc-hint">{{ t('split.addOnsHint') }}</p>
+        </div>
+      </div>
+
       <!-- Error -->
       <p v-if="saveError" class="add-error" role="alert">{{ saveError }}</p>
 
@@ -433,17 +849,35 @@ const { addExpense, editExpense } = useExpenses()
 
 const isEditMode = computed(() => !!props.expense)
 
-type SplitMode = 'equal' | 'custom' | 'shares' | 'libre'
+type SplitMode = 'equal' | 'item' | 'custom' | 'shares' | 'libre' | 'exclusion' | 'pasalo' | 'roomCount'
 
-// "More ways" modes live under a toggle — only Pantay (and future Per-item) are primary
+// Primary split modes shown above "More ways"
+const PRIMARY_SPLIT_MODES = computed(() => [
+  { value: 'equal' as SplitMode, icon: 'group',   label: t('split.pantay') },
+  { value: 'item'  as SplitMode, icon: 'list_alt', label: t('split.perItem') },
+])
+
+// "More ways" modes live under a toggle
 const MORE_SPLIT_MODES = computed(() => [
-  { value: 'custom' as SplitMode, icon: 'edit',              label: t('split.custom') },
-  { value: 'shares' as SplitMode, icon: 'bar_chart',         label: t('split.pasalo') },
-  { value: 'libre'  as SplitMode, icon: 'volunteer_activism', label: t('split.libre') },
+  { value: 'custom'    as SplitMode, icon: 'edit',               label: t('split.custom') },
+  { value: 'shares'    as SplitMode, icon: 'bar_chart',          label: t('split.byShares') },
+  { value: 'pasalo'    as SplitMode, icon: 'savings',            label: t('split.pasalo') },
+  { value: 'exclusion' as SplitMode, icon: 'person_remove',      label: t('split.exclusion') },
+  { value: 'libre'     as SplitMode, icon: 'volunteer_activism', label: t('split.libre') },
+  { value: 'roomCount' as SplitMode, icon: 'bed',                label: t('split.roomCount') },
 ])
 
 const showMoreModes = ref(false)
-const isMoreMode = computed(() => form.splitMode !== 'equal')
+const isMoreMode = computed(() =>
+  form.splitMode !== 'equal' && form.splitMode !== 'item',
+)
+
+interface LineItem {
+  id: string
+  description: string
+  amountCentavos: number
+  memberIds: string[]
+}
 
 const form = reactive({
   amountCentavos: 0,
@@ -458,6 +892,34 @@ const form = reactive({
   exchangeRate: 1,
   voucherTargetId: '' as string,
   seniorPWDIds: [] as string[],
+
+  // 5f-1 Per-item split: lines summed into a MixedBill
+  lineItems: [] as LineItem[],
+
+  // 5f-2 Exclusion split: who's skipped on an otherwise-equal line
+  skipIds: [] as string[],
+  skipOverflow: 'spread' as 'spread' | 'partner',
+  partnerMap: {} as Record<string, string>,
+
+  // 5f-3 Pasalo (kontri) pledges — voluntary contributions per person
+  pledges: {} as Record<string, number>, // centavos
+
+  // 5f-4 Group units: linked members (couple/family = 1 unit). Each sub-array is one unit.
+  groupUnits: [] as string[][],
+  // Kids pay 0: marked member IDs (within a group unit, children owe nothing)
+  kidsIds: [] as string[],
+
+  // 5f-7 Partial attendance — defaults to all members; toggled off = excluded.
+  attendingIds: [] as string[],
+
+  // 5f-8 Room-based lodging fallback (manual N rooms + per-room member picker)
+  roomCount: 2,
+  roomMembers: [] as string[][], // index = room, value = memberIds
+
+  // 5f-9 Service charge / tax / tip add-ons (whole-bill proportional)
+  serviceChargePct: 0,
+  taxPct: 0,
+  tipCentavos: 0,
 })
 
 const CURRENCY_OPTIONS = ['PHP', 'USD', 'EUR', 'JPY', 'KRW', 'THB', 'SGD', 'HKD', 'MYR', 'IDR', 'VND', 'TWD', 'CNY', 'AUD', 'GBP']
@@ -470,6 +932,36 @@ const voucherCentavos = computed(() => Math.max(0, Math.round(voucherPesos.value
 const hasActiveDiscount = computed(() =>
   voucherCentavos.value > 0 || form.seniorPWDIds.length > 0,
 )
+
+// ── Phase 5f UI toggles ───────────────────────────────────────────────────────
+const showAttendance = ref(false)
+const showAddOns = ref(false)
+const showGroupUnits = ref(false)
+const tipPesos = ref(0)
+const fxRateStatus = ref<null | 'fetching' | 'ok' | 'error'>(null)
+const fxRateAsOf = ref<string | null>(null)
+
+// Pledged (pasalo) running total
+const totalPledgedCentavos = computed(() => {
+  let t = 0
+  for (const v of Object.values(form.pledges)) t += Math.max(0, v)
+  return t
+})
+
+const pledgeRatio = computed(() => {
+  if (form.amountCentavos === 0) return 0
+  return Math.min(100, Math.round((totalPledgedCentavos.value / form.amountCentavos) * 100))
+})
+
+// Members who count for the current expense — "who was here?" picker filter.
+const attendingMembers = computed(() => {
+  const set = new Set(form.attendingIds)
+  return props.members.filter((m) => set.has(m.profile_id))
+})
+
+// Keep tipCentavos in sync with the display input
+watch(tipPesos, (v) => { form.tipCentavos = Math.max(0, Math.round(v * 100)) })
+
 
 const saving = ref(false)
 const saveError = ref('')
@@ -653,6 +1145,30 @@ watch(
       showDiscounts.value = false
       initMemberData()
     }
+
+    // Reset the Phase 5f state on every open (edit or add).
+    // Edit mode doesn't yet reconstruct line items / pledges / etc. from the
+    // persisted shares — keep the UI blank so a user editing an old expense
+    // doesn't accidentally see the wrong sub-form.
+    form.lineItems = []
+    form.skipIds = []
+    form.skipOverflow = 'spread'
+    form.partnerMap = {}
+    form.pledges = {}
+    form.groupUnits = []
+    form.kidsIds = []
+    form.attendingIds = props.members.map((m) => m.profile_id)
+    form.roomCount = 2
+    form.roomMembers = []
+    form.serviceChargePct = 0
+    form.taxPct = 0
+    form.tipCentavos = 0
+    showAttendance.value = false
+    showAddOns.value = false
+    showGroupUnits.value = false
+    tipPesos.value = 0
+    fxRateStatus.value = null
+    fxRateAsOf.value = null
   },
 )
 
@@ -663,6 +1179,113 @@ function initMemberData() {
   for (const m of props.members) {
     form.customAmounts[m.profile_id] ??= 0
     form.weights[m.profile_id] ??= 1
+    form.pledges[m.profile_id] ??= 0
+  }
+  if (form.attendingIds.length === 0) {
+    form.attendingIds = props.members.map((m) => m.profile_id)
+  }
+}
+
+// ── 5f-1 Per-item helpers ────────────────────────────────────────────────────
+function addLineItem() {
+  form.lineItems.push({
+    id: `li-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    description: '',
+    amountCentavos: 0,
+    memberIds: attendingMembers.value.map((m) => m.profile_id),
+  })
+}
+
+function removeLineItem(id: string) {
+  form.lineItems = form.lineItems.filter((l) => l.id !== id)
+}
+
+function toggleItemMember(line: LineItem, profileId: string) {
+  const idx = line.memberIds.indexOf(profileId)
+  if (idx === -1) line.memberIds.push(profileId)
+  else line.memberIds.splice(idx, 1)
+}
+
+const lineItemsTotal = computed(() => form.lineItems.reduce((a, l) => a + l.amountCentavos, 0))
+const lineItemsRemaining = computed(() => form.amountCentavos - lineItemsTotal.value)
+
+// ── 5f-4 Group units helpers ────────────────────────────────────────────────
+function startGroupUnit() { form.groupUnits.push([]) }
+function removeGroupUnit(idx: number) { form.groupUnits.splice(idx, 1) }
+
+function memberInAnyGroup(profileId: string, exceptIdx = -1): boolean {
+  return form.groupUnits.some((g, i) => i !== exceptIdx && g.includes(profileId))
+}
+
+function toggleGroupMember(unitIdx: number, profileId: string) {
+  const unit = form.groupUnits[unitIdx]
+  if (!unit) return
+  const pos = unit.indexOf(profileId)
+  if (pos >= 0) {
+    unit.splice(pos, 1)
+    form.kidsIds = form.kidsIds.filter((k) => k !== profileId)
+  } else if (!memberInAnyGroup(profileId, unitIdx)) {
+    unit.push(profileId)
+  }
+}
+
+function toggleKid(profileId: string) {
+  const idx = form.kidsIds.indexOf(profileId)
+  if (idx >= 0) form.kidsIds.splice(idx, 1)
+  else form.kidsIds.push(profileId)
+}
+
+// ── 5f-8 Room-count helpers ─────────────────────────────────────────────────
+function ensureRoomSlots(n: number) {
+  while (form.roomMembers.length < n) form.roomMembers.push([])
+  while (form.roomMembers.length > n) form.roomMembers.pop()
+}
+
+function toggleRoomMember(roomIdx: number, profileId: string) {
+  // Remove from every other room first (member can only be in one room)
+  form.roomMembers.forEach((room, i) => {
+    if (i !== roomIdx) {
+      const pos = room.indexOf(profileId)
+      if (pos >= 0) room.splice(pos, 1)
+    }
+  })
+  const room = form.roomMembers[roomIdx]
+  if (!room) return
+  const pos = room.indexOf(profileId)
+  if (pos >= 0) room.splice(pos, 1)
+  else room.push(profileId)
+}
+
+watch(() => form.roomCount, (n) => { if (form.splitMode === 'roomCount') ensureRoomSlots(Math.max(1, n)) })
+
+// ── 5f-5 Multi-currency rate fetch ──────────────────────────────────────────
+// Free, no key: open.er-api.com. Returns rates with USD base; we pivot to PHP.
+// Cached in-memory for the session.
+const fxCache = new Map<string, { rate: number; asOf: string }>()
+async function fetchFxRate() {
+  if (form.currency === 'PHP' || !form.currency) return
+  const key = form.currency
+  const cached = fxCache.get(key)
+  if (cached) {
+    form.exchangeRate = cached.rate
+    fxRateAsOf.value = cached.asOf
+    fxRateStatus.value = 'ok'
+    return
+  }
+  fxRateStatus.value = 'fetching'
+  try {
+    const res = await fetch(`https://open.er-api.com/v6/latest/${key}`)
+    if (!res.ok) throw new Error('fx http ' + res.status)
+    const data = await res.json() as { rates?: Record<string, number>; time_last_update_utc?: string }
+    const phpRate = data.rates?.['PHP']
+    if (!phpRate || phpRate <= 0) throw new Error('no php rate')
+    const asOf = (data.time_last_update_utc ?? new Date().toUTCString()).slice(0, 16)
+    form.exchangeRate = Math.round(phpRate * 10000) / 10000
+    fxRateAsOf.value = asOf
+    fxCache.set(key, { rate: form.exchangeRate, asOf })
+    fxRateStatus.value = 'ok'
+  } catch {
+    fxRateStatus.value = 'error'
   }
 }
 
@@ -676,7 +1299,10 @@ function setSplitMode(mode: SplitMode) {
   form.splitMode = mode
   if (mode === 'libre') form.treaterId = form.paidBy
   if (mode === 'custom') distributeEqually()
-  if (mode !== 'equal') showMoreModes.value = true
+  if (mode === 'item' && form.lineItems.length === 0) addLineItem()
+  if (mode === 'roomCount') ensureRoomSlots(Math.max(1, form.roomCount))
+  if (mode !== 'equal' && mode !== 'item') showMoreModes.value = true
+  else showMoreModes.value = false
 }
 
 function toggleMoreModes() {
@@ -749,6 +1375,23 @@ const canSave = computed(() => {
     const totalWeight = Object.values(form.weights).reduce((a, b) => a + b, 0)
     if (totalWeight === 0) return false
   }
+  if (form.splitMode === 'item') {
+    if (form.lineItems.length === 0) return false
+    if (lineItemsRemaining.value !== 0) return false
+    if (form.lineItems.some((l) => l.memberIds.length === 0 || l.amountCentavos <= 0)) return false
+  }
+  if (form.splitMode === 'pasalo') {
+    if (totalPledgedCentavos.value !== form.amountCentavos) return false
+  }
+  if (form.splitMode === 'exclusion' && form.skipOverflow === 'partner') {
+    if (form.skipIds.some((id) => !form.partnerMap[id])) return false
+  }
+  if (form.splitMode === 'roomCount') {
+    if (form.roomCount < 1) return false
+    const assigned = new Set<string>()
+    for (const r of form.roomMembers) r.forEach((id) => assigned.add(id))
+    if (assigned.size === 0) return false
+  }
   return true
 })
 
@@ -773,7 +1416,28 @@ function adjustWeight(profileId: string, delta: number) {
   form.weights[profileId] = Math.max(0, current + delta)
 }
 
+// True when any Phase 5f modifier is in play on top of a base mode.
+// Triggers engine-run-locally → custom shares so the composable gets final numbers.
+const hasEngineOnlyModifiers = computed(() =>
+  form.lineItems.length > 0 ||
+  form.skipIds.length > 0 ||
+  form.groupUnits.length > 0 ||
+  form.kidsIds.length > 0 ||
+  form.attendingIds.length !== props.members.length ||
+  form.serviceChargePct > 0 ||
+  form.taxPct > 0 ||
+  form.tipCentavos > 0 ||
+  form.splitMode === 'item' ||
+  form.splitMode === 'exclusion' ||
+  form.splitMode === 'pasalo' ||
+  form.splitMode === 'roomCount',
+)
+
 function buildSplitConfig(): SplitConfig {
+  // Engine-only modes + modifiers → compute locally, feed as custom.
+  if (hasEngineOnlyModifiers.value || hasActiveDiscount.value) {
+    return buildEngineCustomShares()
+  }
   if (form.splitMode === 'custom') {
     return { mode: 'custom', customShares: { ...form.customAmounts } }
   }
@@ -784,6 +1448,174 @@ function buildSplitConfig(): SplitConfig {
     return { mode: 'libre', treaterId: form.treaterId }
   }
   return { mode: 'equal' }
+}
+
+// Runs the full engine locally and returns shares as a custom map. Handles every
+// Phase 5f modifier (line items, group units, exclusions, service/tax/tip,
+// discounts). Any mode not caught here falls back to a single equal line.
+function buildEngineCustomShares(): SplitConfig {
+  const allMembers = props.members.map((m) => m.profile_id)
+  const attending = form.attendingIds.length > 0
+    ? form.attendingIds.filter((id) => allMembers.includes(id))
+    : allMembers
+
+  const lines: MixedBill['lines'] = []
+
+  if (form.splitMode === 'item' && form.lineItems.length > 0) {
+    // Each line item becomes its own BillLine split equally among its members.
+    for (const li of form.lineItems) {
+      const participants = li.memberIds.filter((id) => attending.includes(id))
+      if (participants.length === 0 || li.amountCentavos <= 0) continue
+      lines.push({
+        id: li.id,
+        description: li.description,
+        amountCentavos: li.amountCentavos,
+        mode: 'equal',
+        participants,
+        skipOverflow: 'spread',
+      })
+    }
+  } else if (form.splitMode === 'exclusion') {
+    lines.push({
+      id: 'excl-1',
+      description: form.description || '',
+      amountCentavos: form.amountCentavos,
+      mode: 'exclusion',
+      participants: attending,
+      skipIds: [...form.skipIds],
+      skipOverflow: form.skipOverflow,
+      partnerMap: { ...form.partnerMap },
+    })
+  } else if (form.splitMode === 'pasalo') {
+    // Pledges act as exact amounts per contributor. Anyone not pledging owes 0.
+    const customShares: Record<string, number> = {}
+    for (const id of attending) customShares[id] = Math.max(0, form.pledges[id] ?? 0)
+    lines.push({
+      id: 'pasalo-1',
+      description: form.description || '',
+      amountCentavos: form.amountCentavos,
+      mode: 'custom',
+      participants: attending,
+      skipOverflow: 'spread',
+      customShares,
+    })
+  } else if (form.splitMode === 'roomCount') {
+    // Split the bill into N equal room buckets, then each bucket equally among its members.
+    const nRooms = Math.max(1, form.roomCount)
+    const perRoom = Math.floor(form.amountCentavos / nRooms)
+    const remainder = form.amountCentavos - perRoom * nRooms
+    for (let i = 0; i < nRooms; i++) {
+      const roomAmt = perRoom + (i === 0 ? remainder : 0)
+      const occupants = (form.roomMembers[i] ?? []).filter((id) => attending.includes(id))
+      if (occupants.length === 0) continue
+      lines.push({
+        id: `room-${i}`,
+        description: `${form.description || ''} · ${t('split.roomN', { n: i + 1 })}`,
+        amountCentavos: roomAmt,
+        mode: 'equal',
+        participants: occupants,
+        skipOverflow: 'spread',
+      })
+    }
+  } else if (form.splitMode === 'custom') {
+    lines.push({
+      id: 'cust-1',
+      description: form.description || '',
+      amountCentavos: form.amountCentavos,
+      mode: 'custom',
+      participants: attending,
+      skipOverflow: 'spread',
+      customShares: { ...form.customAmounts },
+    })
+  } else if (form.splitMode === 'shares') {
+    lines.push({
+      id: 'shr-1',
+      description: form.description || '',
+      amountCentavos: form.amountCentavos,
+      mode: 'shares',
+      participants: attending,
+      skipOverflow: 'spread',
+      customShares: { ...form.weights },
+    })
+  } else if (form.splitMode === 'libre') {
+    lines.push({
+      id: 'libre-1',
+      description: form.description || '',
+      amountCentavos: form.amountCentavos,
+      mode: 'libre',
+      participants: attending,
+      treaterId: form.treaterId,
+      skipOverflow: 'spread',
+    })
+  } else {
+    lines.push({
+      id: 'eq-1',
+      description: form.description || '',
+      amountCentavos: form.amountCentavos,
+      mode: 'equal',
+      participants: attending,
+      skipOverflow: 'spread',
+    })
+  }
+
+  const bill: MixedBill = {
+    id: 'tmp',
+    lines,
+    allParticipants: allMembers,
+    serviceChargeCentavos: form.serviceChargePct > 0
+      ? Math.round(form.amountCentavos * (form.serviceChargePct / 100))
+      : 0,
+    taxCentavos: form.taxPct > 0
+      ? Math.round(form.amountCentavos * (form.taxPct / 100))
+      : 0,
+    tipCentavos: form.tipCentavos,
+    seniorPWDIds: [...form.seniorPWDIds],
+    voucherCentavos: voucherCentavos.value || undefined,
+    voucherTargetId: form.voucherTargetId || null,
+    roundingRule: 'peso',
+    roundingAbsorberId: form.paidBy,
+  }
+
+  const result = splitMixedBill(bill)
+  const shares: Record<string, number> = {}
+  for (const id of allMembers) shares[id] = 0
+  for (const s of result) shares[s.profileId] = s.shareCentavos
+
+  // Group units: redistribute within each unit — one head bears the unit's
+  // whole burden, kids (opt-in) are forced to 0.
+  if (form.groupUnits.length > 0) {
+    for (const unit of form.groupUnits) {
+      if (unit.length < 2) continue
+      const headId = unit[0]!
+      let sum = 0
+      for (const id of unit) {
+        sum += shares[id] ?? 0
+        if (id !== headId) shares[id] = 0
+      }
+      shares[headId] = sum
+    }
+  }
+  // Kids pay 0: strip remaining to others proportionally
+  if (form.kidsIds.length > 0) {
+    let kidSum = 0
+    for (const id of form.kidsIds) {
+      kidSum += shares[id] ?? 0
+      shares[id] = 0
+    }
+    if (kidSum > 0) {
+      const adults = allMembers.filter((id) => !form.kidsIds.includes(id) && (shares[id] ?? 0) > 0)
+      const n = adults.length
+      if (n > 0) {
+        const perAdult = Math.floor(kidSum / n)
+        const rem = kidSum - perAdult * n
+        adults.forEach((id, i) => {
+          shares[id] = (shares[id] ?? 0) + perAdult + (i === 0 ? rem : 0)
+        })
+      }
+    }
+  }
+
+  return { mode: 'custom', customShares: shares }
 }
 
 // Voucher + senior/PWD go through the composable so the values persist on the
@@ -798,45 +1630,12 @@ function buildDiscountConfig(): DiscountConfig {
   }
 }
 
-// Edit path only: editExpense's reshare computeShares doesn't take a discount
-// argument, so to keep shares consistent with voucher/senior we compute the
-// final per-person map via the engine and pass as custom.
-function buildDiscountedCustomSplit(): SplitConfig {
-  const participants = props.members.map((m) => m.profile_id)
-  const bill: MixedBill = {
-    id: 'tmp',
-    lines: [{
-      id: 'line-1',
-      description: form.description || '',
-      amountCentavos: form.amountCentavos,
-      mode: 'equal',
-      participants,
-      skipOverflow: 'spread',
-    }],
-    allParticipants: participants,
-    seniorPWDIds: [...form.seniorPWDIds],
-    voucherCentavos: voucherCentavos.value || undefined,
-    voucherTargetId: form.voucherTargetId || null,
-    roundingRule: 'peso',
-    roundingAbsorberId: form.paidBy,
-  }
-  const result = splitMixedBill(bill)
-  const shares: Record<string, number> = {}
-  for (const s of result) shares[s.profileId] = s.shareCentavos
-  return { mode: 'custom', customShares: shares }
-}
-
 async function handleSave() {
   saving.value = true
   saveError.value = ''
 
   if (isEditMode.value && props.expense) {
-    // If a discount is active on edit, computeShares inside editExpense doesn't
-    // know about voucher/senior. Run the engine locally and pass as custom
-    // shares so the breakdown matches what BakitSheet will render.
-    const editSplitConfig = form.splitMode === 'equal' && hasActiveDiscount.value
-      ? buildDiscountedCustomSplit()
-      : buildSplitConfig()
+    const editSplitConfig = buildSplitConfig()
 
     const ok = await editExpense(
       props.expense.id,
@@ -1446,5 +2245,326 @@ async function handleSave() {
   font-size: 0.75rem;
   color: var(--gala-muted);
   margin: 0;
+}
+
+// ── 5f-1 Per-item split ──────────────────────────────────────────────────────
+.item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: var(--gala-papel);
+  border: 1px solid var(--gala-card-border);
+  border-radius: 10px;
+}
+
+.item-row__top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.item-desc {
+  flex: 1;
+  min-width: 0;
+}
+
+.item-amount-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.item-remove {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--gala-card-border);
+  background: #fff;
+  color: var(--gala-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  &:hover { color: var(--gala-danger-text); border-color: var(--gala-danger-text); }
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+}
+
+.item-row__members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.item-member-chip {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 99px;
+  border: 1.5px solid var(--gala-card-border);
+  background: #fff;
+  color: var(--gala-muted);
+  font-family: var(--gala-font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+
+  &--on {
+    border-color: var(--gala-tinta);
+    background: var(--gala-tinta);
+    color: #fff;
+  }
+
+  &--disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+}
+
+.item-add-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1.5px dashed var(--gala-card-border);
+  background: #fff;
+  color: var(--gala-muted);
+  font-family: var(--gala-font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover { border-color: var(--gala-tinta); color: var(--gala-tinta); }
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+}
+
+// ── 5f-2 Exclusion ───────────────────────────────────────────────────────────
+.split-exc-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+.split-exc-label {
+  cursor: pointer;
+  flex: 1;
+}
+.split-partner-select {
+  min-width: 140px;
+  flex-shrink: 0;
+}
+.exc-overflow {
+  display: flex;
+  gap: 16px;
+  padding-top: 6px;
+  border-top: 1px solid var(--gala-card-border);
+}
+.exc-overflow__opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--gala-tinta);
+  cursor: pointer;
+  min-height: 44px;
+
+  input[type="radio"] { accent-color: var(--gala-jeep); width: 18px; height: 18px; }
+}
+
+// ── 5f-3 Pasalo (kontri) bar ─────────────────────────────────────────────────
+.pledge-bar {
+  width: 100%;
+  height: 10px;
+  border-radius: 99px;
+  background: var(--gala-card-border);
+  overflow: hidden;
+}
+.pledge-bar__fill {
+  height: 100%;
+  background: var(--gala-araw);
+  transition: width 0.18s ease-out;
+  &--full { background: var(--gala-dahon-fill); }
+}
+.pledge-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--gala-muted);
+
+  &--full { color: var(--gala-dahon-text); }
+  &--over { color: var(--gala-danger-text); }
+
+  .ms { font-size: 16px !important; }
+}
+
+// ── 5f-4 Group units ────────────────────────────────────────────────────────
+.group-unit {
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid var(--gala-card-border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.group-unit__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.group-unit__label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--gala-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.group-unit__remove {
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  color: var(--gala-muted);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover { color: var(--gala-danger-text); background: var(--gala-papel); }
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+}
+
+// ── 5f-5 FX fetch ────────────────────────────────────────────────────────────
+.rate-row {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+
+  .gala-input { flex: 1; min-width: 0; }
+}
+.rate-fetch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--gala-card-border);
+  background: #fff;
+  color: var(--gala-muted);
+  font-family: var(--gala-font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  flex-shrink: 0;
+
+  &:hover { color: var(--gala-tinta); border-color: var(--gala-tinta); }
+  &:disabled { opacity: 0.4; cursor: not-allowed; }
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+}
+.rate-spin {
+  animation: rate-rot 1s linear infinite;
+}
+@keyframes rate-rot { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .rate-spin { animation: none; }
+}
+.add-currency-preview--err { color: var(--gala-danger-text); }
+
+// ── 5f-8 Room count ──────────────────────────────────────────────────────────
+.room-count-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.room-count-input {
+  width: 72px;
+  flex-shrink: 0;
+}
+.room-cost-hint {
+  font-family: var(--gala-font-money);
+  font-size: 0.8125rem;
+  color: var(--gala-muted);
+}
+.room-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--gala-papel);
+  border: 1px solid var(--gala-card-border);
+  border-radius: 10px;
+}
+.room-slot__label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--gala-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.pera-caveat {
+  font-size: 0.75rem;
+  color: var(--gala-muted);
+  margin: 0;
+}
+
+// ── 5f-9 Add-ons grid ────────────────────────────────────────────────────────
+.addon-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.addon-col {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.addon-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.addon-input {
+  width: 100%;
+  padding-right: 28px;
+  min-height: 44px;
+
+  &--leading { padding-right: 8px; padding-left: 28px; }
+}
+.addon-input-unit {
+  position: absolute;
+  right: 10px;
+  font-family: var(--gala-font-money);
+  color: var(--gala-muted);
+  pointer-events: none;
+
+  &--leading { left: 10px; right: auto; }
 }
 </style>

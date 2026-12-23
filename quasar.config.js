@@ -179,7 +179,11 @@ export default defineConfig((/* ctx */) => {
       // useCredentialsForManifestTag: true,
       // injectPWAMetaTags: false,
       // extendPWACustomSWConf (rolldownConf) {},
-      // extendPWAGenerateSWOptions (cfg) {},
+      extendPWAGenerateSWOptions (cfg) {
+        // Pull in the web-push handler. The file is served statically from
+        // /public so Workbox can `importScripts` it at SW install time.
+        cfg.importScripts = (cfg.importScripts || []).concat(['push-sw.js'])
+      },
       // extendPWAInjectManifestOptions (cfg) {},
       // extendPWASwTsConfig (tsConfig) {}
     },

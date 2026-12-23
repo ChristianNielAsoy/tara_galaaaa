@@ -8,6 +8,23 @@
       </div>
     </header>
 
+    <!-- Your ride (5e) — shown when the current user is a passenger -->
+    <router-link
+      v-if="myRide"
+      :to="`/trip/${tripId}/byahe`"
+      class="today-ride"
+      :aria-label="t('today.ride.aria')"
+    >
+      <span class="ms today-ride__icon" aria-hidden="true">directions_car</span>
+      <div class="today-ride__text">
+        <span class="today-ride__label">{{ t('today.ride.title') }}</span>
+        <span class="today-ride__detail">
+          {{ myRide.label }}<template v-if="myRide.departure_time">, {{ t('today.ride.leaves', { time: formatRideTime(myRide.departure_time) }) }}</template>
+        </span>
+      </div>
+      <span class="ms today-ride__chev" aria-hidden="true">chevron_right</span>
+    </router-link>
+
     <!-- Loading -->
     <div v-if="loading" class="today-state">
       <div v-for="i in 3" :key="i" class="today-skeleton" />
@@ -133,6 +150,8 @@ import { useAlerts, type Alert, type AlertKind } from '@/composables/useAlerts'
 import { useCheckins } from '@/composables/useCheckins'
 import { useExpenses } from '@/composables/useExpenses'
 import { useSettlements } from '@/composables/useSettlements'
+import { useRides } from '@/composables/useRides'
+import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -147,6 +166,22 @@ const {
 } = useCheckins()
 const { expenses, listExpenses } = useExpenses()
 const { settlements, loadSettlements } = useSettlements()
+const { rides, listRides } = useRides()
+const authStore = useAuthStore()
+
+// The user's ride for the day — first ride they're a passenger on.
+const myRide = computed(() => {
+  const uid = authStore.user?.id
+  if (!uid) return null
+  return rides.value.find((r) =>
+    r.assignments.some((a) => a.profile_id === uid) ||
+    r.driver_profile_id === uid,
+  ) ?? null
+})
+
+function formatRideTime(t2: string): string {
+  return t2.slice(0, 5)
+}
 
 const trip = ref<Awaited<ReturnType<typeof getTrip>>>(null)
 const loading = ref(false)
@@ -293,6 +328,7 @@ async function loadAll() {
       listAlerts(tripId),
       listCheckins(tripId),
       listExpenses(tripId),
+      listRides(tripId),
     ])
     if (!t2) { loadError.value = t('today.loadError'); loading.value = false; return }
     trip.value = t2
@@ -593,5 +629,51 @@ void checkins
   margin: 0;
 
   .ms { color: inherit; }
+}
+
+// ── Today "Your ride" card ──────────────────────────────────────────────────
+.today-ride {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: rgba(42, 111, 191, 0.08);
+  border: 1px solid rgba(42, 111, 191, 0.25);
+  color: var(--gala-tinta);
+  text-decoration: none;
+  min-height: 56px;
+
+  &:hover { background: rgba(42, 111, 191, 0.12); }
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+
+  &__icon {
+    color: var(--gala-dagat);
+    font-size: 24px !important;
+    flex-shrink: 0;
+  }
+  &__text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  &__label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--gala-dagat);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  &__detail {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--gala-tinta);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &__chev { color: var(--gala-muted); }
 }
 </style>

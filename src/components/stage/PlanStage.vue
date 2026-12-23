@@ -212,6 +212,20 @@
       </div>
     </section>
 
+    <!-- ── ROOMS (5d) ────────────────────────────────────────────────────── -->
+    <RoomsSection
+      :trip-id="tripId"
+      :members="members"
+      :current-user-id="currentUserId"
+    />
+
+    <!-- ── RIDES (5e) ────────────────────────────────────────────────────── -->
+    <RidesSection
+      :trip-id="tripId"
+      :members="members"
+      :current-user-id="currentUserId"
+    />
+
     <!-- ── DIALOGS ─────────────────────────────────────────────────────────── -->
 
     <!-- Setup Ambagan -->
@@ -362,6 +376,8 @@ import type { Member } from '@/composables/useMembers'
 import { formatPHP } from '@/composables/useCurrency'
 import { useAuthStore } from '@/stores/auth'
 import MemberAvatar from '@/components/MemberAvatar.vue'
+import RoomsSection from '@/components/stage/RoomsSection.vue'
+import RidesSection from '@/components/stage/RidesSection.vue'
 
 const props = defineProps<{
   tripId: string

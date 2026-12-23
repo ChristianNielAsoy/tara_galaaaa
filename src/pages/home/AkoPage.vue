@@ -124,6 +124,52 @@
 
     <div class="ako-divider" />
 
+    <!-- Push notifications (5a) -->
+    <section class="ako-section">
+      <h2 class="ako-section__title">{{ t('ako.push.title') }}</h2>
+      <p class="ako-section__subtitle">{{ t('ako.push.subtitle') }}</p>
+
+      <div v-if="push.supported.value" class="push-row">
+        <div class="push-row__text">
+          <span class="push-row__label">{{ t('ako.push.allowLabel') }}</span>
+          <span
+            class="push-row__status"
+            :class="{
+              'push-row__status--on':  push.isSubscribed.value,
+              'push-row__status--off': !push.isSubscribed.value,
+            }"
+          >
+            {{ push.isSubscribed.value ? t('ako.push.on') : t('ako.push.off') }}
+          </span>
+        </div>
+        <button
+          type="button"
+          class="push-switch"
+          role="switch"
+          :aria-checked="push.isSubscribed.value"
+          :aria-label="t('ako.push.allowLabel')"
+          :disabled="pushBusy || push.permission.value === 'denied'"
+          @click="togglePush"
+        >
+          <span class="push-switch__track" :class="{ 'push-switch__track--on': push.isSubscribed.value }">
+            <span class="push-switch__thumb" :class="{ 'push-switch__thumb--on': push.isSubscribed.value }" />
+          </span>
+        </button>
+      </div>
+
+      <p v-if="push.permission.value === 'denied'" class="push-blocked" role="status">
+        <span class="ms ms--sm" aria-hidden="true">block</span>
+        {{ t('ako.push.blocked') }}
+      </p>
+      <p v-if="pushError" class="push-error" role="alert">{{ pushError }}</p>
+      <p v-if="!push.supported.value" class="push-unsupported" role="status">
+        <span class="ms ms--sm" aria-hidden="true">phone_disabled</span>
+        {{ t('ako.push.unsupported') }}
+      </p>
+    </section>
+
+    <div class="ako-divider" />
+
     <!-- Sign out -->
     <section class="ako-section">
       <button
@@ -274,6 +320,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useProfile } from '@/composables/useProfile'
+import { usePush } from '@/composables/usePush'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import type { PaymentHandle } from '@/composables/useProfile'
 
@@ -312,7 +359,36 @@ const METHODS = [
   { value: 'cash'  as const, icon: 'payments', label: 'Cash' },
 ]
 
-onMounted(loadHandles)
+const push = usePush()
+const pushBusy = ref(false)
+const pushError = ref('')
+
+async function togglePush() {
+  if (pushBusy.value) return
+  pushBusy.value = true
+  pushError.value = ''
+  if (push.isSubscribed.value) {
+    const ok = await push.unsubscribe()
+    if (!ok) pushError.value = t('ako.push.toggleError')
+  } else {
+    const result = await push.subscribe()
+    if (!result.ok) {
+      pushError.value = result.reason === 'permission_denied'
+        ? t('ako.push.permissionDenied')
+        : result.reason === 'unsupported'
+          ? t('ako.push.unsupported')
+          : result.reason === 'no_vapid_key'
+            ? t('ako.push.noKey')
+            : t('ako.push.toggleError')
+    }
+  }
+  pushBusy.value = false
+}
+
+onMounted(async () => {
+  await loadHandles()
+  await push.refresh()
+})
 
 function methodIcon(method: string): string {
   return METHODS.find((m) => m.value === method)?.icon ?? 'payments'
@@ -859,5 +935,86 @@ function setLocale(lang: string) {
   gap: 10px;
   margin-top: 4px;
   .gala-btn { flex: 1; }
+}
+
+// ── Push notifications ──────────────────────────────────────────────────────
+.push-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  min-height: 44px;
+}
+.push-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.push-row__label {
+  font-size: 0.9375rem;
+  color: var(--gala-tinta);
+  font-weight: 500;
+}
+.push-row__status {
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &--on  { color: var(--gala-dahon-text); }
+  &--off { color: var(--gala-muted); }
+}
+.push-switch {
+  width: 44px;
+  height: 44px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-tap-highlight-color: transparent;
+
+  &:disabled { opacity: 0.4; cursor: not-allowed; }
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
+}
+.push-switch__track {
+  position: relative;
+  width: 44px;
+  height: 26px;
+  border-radius: 99px;
+  background: var(--gala-card-border);
+  transition: background 0.16s;
+
+  &--on { background: var(--gala-dahon-fill); }
+}
+.push-switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  transition: left 0.16s;
+
+  &--on { left: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .push-switch__track, .push-switch__thumb { transition: none; }
+}
+.push-blocked, .push-unsupported {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  color: var(--gala-muted);
+  margin: 4px 0 0;
+}
+.push-error {
+  font-size: 0.8125rem;
+  color: var(--gala-danger-text);
+  margin: 4px 0 0;
 }
 </style>

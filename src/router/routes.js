@@ -37,6 +37,7 @@ const routes = [
       { path: 'chat', component: () => import('@/pages/trip/ChatPage.vue') },
       { path: 'mapa', component: () => import('@/pages/trip/MapaPage.vue') },
       { path: 'recap', component: () => import('@/pages/trip/RecapPage.vue') },
+      { path: 'docs', component: () => import('@/pages/trip/DocsPage.vue') },
     ],
   },
 

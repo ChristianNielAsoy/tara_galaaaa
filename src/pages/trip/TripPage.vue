@@ -265,6 +265,37 @@
           </ul>
         </div>
 
+        <!-- Docs vault — any member -->
+        <router-link
+          class="org-docs-link"
+          :to="`/trip/${tripId}/docs`"
+          :aria-label="t('docs.openCta')"
+        >
+          <span class="org-docs-link__icon ms" aria-hidden="true">folder_shared</span>
+          <div class="org-docs-link__text">
+            <span class="org-docs-link__title">{{ t('docs.heading') }}</span>
+            <span class="org-docs-link__hint">{{ t('docs.menuHint') }}</span>
+          </div>
+          <span class="ms org-docs-link__chev" aria-hidden="true">chevron_right</span>
+        </router-link>
+
+        <!-- Per-trip mute (any member) -->
+        <label class="org-toggle-row">
+          <div class="org-toggle-copy">
+            <span class="org-toggle-label">{{ t('trip.mute.title') }}</span>
+            <span class="org-toggle-hint">{{ t('trip.mute.hint') }}</span>
+          </div>
+          <input
+            v-model="tripMuted"
+            type="checkbox"
+            class="org-toggle-input"
+            role="switch"
+            :disabled="muteBusy"
+            @change="doToggleMute"
+          />
+        </label>
+        <p v-if="muteError" class="org-mute-error" role="alert">{{ muteError }}</p>
+
         <!-- Settings (owner/co-organizer only) -->
         <template v-if="isOwnerOrCo">
           <h3 class="org-sheet__subheading">{{ t('trip.settings.title') }}</h3>
@@ -357,6 +388,7 @@ import { useTrips } from '@/composables/useTrips'
 import { useMembers } from '@/composables/useMembers'
 import type { Member } from '@/composables/useMembers'
 import { useLocation } from '@/composables/useLocation'
+import { usePush } from '@/composables/usePush'
 import { supabase } from '@/boot/supabase'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import DecideStage from '@/components/stage/DecideStage.vue'
@@ -465,7 +497,33 @@ function memberName(id: string | null): string {
   return members.value.find((m) => m.profile_id === id)?.display_name ?? '?'
 }
 
-onMounted(loadAll)
+const push = usePush()
+const tripMuted = ref(false)
+const muteBusy = ref(false)
+const muteError = ref('')
+
+async function loadTripMute() {
+  tripMuted.value = await push.isTripMuted(tripId)
+}
+
+async function doToggleMute(e: Event) {
+  const next = (e.target as HTMLInputElement).checked
+  muteBusy.value = true
+  muteError.value = ''
+  const ok = await push.toggleTripMute(tripId, next)
+  muteBusy.value = false
+  if (!ok) {
+    muteError.value = t('trip.mute.error')
+    tripMuted.value = !next
+  } else {
+    tripMuted.value = next
+  }
+}
+
+onMounted(async () => {
+  await loadAll()
+  await loadTripMute()
+})
 
 // Re-sync permissions toggle when trip loads
 watch(trip, (t2) => {
@@ -1141,6 +1199,52 @@ async function doArchive() {
   height: 26px;
   cursor: pointer;
   flex-shrink: 0;
+}
+
+.org-mute-error {
+  font-size: 0.75rem;
+  color: var(--gala-danger-text);
+  margin: 0 0 8px;
+}
+
+.org-docs-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--gala-card-border);
+  color: var(--gala-tinta);
+  text-decoration: none;
+  min-height: 56px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:hover { background: var(--gala-papel); }
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+
+  &__icon {
+    color: var(--gala-dagat);
+    font-size: 22px !important;
+    flex-shrink: 0;
+  }
+  &__text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  &__title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  &__hint {
+    font-size: 0.75rem;
+    color: var(--gala-muted);
+  }
+  &__chev { color: var(--gala-muted); }
 }
 
 // Live location

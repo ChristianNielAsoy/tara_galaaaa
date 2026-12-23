@@ -118,7 +118,18 @@
 
       <!-- Settlements -->
       <template v-if="settlements.length > 0">
-        <p class="pera-day-heading pera-day-heading--settle">{{ t('settle.title') }}</p>
+        <div class="pera-settle-header">
+          <p class="pera-day-heading pera-day-heading--settle">{{ t('settle.title') }}</p>
+          <button
+            type="button"
+            class="abono-btn"
+            :aria-label="t('abono.openCta')"
+            @click="showAbonoSheet = true"
+          >
+            <span class="ms ms--sm" aria-hidden="true">swap_horiz</span>
+            {{ t('abono.openCta') }}
+          </button>
+        </div>
         <p v-if="settlementError" role="alert" class="settle-error">{{ settlementError }}</p>
         <ul role="list" class="pera-expense-list">
           <li v-for="s in settlements" :key="s.id" class="pera-settlement-item">
@@ -135,6 +146,11 @@
       <div v-else class="pera-settled-banner">
         <span class="ms ms--sm" aria-hidden="true">check_circle</span>
         {{ t('settle.noSettlements') }}
+        <button
+          type="button"
+          class="abono-link"
+          @click="showAbonoSheet = true"
+        >{{ t('abono.openCta') }}</button>
       </div>
 
       <!-- Last call (owner only, unlocked trips with pending settlements) -->
@@ -216,6 +232,15 @@
       @saved="onExpenseSaved"
       @deleted="initiateDelete"
     />
+
+    <!-- Abono / pahiram transfer sheet (5f-6) -->
+    <AbonoSheet
+      v-model="showAbonoSheet"
+      :trip-id="tripId"
+      :members="members"
+      :current-user-id="authStore.user?.id ?? ''"
+      @saved="onAbonoSaved"
+    />
   </q-page>
 </template>
 
@@ -231,6 +256,7 @@ import { useTrips } from '@/composables/useTrips'
 import ExpenseRow from '@/components/ExpenseRow.vue'
 import SettlementRow from '@/components/SettlementRow.vue'
 import AddExpenseSheet from '@/components/AddExpenseSheet.vue'
+import AbonoSheet from '@/components/AbonoSheet.vue'
 import BakitSheet from '@/components/BakitSheet.vue'
 import MarkPaidSheet from '@/components/MarkPaidSheet.vue'
 import PocketPanel from '@/components/PocketPanel.vue'
@@ -254,6 +280,7 @@ const activeView = ref<'group' | 'akin'>('group')
 const showAddSheet = ref(false)
 const showEditSheet = ref(false)
 const showMarkPaidSheet = ref(false)
+const showAbonoSheet = ref(false)
 const payingSettlement = ref<DbSettlement | null>(null)
 const tripStatus = ref('')
 const myRole = ref('')
@@ -343,6 +370,14 @@ function openMarkPaid(s: DbSettlement) {
 }
 
 async function onSettlementSaved() {
+  await loadSettlements(tripId, expenses.value)
+}
+
+// Abono rows are inserted directly into settlements with status='pending'.
+// Reload non-forced so computed settlements aren't cancelled by the pending
+// row insert. UX note: until the schema distinguishes abono from computed
+// settlements they appear in the same list; see AbonoSheet.handleSave.
+async function onAbonoSaved() {
   await loadSettlements(tripId, expenses.value)
 }
 
@@ -644,6 +679,51 @@ function formatDate(date: string): string {
   color: var(--gala-dahon-text);
 
   .ms { font-size: 18px !important; }
+}
+
+.pera-settle-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.abono-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 99px;
+  border: 1.5px solid var(--gala-card-border);
+  background: #fff;
+  color: var(--gala-muted);
+  font-family: var(--gala-font-ui);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.12s, color 0.12s;
+
+  &:hover { border-color: var(--gala-tinta); color: var(--gala-tinta); }
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; }
+}
+
+.abono-link {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 10px;
+  border: none;
+  background: none;
+  color: var(--gala-dagat);
+  font-family: var(--gala-font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible { outline: 2px solid var(--gala-dagat); outline-offset: 2px; border-radius: 4px; }
 }
 
 // Undo bar

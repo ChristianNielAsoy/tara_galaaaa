@@ -23,14 +23,39 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { useOfflineStore } from '@/stores/offline'
 
 const { t } = useI18n()
 const offline = useOfflineStore()
+const router = useRouter()
 
 const showChip = computed(() => offline.hasPending || offline.flushing)
+
+// Service worker push → navigate. The push-sw.js handler forwards a
+// `push-navigate` message with the deep-link URL when a notification is
+// clicked and a Gala tab is already open.
+function onSwMessage(event: MessageEvent) {
+  const data = event.data as { type?: string; url?: string } | null
+  if (data?.type === 'push-navigate' && data.url) {
+    const url = data.url.startsWith('/') ? data.url : new URL(data.url, window.location.origin).pathname
+    void router.push(url)
+  }
+}
+
+onMounted(() => {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', onSwMessage)
+  }
+})
+
+onBeforeUnmount(() => {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.removeEventListener('message', onSwMessage)
+  }
+})
 </script>
 
 <style scoped lang="scss">
