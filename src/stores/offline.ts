@@ -99,7 +99,9 @@ export const useOfflineStore = defineStore('offline', () => {
   // We only enqueue when strictly offline. Online errors (validation, auth,
   // RLS) still propagate so the UI can show them.
   async function wrapWrite<T>(
-    run: () => Promise<{ data: T | null; error: { message: string } | null }>,
+    // PromiseLike so Supabase PostgrestBuilder (thenable, not Promise) is
+    // accepted directly without wrapping call sites in async arrow functions.
+    run: () => PromiseLike<{ data: T | null; error: { message: string } | null }>,
     queued: QueuedInsert | QueuedUpdate | QueuedDelete,
     opts: { idempotencyKey?: string; optimistic?: T } = {},
   ): Promise<{ queued: boolean; data: T | null; error?: string }> {

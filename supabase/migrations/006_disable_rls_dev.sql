@@ -43,3 +43,15 @@ ALTER TABLE chat_reads               DISABLE ROW LEVEL SECURITY;
 -- Phase 4a tables (added in 013_checkins.sql + 014_trip_alerts.sql)
 ALTER TABLE slot_checkins            DISABLE ROW LEVEL SECURITY;
 ALTER TABLE trip_alerts              DISABLE ROW LEVEL SECURITY;
+
+-- Phase 5a table (added in 018_push_subscriptions.sql)
+ALTER TABLE push_subscriptions       DISABLE ROW LEVEL SECURITY;
+
+-- Phase 5c table (added in 020_trip_docs.sql)
+ALTER TABLE trip_docs                DISABLE ROW LEVEL SECURITY;
+
+-- Phase 5d + 5e tables (added in 021_rooms_rides.sql)
+ALTER TABLE trip_rooms               DISABLE ROW LEVEL SECURITY;
+ALTER TABLE trip_room_assignments    DISABLE ROW LEVEL SECURITY;
+ALTER TABLE trip_rides               DISABLE ROW LEVEL SECURITY;
+ALTER TABLE trip_ride_assignments    DISABLE ROW LEVEL SECURITY;

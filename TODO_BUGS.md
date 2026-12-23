@@ -4,11 +4,10 @@
 
 ## Open bugs
 
-### ⚠️ Composable typing: `wrapWrite` callback return type (Data session)
-- 6 TS errors from `vue-tsc`: `useChat.ts:146`, `useExpenses.ts:126/134/194`, `useSettlements.ts:92/110`.
-- Pattern: `wrapWrite(() => supabase.from(…).update(…).eq(…))` — the callback returns a `PostgrestBuilder` (thenable, not `Promise`). `wrapWrite` is typed to expect `() => Promise<…>`.
-- Fix options: widen `wrapWrite`'s callback return type to `PromiseLike<…>`, or force `async () => await supabase.…` at call sites.
-- Runtime is unaffected (PostgrestBuilder is awaitable), but `npm run build` type-checks will fail. Introduced by the offline-queue retrofit.
+### ✅ Composable typing: `wrapWrite` callback return type — fixed
+- Widened `wrapWrite`'s `run` param to `() => PromiseLike<…>` in `stores/offline.ts`
+  so PostgrestBuilder (thenable but not a `Promise`) is accepted directly.
+  Resolves 6 TS errors in useChat/useExpenses/useSettlements. `vue-tsc` is clean.
 
 ### ⚠️ UI: `MarkPaidSheet` partial-pay still inline supabase
 - `src/components/MarkPaidSheet.vue:160-184` runs the partial-settlement insert/update inline.
@@ -83,13 +82,26 @@
 
 ## Dev setup checklist (new machine or fresh clone)
 
-1. Copy `.env.local.example` → `.env.local`, fill in Supabase URL + anon key
+1. Copy `.env.local.example` → `.env.local`, fill in Supabase URL + anon key.
+   For push: generate VAPID keys with `npx web-push generate-vapid-keys`, put
+   the public key in `VITE_VAPID_PUBLIC_KEY` and the private key in
+   Supabase Secrets (`supabase secrets set VAPID_PRIVATE_KEY=<private>
+   VAPID_PUBLIC_KEY=<public> VAPID_SUBJECT=mailto:you@example.com`).
 2. Run all migrations in order in Supabase SQL Editor:
-   - `000_run_all.sql` (runs 001–005 + 007–017 in sequence) OR run each manually
-   - `006_disable_rls_dev.sql` (dev only — disables RLS on all tables including 013/014 tables)
-3. `npm install`
-4. `quasar dev`
-5. App auto signs in anonymously on first load (no credentials needed in dev)
+   - `000_run_all.sql` (runs 001–005 + 007–021 in sequence) OR run each manually
+   - `006_disable_rls_dev.sql` (dev only — disables RLS on all tables including push/docs/rooms/rides)
+   - `022_push_triggers.sql` — **OPT-IN, run last**, only after enabling the
+     `pg_net` extension and setting `gala.send_push_url` + `gala.service_role_key`
+     DB settings (see migration header).
+3. Supabase Dashboard manual steps:
+   - Storage → create private bucket `trip-docs`, add Storage policies
+     (see `020_trip_docs.sql` header)
+   - Database → Replication → add `chat_messages`, `chat_reactions` to
+     `supabase_realtime` publication
+   - Auth → Providers → Google (production only)
+4. Edge function: `supabase functions deploy send_push`
+5. `npm install && quasar dev`
+6. App auto signs in anonymously on first load (no credentials needed in dev)
 
 ## Migration notes
 - `007_fix_trigger.sql` is safe to re-run (idempotent `CREATE OR REPLACE`)
@@ -112,6 +124,11 @@
 - `015_expense_discount.sql` adds `voucher_centavos` (BIGINT, default 0), `voucher_target_id` (UUID), and `discount_metadata` (JSONB) to `expenses`. `discount_metadata.seniorPwdIds` holds the senior/PWD list. Backward-compatible defaults so existing rows still parse.
 - `016_barkada_kick.sql` widens `barkada_members_delete` RLS so the barkada creator can remove any member (previously only self-removal).
 - `017_account_deletion.sql` adds `request_account_deletion()` SECURITY DEFINER RPC. Checks open balances (pending/paid-not-verified settlements where user is from/to) and refuses with `{ok:false,reason:'balance_open'}`. Soft-deletes `profiles` + sets `trip_members.is_active = FALSE`. Does NOT touch `auth.users` — soft delete preserves balances per CLAUDE.md hard rule 6.
+- `018_push_subscriptions.sql` adds `push_subscriptions` (one row per device/browser). Endpoint UNIQUE lets `usePush.subscribe()` upsert on `onConflict: 'endpoint'` so resubscribing the same device doesn't blow up. 410 Gone from the push service during edge-function send → row is deleted (browser later resubscribes on next app open).
+- `019_trip_member_mute.sql` adds `trip_members.notifications_muted BOOLEAN DEFAULT FALSE`. `send_push` edge function checks this column server-side before dispatching, so a muted member never receives push even if a trigger fires.
+- `020_trip_docs.sql` adds `trip_docs` + requires a Storage bucket `trip-docs` created in Dashboard. Clients open files via `createSignedUrl(path, 300)` — never hard-link. Max 10 MB per upload (CHECK constraint + composable guard).
+- `021_rooms_rides.sql` adds `trip_rooms` + `trip_room_assignments` + `trip_rides` + `trip_ride_assignments`. Capacity is a nullable INT — validation lives in the composable so UI can show a friendly "room is full" nudge. Only owner/co-organizer can create/update/delete rooms and rides; members can self-remove from assignments.
+- `022_push_triggers.sql` is **OPT-IN** and NOT in `000_run_all.sql`. Requires: `pg_net` extension enabled; `gala.send_push_url` + `gala.service_role_key` set as DB settings; `send_push` edge function deployed. Then run manually. Includes trip_alert (priority ≥ 50), settlement-verified, handover-proposed, chat @uuid mention triggers + a `gala_dispatch_payment_reminders()` helper for `pg_cron` nightly sweeps.
 - Realtime subscriptions in `useChat` use `postgres_changes` filtered by `trip_id`. Supabase requires the table to be in the `supabase_realtime` publication — add via Dashboard → Database → Replication, or run:
   `ALTER PUBLICATION supabase_realtime ADD TABLE chat_messages, chat_reactions;`
 

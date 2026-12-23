@@ -17,3 +17,7 @@
 \i 015_expense_discount.sql
 \i 016_barkada_kick.sql
 \i 017_account_deletion.sql
+\i 018_push_subscriptions.sql
+\i 019_trip_member_mute.sql
+\i 020_trip_docs.sql
+\i 021_rooms_rides.sql
