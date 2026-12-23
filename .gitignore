@@ -24,3 +24,7 @@ node_modules
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Design reference exports (keep local, don't bloat the repo)
+/gala-design-export
+/gala-design-export.zip
