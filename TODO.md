@@ -6,6 +6,9 @@
 Phase 3 UI complete. 3a ✅ (minus Supabase Dashboard Google config) · 3b ✅ (per-item/exclusions/pasalo deferred) · 3c ✅ · 3d ✅ · 3e ✅ · 3f ✅ (place search / opening-hours reminders deferred) · 3g ✅ · Pocket ✅ (promote-to-group flow stubbed).
 Phase 4 complete. 4a ✅ (TodayPage + topAlert + check-in/out) · 4b ✅ · 4c ✅ · 4d ✅ (OSRM routes still deferred) · 4e ✅ (scrapbook PDF via jsPDF) · 4f ✅ · 4g ✅ (creator-kick with 10s undo) · 4h ✅ engine+UI+BakitSheet · 4i ✅ engine+UI+BakitSheet · offline queue ✅ + "syncing N" chip in App.vue.
 Pre-ship: router guard restored + anon auto-sign-in removed from `boot/auth.ts`. Account deletion UI ✅ (AkoPage → `useProfile.requestAccountDeletion`). P0 PeraPage inline supabase lock swapped for `lockTrip`. Touch targets ≥44px (ChatPage action/reaction, MapaPage chips).
+Phase 5 data pass #1 (2026-12-23). 5a infra ✅ (`018_push_subscriptions.sql`, `019_trip_member_mute.sql`, `usePush.ts`, `supabase/functions/send_push/`, `.env.local.example` VAPID key) · 5c docs vault ✅ (`020_trip_docs.sql`, `useTripDocs.ts` — needs `trip-docs` Storage bucket) · 5d rooms ✅ (`021_rooms_rides.sql` + `useRooms.ts`) · 5e rides ✅ (same migration + `useRides.ts`) · 5b push triggers scaffolded as opt-in `022_push_triggers.sql` (gated on `pg_net` + URL config, **not in 000_run_all**). UI session can build the Ako push toggle, DocsPage, Rooms/Rides sheets now.
+Phase 5f UI complete (2026-12-23). All 9 split modes + modifiers shipped: per-item, exclusion+partner, pasalo pledges, group units + kids-pay-0, FX rate fetch (open.er-api.com + CSP), abono/pahiram sheet, partial attendance, room-count fallback, service charge/tax/tip. New `AbonoSheet.vue`; AddExpenseSheet grew ~500 lines; `useSettlements.addAbono` deferred to Data (needs `kind`/`note` schema column).
+Phase 5 Priority 2 UI complete (2026-12-23). 5a Ako push toggle + `public/push-sw.js` imported via Workbox `extendPWAGenerateSWOptions`; `App.vue` listens for `push-navigate` postMessage. 5b per-trip mute toggle in TripPage organizer sheet. 5c `DocsPage.vue` at `/trip/:id/docs` with kind-grouped list, upload sheet, signed URL open, 10s undo + hard-delete on expiry. 5d `RoomsSection.vue` + 5e `RidesSection.vue` under PlanStage with add sheets, assignment chips, capacity badges, unassigned pool. TodayPage "Your ride" card linking back to Byahe. All vue-tsc clean.
 Last updated: 2026-12-23
 
 ## Active dev shortcuts (remove before shipping)
@@ -46,16 +49,21 @@ Router guard + anon auto-sign-in were removed 2026-12-23. RLS is the last dev sh
 - **Offline queue wire-in** — `stores/offline.ts` now exposes `wrapWrite(run, queued, { idempotencyKey, optimistic })`. Retrofitted: `useExpenses.addExpense`, `useExpenses.editExpense`, `useSettlements.markSettlementPaid`, `useSettlements.verifySettlement`, `useChat.sendMessage`. Client-generated UUIDs + idempotency keys so offline rows are stable and double-taps dedupe.
 
 ## What's next
-→ Phase 4 finishing (UI only): 4a Today screen (data ✅ ready), BakitSheet discount lines,
-  creator-kick button, account-deletion UI, offline sync chip, scrapbook PDF.
-→ Phase 5 roadmap drafted: `TODO_PHASE5.md`. Push notifications, docs vault, room/ride
-  groups, split-engine completeness UIs, (optional) desktop.
-→ Open bugs in `TODO_BUGS.md`: 1 P0 (PeraPage inline supabase for lock), 3 touch-target polish items.
+→ Phase 5 in flight: push notifications, docs vault, room/ride groups, split-engine
+  completeness UIs. See `TODO_PHASE5.md`.
+→ Phase 6 drafted: `TODO_PHASE6.md`. Templates, calendar/share exports, AI assistance
+  (opt-in), cross-trip memory, growth loops, deep offline reads, trip cloning.
+→ Open bugs: `TODO_BUGS.md` — Phase 4 P0 + touch targets all closed as of 2026-12-23.
 
 ## Known bugs / friction
 → See `TODO_BUGS.md`.
 
 ## Decisions log
+- 2026-12-23: Web Push via VAPID keys, free tier. `send_push` edge function uses `npm:web-push@3.6.7` via Deno's npm compat layer. Private key goes to Supabase Secrets (`VAPID_PRIVATE_KEY`); public key ships in `VITE_VAPID_PUBLIC_KEY`. Stale endpoints (410 Gone) are auto-deleted from `push_subscriptions`. No FCM/APNS — keeps CLAUDE.md hard rule 1 (₱0/month).
+- 2026-12-23: Per-trip mute is a boolean column (`trip_members.notifications_muted`), not a separate `notification_settings` table. Server-side mute check lives in `send_push` edge function so a muted member never gets dispatched even if the trigger fires.
+- 2026-12-23: 5b push use-case triggers live in `022_push_triggers.sql`, **omitted from `000_run_all.sql`**. They need `pg_net` + two DB settings (`gala.send_push_url`, `gala.service_role_key`) + the edge function deployed first. Opt-in migration keeps a fresh clone from failing on first boot.
+- 2026-12-23: Docs vault uses Supabase Storage `trip-docs` bucket (manual create via Dashboard). Row-level RLS on `trip_docs` gates visibility; Storage access is via `createSignedUrl(path, 300)` — short-lived links so stale URLs can't leak into group chats. Max 10 MB per upload (CHECK + composable guard).
+- 2026-12-23: Rooms + rides share one migration (`021_rooms_rides.sql`) — structurally identical (labeled container + members). Capacity validation is composable-side, not a DB trigger, so UI can give a friendly "room is full" nudge and still force-assign if needed.
 - 2026-12-23: Trip alerts use a **hybrid** design — persisted `trip_alerts` for things that can't be inferred (pay-details-changed, organizer notes, late-expense, trip-lock) and derived in-memory alerts (slot-starting, task-overdue, you-owe) computed by `useAlerts.derivedAlerts(inputs)` from already-loaded data. Priority convention: higher number = more urgent. `topAlert` picks the single highest for the Today screen's "one alert at a time" rule.
 - 2026-12-23: Discount metadata persisted on `expenses` as of `015_expense_discount.sql` — `voucher_centavos`, `voucher_target_id`, and `discount_metadata JSONB` (holds `seniorPwdIds`, future-proofed). BakitSheet can now reconstruct the voucher/senior lines without re-running the engine.
 - 2026-12-23: Account deletion is a server-side RPC (`request_account_deletion`) with an open-balance guard that refuses deletion if any settlement involving the user is pending or paid-but-not-verified. Soft delete only — `profiles.is_deleted = TRUE` keeps FKs intact so "Former member" renders correctly in others' trips.
