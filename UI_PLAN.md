@@ -87,7 +87,7 @@ If a part is already in the repo, check it, tick it and move on.
 
 ### Phase 2 · States of the main screens
 
-- [ ] **2.1** 1v Home, empty; 0b First run, empty home; 8c Home in Filipino. _Home views_
+- [x] **2.1** 1v Home, empty; 0b First run, empty home; 8c Home in Filipino. _Home views_
 - [ ] **2.2** 1w Trip home, loading; 3x Itinerary, empty day; 3z Trip home, Plan stage, nothing planned. _Trip loading and empty. On 3x leave out Mark as free day and the Maybe shelf_
 - [ ] **2.3** 0d Offline, Today on an island; 5o Low-data mode; 5ad One alert at a time. _Today views_
 - [ ] **2.4** 6u Type with calculator; 6ad Check before saving; 6af More ways to split; 6ae Undo bar. _Add expense views_
