@@ -1234,5 +1234,55 @@ export default {
       saving: 'Sine-save…',
       nameRequired: 'Ilagay ang iyong pangalan.'
     }
+  },
+  // Empty-state copy per design/EMPTY_STATES.md (phase 2.6). Same strings
+  // as en-US — the Taglish copy already matches the design's voice.
+  empty: {
+    pera: {
+      balances: {
+        title: 'Walang utang, walang problema',
+        body: 'Balances show up after the first expense.',
+        button: 'Add expense'
+      },
+      gastos: {
+        title: 'Wala pang gastos',
+        body: 'Log the first one. Three taps lang.',
+        button: 'Add expense'
+      }
+    },
+    ambagan: {
+      title: 'Wala pang ambagan',
+      body: 'Collect money before you book anything.',
+      button: 'Set up ambagan'
+    },
+    chat: {
+      title: 'Tahimik pa dito',
+      body: 'Say hi, or ask what time the ferry is.',
+      button: 'Send a message'
+    },
+    inbox: {
+      title: 'Wala kang kailangang gawin',
+      body: 'Payments, polls and invites will show here.'
+    },
+    barkada: {
+      title: 'Wala ka pang barkada',
+      body: 'Make a group once, use it for every trip.',
+      button: 'New barkada'
+    },
+    gawain: {
+      title: 'Wala pang gagawin',
+      body: 'List what needs booking, then share the load.',
+      button: 'Add a task'
+    },
+    rooms: {
+      title: 'Wala pang kwarto',
+      body: 'Add rooms and Gala splits the cost by who sleeps where.',
+      button: 'Add a room'
+    },
+    docs: {
+      title: 'Wala pang files',
+      body: 'Keep tickets, IDs and bookings here. They open offline.',
+      button: 'Upload a file'
+    }
   }
 }

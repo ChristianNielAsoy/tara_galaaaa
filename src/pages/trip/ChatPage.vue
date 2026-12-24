@@ -20,11 +20,13 @@
     <!-- Empty -->
     <div
       v-else-if="!loading && messages.length === 0"
-      class="chat-state chat-state--center"
+      class="chat-empty-pad"
     >
-      <span class="ms ms--lg" aria-hidden="true">chat_bubble</span>
-      <p class="chat-state__title">{{ t('chat.empty.title') }}</p>
-      <p class="chat-state__hint">{{ t('chat.empty.hint') }}</p>
+      <GEmptyState
+        icon="forum"
+        :title="t('empty.chat.title')"
+        :body="t('empty.chat.body')"
+      />
     </div>
 
     <!-- Messages -->
@@ -306,6 +308,7 @@ import { useMembers } from '@/composables/useMembers'
 import { useAuthStore } from '@/stores/auth'
 import { supabase } from '@/boot/supabase'
 import MemberAvatar from '@/components/MemberAvatar.vue'
+import GEmptyState from '@/components/g/GEmptyState.vue'
 import MentionPicker from '@/components/MentionPicker.vue'
 import MessageActionsSheet, {
   type MessageAction
@@ -819,6 +822,17 @@ function formatDateLabel(dateIso: string): string {
 }
 
 // ── States ───────────────────────────────────────────────────────────────
+// Empty-state pad for GEmptyState (phase 2.6). Loading + error still use .chat-state.
+.chat-empty-pad {
+  padding: 32px 20px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  > * { width: 100%; max-width: 420px; }
+}
+
 .chat-state {
   display: flex;
   flex-direction: column;

@@ -17,9 +17,17 @@
       t('rooms.loading')
     }}</p>
     <p v-else-if="error" class="plan-error" role="alert">{{ error }}</p>
-    <p v-else-if="rooms.length === 0" class="plan-empty">{{
-      t('rooms.empty')
-    }}</p>
+    <div v-else-if="rooms.length === 0" class="rooms-empty-pad">
+      <GEmptyState
+        icon="bed"
+        :title="t('empty.rooms.title')"
+        :body="t('empty.rooms.body')"
+      >
+        <GButton variant="dark" icon-left="add" @click="openAddRoom">
+          {{ t('empty.rooms.button') }}
+        </GButton>
+      </GEmptyState>
+    </div>
 
     <ul v-else role="list" class="rooms-list">
       <li v-for="room in rooms" :key="room.id" class="room-card">
@@ -191,6 +199,8 @@ import { useI18n } from 'vue-i18n'
 import { useRooms, type TripRoom } from '@/composables/useRooms'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import type { Member } from '@/composables/useMembers'
+import GEmptyState from '@/components/g/GEmptyState.vue'
+import GButton from '@/components/g/GButton.vue'
 
 const props = defineProps<{
   tripId: string
@@ -316,6 +326,11 @@ onMounted(() => {
     outline: 2px solid var(--gala-dagat);
     outline-offset: 2px;
   }
+}
+
+// phase 2.6 — GEmptyState host. Loading still uses .plan-empty.
+.rooms-empty-pad {
+  padding: 8px 0 16px;
 }
 
 .rooms-list {

@@ -117,9 +117,17 @@
       <p v-if="tasksLoading" class="plan-loading" aria-busy="true">
         <span class="ms ms--sm" aria-hidden="true">hourglass_empty</span>
       </p>
-      <p v-else-if="tasks.length === 0" class="plan-empty">{{
-        t('plan.tasks.empty')
-      }}</p>
+      <div v-else-if="tasks.length === 0" class="plan-empty-pad">
+        <GEmptyState
+          icon="task_alt"
+          :title="t('empty.gawain.title')"
+          :body="t('empty.gawain.body')"
+        >
+          <GButton variant="dark" icon-left="add" @click="focusAddTask">
+            {{ t('empty.gawain.button') }}
+          </GButton>
+        </GEmptyState>
+      </div>
 
       <ul v-else class="task-list" role="list">
         <li v-for="task in tasks" :key="task.id" class="task-row">
@@ -158,6 +166,7 @@
       <!-- Add task inline -->
       <div class="task-add-row">
         <input
+          ref="taskInputRef"
           v-model="newTaskTitle"
           type="text"
           class="task-add-input"
@@ -559,6 +568,8 @@ import { useAuthStore } from '@/stores/auth'
 import MemberAvatar from '@/components/MemberAvatar.vue'
 import RoomsSection from '@/components/stage/RoomsSection.vue'
 import RidesSection from '@/components/stage/RidesSection.vue'
+import GEmptyState from '@/components/g/GEmptyState.vue'
+import GButton from '@/components/g/GButton.vue'
 
 const props = defineProps<{
   tripId: string
@@ -597,6 +608,11 @@ const ambLoading = ref(false)
 
 // Task state
 const newTaskTitle = ref('')
+const taskInputRef = ref<HTMLInputElement | null>(null)
+function focusAddTask() {
+  taskInputRef.value?.focus()
+  taskInputRef.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
 
 // Sheet visibility
 const showSetupAmbagan = ref(false)
@@ -830,6 +846,11 @@ async function doDeleteSlot(id: string) {
 }
 
 .plan-loading,
+// phase 2.6 — GEmptyState host for the Gawain empty state.
+.plan-empty-pad {
+  padding: 8px 0 16px;
+}
+
 .plan-empty {
   font-size: 0.875rem;
   color: var(--gala-muted);

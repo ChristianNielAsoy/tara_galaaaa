@@ -98,11 +98,17 @@
     <!-- Empty -->
     <div
       v-else-if="activeView === 'group' && expenses.length === 0"
-      class="pera-state"
+      class="pera-empty-pad"
     >
-      <span class="ms ms--lg" aria-hidden="true">receipt_long</span>
-      <p class="pera-state__label">{{ t('pera.noExpenses') }}</p>
-      <p class="pera-state__hint">{{ t('pera.noExpensesHint') }}</p>
+      <GEmptyState
+        icon="receipt_long"
+        :title="t('empty.pera.gastos.title')"
+        :body="t('empty.pera.gastos.body')"
+      >
+        <GButton variant="red" icon-left="add" @click="showAddSheet = true">
+          {{ t('empty.pera.gastos.button') }}
+        </GButton>
+      </GEmptyState>
     </div>
 
     <!-- Expense list -->
@@ -311,6 +317,8 @@ import AddExpenseSheet from '@/components/AddExpenseSheet.vue'
 import AbonoSheet from '@/components/AbonoSheet.vue'
 import BakitSheet from '@/components/BakitSheet.vue'
 import MarkPaidSheet from '@/components/MarkPaidSheet.vue'
+import GEmptyState from '@/components/g/GEmptyState.vue'
+import GButton from '@/components/g/GButton.vue'
 import PocketPanel from '@/components/PocketPanel.vue'
 import { formatPHP } from '@/composables/useCurrency'
 import { supabase } from '@/boot/supabase'
@@ -757,6 +765,11 @@ function formatDate(date: string): string {
     animation: none;
     background: var(--gala-card-border);
   }
+}
+
+// phase 2.6 — GEmptyState host. Loading/error still use .pera-state.
+.pera-empty-pad {
+  padding: 16px 20px;
 }
 
 .pera-state {

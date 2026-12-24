@@ -5,11 +5,12 @@
 
       <!-- No fund set up -->
       <template v-if="!loading && !ambagan">
-        <div class="collect-empty">
-          <span class="ms ms--lg collect-empty__icon" aria-hidden="true"
-            >savings</span
-          >
-          <p>{{ t('collect.noFund') }}</p>
+        <div class="collect-empty-pad">
+          <GEmptyState
+            icon="savings"
+            :title="t('empty.ambagan.title')"
+            :body="t('empty.ambagan.body')"
+          />
         </div>
       </template>
 
@@ -196,6 +197,7 @@ import { usePlan } from '@/composables/usePlan'
 import type { Member } from '@/composables/useMembers'
 import { formatPHP } from '@/composables/useCurrency'
 import MemberAvatar from '@/components/MemberAvatar.vue'
+import GEmptyState from '@/components/g/GEmptyState.vue'
 
 type MemberStatus = 'paid' | 'partial' | 'pending'
 
@@ -306,6 +308,12 @@ async function doAddContrib() {
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 8px 0 4px;
+}
+
+// phase 2.6 — GEmptyState host for the Ambagan empty state. Button is
+// omitted because setup lives in the Plan stage (see note in .vue top).
+.collect-empty-pad {
+  padding: 8px 0 16px;
 }
 
 .collect-empty {

@@ -31,16 +31,16 @@
     <p v-else-if="error" class="docs-error" role="alert">{{ error }}</p>
 
     <!-- Empty -->
-    <div v-else-if="docs.length === 0" class="docs-empty" role="status">
-      <span class="ms ms--lg" aria-hidden="true">folder_open</span>
-      <h2 class="docs-empty__title">{{ t('docs.empty.title') }}</h2>
-      <p class="docs-empty__hint">{{ t('docs.empty.hint') }}</p>
-      <button
-        type="button"
-        class="gala-btn gala-btn--primary"
-        @click="showUpload = true"
-        >{{ t('docs.uploadCta') }}</button
+    <div v-else-if="docs.length === 0" class="docs-pad">
+      <GEmptyState
+        icon="folder_open"
+        :title="t('empty.docs.title')"
+        :body="t('empty.docs.body')"
       >
+        <GButton variant="dark" icon-left="upload" @click="showUpload = true">
+          {{ t('empty.docs.button') }}
+        </GButton>
+      </GEmptyState>
     </div>
 
     <!-- Grouped list -->
@@ -237,6 +237,8 @@ import {
   type TripDoc,
   type DocKind
 } from '@/composables/useTripDocs'
+import GEmptyState from '@/components/g/GEmptyState.vue'
+import GButton from '@/components/g/GButton.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -542,31 +544,11 @@ onBeforeUnmount(() => {
   color: var(--gala-danger-text);
 }
 
-.docs-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 48px 20px;
-  text-align: center;
+.docs-pad {
+  padding: 16px 20px;
+}
 
-  .ms {
-    color: var(--gala-muted);
-    font-size: 48px !important;
-  }
-}
-.docs-empty__title {
-  font-family: var(--gala-font-title);
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--gala-tinta);
-  margin: 0;
-}
-.docs-empty__hint {
-  font-size: 0.875rem;
-  color: var(--gala-muted);
-  margin: 0;
-}
+// .docs-empty* removed — empty state now rendered by GEmptyState via .docs-pad.
 
 .docs-group {
   margin-bottom: 20px;

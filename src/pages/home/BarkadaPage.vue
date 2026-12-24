@@ -33,10 +33,16 @@
     </div>
 
     <!-- Empty -->
-    <div v-else-if="barkadas.length === 0" class="bk-state bk-state--center">
-      <span class="ms ms--lg" aria-hidden="true">groups</span>
-      <p class="bk-state__title">{{ t('barkada.empty.title') }}</p>
-      <p class="bk-state__hint">{{ t('barkada.empty.hint') }}</p>
+    <div v-else-if="barkadas.length === 0" class="bk-empty-pad">
+      <GEmptyState
+        icon="groups"
+        :title="t('empty.barkada.title')"
+        :body="t('empty.barkada.body')"
+      >
+        <GButton variant="dark" icon-left="add" @click="showCreate = true">
+          {{ t('empty.barkada.button') }}
+        </GButton>
+      </GEmptyState>
     </div>
 
     <!-- List -->
@@ -145,6 +151,8 @@ import { useBarkadas } from '@/composables/useBarkadas'
 import { useTrips } from '@/composables/useTrips'
 import { useAuthStore } from '@/stores/auth'
 import MemberAvatar from '@/components/MemberAvatar.vue'
+import GEmptyState from '@/components/g/GEmptyState.vue'
+import GButton from '@/components/g/GButton.vue'
 
 const { t } = useI18n()
 const authStore = useAuthStore()
@@ -247,6 +255,11 @@ async function doCreate() {
 }
 
 // ── States ─────────────────────────────────────────────────────────────
+// phase 2.6 — GEmptyState host for the empty state. Loading/error keep .bk-state.
+.bk-empty-pad {
+  padding: 24px 20px;
+}
+
 .bk-state {
   display: flex;
   flex-direction: column;
