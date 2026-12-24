@@ -6,7 +6,7 @@
     :class="classes"
     :aria-label="ariaLabel"
   >
-    <span v-if="iconLeft" class="ms ms--sm" aria-hidden="true">{{ iconLeft }}</span>
+    <span v-if="iconLeft" class="ms ms--sm g-btn__icon" aria-hidden="true">{{ iconLeft }}</span>
     <slot />
   </RouterLink>
   <a
@@ -16,7 +16,7 @@
     :class="classes"
     :aria-label="ariaLabel"
   >
-    <span v-if="iconLeft" class="ms ms--sm" aria-hidden="true">{{ iconLeft }}</span>
+    <span v-if="iconLeft" class="ms ms--sm g-btn__icon" aria-hidden="true">{{ iconLeft }}</span>
     <slot />
   </a>
   <button
@@ -28,7 +28,7 @@
     :disabled="disabled || loading"
     @click="emit('click', $event)"
   >
-    <span v-if="iconLeft && !loading" class="ms ms--sm" aria-hidden="true">{{ iconLeft }}</span>
+    <span v-if="iconLeft && !loading" class="ms ms--sm g-btn__icon" aria-hidden="true">{{ iconLeft }}</span>
     <span v-if="loading" class="g-btn__spin" aria-hidden="true" />
     <slot />
   </button>
@@ -67,23 +67,24 @@ const classes = computed(() => [
 
 <style scoped lang="scss">
 .g-btn {
-  // Reset Quasar + default button chrome (scoped — does not leak).
+  // Reset default chrome (scoped — not global).
   all: unset;
   box-sizing: border-box;
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   min-height: 44px;
-  padding: 0 20px;
+  padding: 0 14px;
   border-radius: 12px;
   font-family: var(--gala-font-ui);
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 0.8125rem; // 13px per ui-kit
   line-height: 1;
   text-align: center;
   text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: filter 120ms ease, transform 120ms ease;
@@ -104,9 +105,12 @@ const classes = computed(() => [
   }
 }
 
+.g-btn__icon { font-size: 18px; }
+
 .g-btn--dark {
   background: var(--gala-tinta);
-  color: #fff;
+  color: var(--gala-papel);
+  border: 0;
 
   &:hover:not([disabled]):not(.g-btn--loading) { filter: brightness(1.15); }
   &:active:not([disabled]):not(.g-btn--loading) { transform: translateY(1px); }
@@ -114,6 +118,7 @@ const classes = computed(() => [
 .g-btn--red {
   background: var(--gala-jeep);
   color: #fff;
+  border: 0;
 
   &:hover:not([disabled]):not(.g-btn--loading) { filter: brightness(1.08); }
   &:active:not([disabled]):not(.g-btn--loading) { transform: translateY(1px); }
@@ -121,6 +126,7 @@ const classes = computed(() => [
 .g-btn--gold {
   background: var(--gala-araw);
   color: var(--gala-tinta);
+  border: 1.5px solid var(--gala-tinta);
 
   &:hover:not([disabled]):not(.g-btn--loading) { filter: brightness(0.96); }
   &:active:not([disabled]):not(.g-btn--loading) { transform: translateY(1px); }
@@ -128,16 +134,16 @@ const classes = computed(() => [
 .g-btn--outline {
   background: #fff;
   color: var(--gala-tinta);
-  box-shadow: inset 0 0 0 1px var(--gala-tinta);
+  border: 1px solid #D8CDB6;
 
   &:hover:not([disabled]):not(.g-btn--loading) { background: #faf5e8; }
   &:active:not([disabled]):not(.g-btn--loading) { transform: translateY(1px); }
 }
 
-// Size sm shrinks font only — touch target stays at 44px.
+// Size sm shrinks font — touch target stays 44px via min-height.
 .g-btn--sm {
-  font-size: 0.875rem;
-  padding: 0 14px;
+  font-size: 0.75rem;
+  padding: 0 12px;
 }
 
 .g-btn__spin {
@@ -149,10 +155,6 @@ const classes = computed(() => [
   animation: g-btn-spin 0.9s linear infinite;
 }
 
-@keyframes g-btn-spin {
-  to { transform: rotate(360deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .g-btn__spin { animation: none; }
-}
+@keyframes g-btn-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .g-btn__spin { animation: none; } }
 </style>

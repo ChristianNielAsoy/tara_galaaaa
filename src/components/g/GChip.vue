@@ -31,15 +31,15 @@ const emit = defineEmits<{ click: [MouseEvent] }>()
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px; // touch target even at size sm (compensated via padding)
-  padding: 0 16px;
+  min-height: 44px; // touch target even at size sm
+  padding: 0 13px;
   border-radius: 999px;
   background: #fff;
   color: var(--gala-tinta);
-  box-shadow: inset 0 0 0 1px var(--gala-card-border);
+  border: 1px solid #D8CDB6;
   font-family: var(--gala-font-ui);
   font-weight: 600;
-  font-size: 0.9375rem;
+  font-size: 0.75rem; // 12px per ui-kit
   line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -52,15 +52,12 @@ const emit = defineEmits<{ click: [MouseEvent] }>()
   }
 }
 
-.g-chip--sm {
-  font-size: 0.8125rem;
-  padding: 0 12px;
-}
+.g-chip--sm { padding: 0 10px; }
 
 .g-chip--active {
   background: var(--gala-araw);
   color: var(--gala-tinta);
-  box-shadow: none;
+  border: 1.5px solid var(--gala-tinta);
   font-weight: 700;
 }
 </style>

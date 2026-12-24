@@ -81,4 +81,13 @@ const routes = [
   }
 ]
 
+// Dev-only routes — the entire branch is dropped from the production bundle
+// by Vite's dead-code elimination because the condition is build-time constant.
+if (import.meta.env.DEV) {
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/ui-kit',
+    component: () => import('@/pages/dev/UiKitPage.vue')
+  })
+}
+
 export default routes

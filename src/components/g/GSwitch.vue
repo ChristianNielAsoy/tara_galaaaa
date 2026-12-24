@@ -33,7 +33,6 @@ function onChange(e: Event) {
   emit('update:modelValue', (e.target as HTMLInputElement).checked)
 }
 
-// Silence unused prop warning in strict mode
 void props
 </script>
 
@@ -41,8 +40,8 @@ void props
 .g-switch {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 12px 16px;
+  gap: 10px;
+  padding: 10px 0;
   min-height: 44px;
   cursor: pointer;
   position: relative;
@@ -64,17 +63,19 @@ void props
 }
 
 .g-switch__label {
-  font-weight: 700;
-  font-size: 0.9375rem;
+  font-weight: 600;
+  font-size: 0.8125rem; // 13px
   color: var(--gala-tinta);
 }
 
 .g-switch__sub {
-  font-size: 0.8125rem;
+  font-weight: 500;
+  font-size: 0.75rem; // 12px
+  line-height: 1.35;
   color: var(--gala-muted);
 }
 
-// Hide the native input visually but keep it in the a11y tree.
+// Hide native input visually; keep in a11y tree.
 .g-switch__input {
   position: absolute;
   inset: 0;
@@ -90,40 +91,35 @@ void props
 
 .g-switch__track {
   flex-shrink: 0;
-  width: 44px;
-  height: 24px;
+  width: 38px;
+  height: 22px;
   border-radius: 999px;
-  background: var(--gala-card-border);
+  background: #D8CDB6;
   position: relative;
   transition: background-color 150ms ease;
 
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
+  @media (prefers-reduced-motion: reduce) { transition: none; }
 }
 
 .g-switch__thumb {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 20px;
-  height: 20px;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
-  transition: transform 150ms ease;
+  transition: transform 150ms ease, background-color 150ms ease;
 
-  @media (prefers-reduced-motion: reduce) {
-    transition: none;
-  }
+  @media (prefers-reduced-motion: reduce) { transition: none; }
 }
 
 .g-switch__input:checked ~ .g-switch__track {
-  background: var(--gala-araw);
+  background: var(--gala-tinta);
 
   .g-switch__thumb {
-    transform: translateX(20px);
-    background: var(--gala-tinta);
+    transform: translateX(16px);
+    background: var(--gala-araw);
   }
 }
 </style>

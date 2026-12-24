@@ -63,7 +63,7 @@ Keep it short:
 
 If a part is already in the repo, check it, tick it and move on.
 
-- [ ] **0.1** Build the shared components in `src/components/g/` to match `design/ui-kit.png` and `design/ui-kit.html`: GTopBar, GSectionLabel, GHeroCard, GListCard, GRow, GButton, GChip, GSwitch, GStatus, GNote, GSegment, GMoney, GStageStepper. Show them all at `/dev/ui-kit`.
+- [x] **0.1** Build the shared components in `src/components/g/` to match `design/ui-kit.png` and `design/ui-kit.html`: GTopBar, GSectionLabel, GHeroCard, GListCard, GRow, GButton, GChip, GSwitch, GStatus, GNote, GSegment, GMoney, GStageStepper. Show them all at `/dev/ui-kit`.
   - GStageStepper is used only by 2a, 3y, 4a and 7a. GSegment takes 2 to 4 options.
   - Radius: GListCard 14px, GHeroCard 16px, GButton 12px. GHeroCard has an optional meta on the right of its label.
   - GMoney takes integer centavos and never rounds. It hides .00 but shows real centavos. Small amounts use #9E2F20 for owing and #1F6B43 for owed. Large amounts you owe use #C8402F. It has a tone prop.
@@ -158,4 +158,6 @@ If a part is already in the repo, check it, tick it and move on.
 ## Log
 
 One line per step: date, step, what was decided or left out.
+
+- 2026-12-24 · 0.1 · 13 G* components + /dev/ui-kit route (import.meta.env.DEV only, tree-shaken from prod build, verified in dist/spa). Quasar overrides scoped per component. GSegment uses `:ariaLabel` camelCase to satisfy vue-tsc. GMoney honours "never round, hide .00, show real centavos" with U+2212 for signed owing.
 
