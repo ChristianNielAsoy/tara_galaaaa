@@ -466,6 +466,11 @@ if (import.meta.env.DEV) {
     path: '/dev/screens/3k',
     component: () => import('@/pages/dev/Screen3kPage.vue')
   })
+  // ─── Phase 8: Today, chat and safety ───────────────────────────────────
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/5z',
+    component: () => import('@/pages/dev/Screen5zPage.vue')
+  })
 }
 
 export default routes
