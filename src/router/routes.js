@@ -249,6 +249,43 @@ if (import.meta.env.DEV) {
     path: '/dev/screens/1h',
     component: () => import('@/pages/dev/Screen1hPage.vue')
   })
+  // ─── Phase 9: Ako ──────────────────────────────────────────────────────
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/8a',
+    component: () => import('@/pages/dev/Screen8aPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/8h',
+    component: () => import('@/pages/dev/Screen8hPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/8d',
+    component: () => import('@/pages/dev/Screen8dPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/8f',
+    component: () => import('@/pages/dev/Screen8fPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/8i',
+    component: () => import('@/pages/dev/Screen8iPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/8b',
+    component: () => import('@/pages/dev/Screen8bPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/8k',
+    component: () => import('@/pages/dev/Screen8kPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/8l',
+    component: () => import('@/pages/dev/Screen8lPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/8m',
+    component: () => import('@/pages/dev/Screen8mPage.vue')
+  })
 }
 
 export default routes
