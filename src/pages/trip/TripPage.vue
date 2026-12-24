@@ -629,12 +629,12 @@ const isPendingOwner = computed(
   () => trip.value?.pending_owner_id === currentUserId.value
 )
 
-// Stepper shell: used by 2a (decide), 4a (collect), 7a (settle). These three
-// share one layout — big Bricolage title, meta line, 6-node stage stepper —
-// which is why 1.2 locks the pattern in TripHeader + GStageStepper rather
-// than per-stage. Plan stays compact here until 1.5/3y replaces it.
+// Stepper shell: used by 2a (decide), 3y (plan), 4a (collect), 7a (settle).
+// These four share one layout — big Bricolage title, meta line, 6-node stage
+// stepper — which is why 1.2 locks the pattern in TripHeader + GStageStepper
+// rather than per-stage. 'plan' joined the list in 1.5/3y.
 const useStepperShell = computed(() =>
-  ['decide', 'collect', 'settle'].includes(trip.value?.stage ?? '')
+  ['decide', 'plan', 'collect', 'settle'].includes(trip.value?.stage ?? '')
 )
 const shellHeadline = computed<string>(() => {
   const dest = trip.value?.destination ?? trip.value?.name ?? ''
