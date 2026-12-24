@@ -168,6 +168,22 @@ if (import.meta.env.DEV) {
     path: '/dev/screens/5ad',
     component: () => import('@/pages/dev/Screen5adPage.vue')
   })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/6u',
+    component: () => import('@/pages/dev/Screen6uPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/6ad',
+    component: () => import('@/pages/dev/Screen6adPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/6af',
+    component: () => import('@/pages/dev/Screen6afPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/6ae',
+    component: () => import('@/pages/dev/Screen6aePage.vue')
+  })
 }
 
 export default routes
