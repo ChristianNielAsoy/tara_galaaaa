@@ -226,6 +226,113 @@
         />
       </div>
     </section>
+
+    <!-- GEmptyState — all nine from design/EMPTY_STATES.md -->
+    <section class="kit__card">
+      <h2 class="kit__name">GEmptyState</h2>
+      <p class="kit__desc">
+        Nine screens share one shape. Show after loading finishes with zero
+        items. Hide filters and search. Members without permissions get
+        different body copy.
+      </p>
+
+      <div class="kit__pad">
+        <p class="kit__panel-label">6d · Pera, Balances</p>
+        <GEmptyState
+          icon="balance"
+          title="Walang utang, walang problema"
+          body="Balances show up after the first expense."
+        >
+          <GButton variant="red" icon-left="add">Add expense</GButton>
+        </GEmptyState>
+      </div>
+
+      <div class="kit__pad kit__pad--spaced">
+        <p class="kit__panel-label">6k · Pera, Gastos</p>
+        <GEmptyState
+          icon="receipt_long"
+          title="Wala pang gastos"
+          body="Log the first one. Three taps lang."
+        >
+          <GButton variant="red" icon-left="add">Add expense</GButton>
+        </GEmptyState>
+      </div>
+
+      <div class="kit__pad kit__pad--spaced">
+        <p class="kit__panel-label">4b · Ambagan</p>
+        <GEmptyState
+          icon="savings"
+          title="Wala pang ambagan"
+          body="Collect money before you book anything."
+        >
+          <GButton variant="dark" icon-left="savings">Set up ambagan</GButton>
+        </GEmptyState>
+      </div>
+
+      <div class="kit__pad kit__pad--spaced">
+        <p class="kit__panel-label">5c · Chat</p>
+        <GEmptyState
+          icon="forum"
+          title="Tahimik pa dito"
+          body="Say hi, or ask what time the ferry is."
+        >
+          <GButton variant="dark" icon-left="send">Send a message</GButton>
+        </GEmptyState>
+      </div>
+
+      <div class="kit__pad kit__pad--spaced">
+        <p class="kit__panel-label">1c · Inbox (no action)</p>
+        <GEmptyState
+          icon="inbox"
+          title="Wala kang kailangang gawin"
+          body="Payments, polls and invites will show here."
+        />
+      </div>
+
+      <div class="kit__pad kit__pad--spaced">
+        <p class="kit__panel-label">1j · Barkada</p>
+        <GEmptyState
+          icon="groups"
+          title="Wala ka pang barkada"
+          body="Make a group once, use it for every trip."
+        >
+          <GButton variant="dark" icon-left="add">New barkada</GButton>
+        </GEmptyState>
+      </div>
+
+      <div class="kit__pad kit__pad--spaced">
+        <p class="kit__panel-label">3b · Gawain</p>
+        <GEmptyState
+          icon="task_alt"
+          title="Wala pang gagawin"
+          body="List what needs booking, then share the load."
+        >
+          <GButton variant="dark" icon-left="add">Add a task</GButton>
+        </GEmptyState>
+      </div>
+
+      <div class="kit__pad kit__pad--spaced">
+        <p class="kit__panel-label">3c · Rooms</p>
+        <GEmptyState
+          icon="bed"
+          title="Wala pang kwarto"
+          body="Add rooms and Gala splits the cost by who sleeps where."
+        >
+          <GButton variant="dark" icon-left="add">Add a room</GButton>
+        </GEmptyState>
+      </div>
+
+      <div class="kit__pad kit__pad--spaced">
+        <p class="kit__panel-label">3g · Docs</p>
+        <GEmptyState
+          icon="folder_open"
+          title="Wala pang files"
+          body="Keep tickets, IDs and bookings here. They open offline."
+        >
+          <GButton variant="dark" icon-left="upload_file">Upload a file</GButton>
+        </GEmptyState>
+      </div>
+    </section>
   </main>
 </template>
 
@@ -244,6 +351,7 @@ import GNote from '@/components/g/GNote.vue'
 import GSegment from '@/components/g/GSegment.vue'
 import GMoney from '@/components/g/GMoney.vue'
 import GStageStepper from '@/components/g/GStageStepper.vue'
+import GEmptyState from '@/components/g/GEmptyState.vue'
 import TripHeader from '@/components/TripHeader.vue'
 
 const switchA = ref(true)
