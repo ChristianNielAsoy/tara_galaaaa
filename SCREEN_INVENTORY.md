@@ -156,6 +156,8 @@ Your hunch was Home, the TripPage shell, Pera and Decide. All four are here (1a,
 | 3v | What changed | Catch up on plan changes. | src/components/stage/PlanStage.vue | Needs rework | P2 | logic |
 | 3w | Add a stop | Put a place or activity into a day. The only way to build an itinerary from nothing. | src/components/stage/PlanStage.vue | Needs rework | P1 |  |
 | 3x | Itinerary, empty day | Show what to do when a day has no stops. | src/components/stage/PlanStage.vue | Needs rework | P2 | View of 3a. logic |
+| 3y | Trip home, Plan stage | Answer "is the plan ready?" and show what this person must do | src/components/stage/PlanStage.vue | Needs rework | P0 | Shares its layout with 2a, 4a and 7a |
+| 3z | Trip home, Plan, empty | One clear way to start | src/components/stage/PlanStage.vue | Needs rework | P1 | View of 3y |
 | 3aa | Add a task | Write down a job and give it to someone | find in code | Unknown | P1 | |
 | 3ab | Add a room | Add a room and split its price by who sleeps there | find in code | Unknown | P1 | |
 | 3ac | Add a ride | Add a vehicle and who rides in it | find in code | Unknown | P1 | |
