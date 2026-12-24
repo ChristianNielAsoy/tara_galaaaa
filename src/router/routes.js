@@ -148,6 +148,14 @@ if (import.meta.env.DEV) {
     path: '/dev/screens/0k',
     component: () => import('@/pages/dev/Screen0kPage.vue')
   })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/0j',
+    component: () => import('@/pages/dev/Screen0jPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/0l',
+    component: () => import('@/pages/dev/Screen0lPage.vue')
+  })
 }
 
 export default routes
