@@ -69,6 +69,7 @@ If a part is already in the repo, check it, tick it and move on.
   - GMoney takes integer centavos and never rounds. It hides .00 but shows real centavos. Small amounts use #9E2F20 for owing and #1F6B43 for owed. Large amounts you owe use #C8402F. It has a tone prop.
   - Quasar overrides stay inside each component, not global.
 - [ ] **0.2** Use them in HomeLayout, TripLayout and TripHeader. TripHeader gets an optional `headline`, `eyebrow` and `meta`. On 5a the headline is the next stop.
+- [ ] **0.3** Build `GEmptyState` in `src/components/g/` from `design/EMPTY_STATES.md` and `design/empty-states.png`. Show all nine on `/dev/ui-kit`.
 
 ### Phase 1 · Main screens
 
@@ -91,6 +92,7 @@ If a part is already in the repo, check it, tick it and move on.
 - [ ] **2.3** 0d Offline, Today on an island; 5o Low-data mode; 5ad One alert at a time. _Today views_
 - [ ] **2.4** 6u Type with calculator; 6ad Check before saving; 6af More ways to split; 6ae Undo bar. _Add expense views_
 - [ ] **2.5** 6ac Proof upload failed; 7h Partial payment; 8g Pay screen after a change. _Pay views_
+- [ ] **2.6** 6aq Gastos, empty. Then use `GEmptyState` in Pera, Ambagan, Chat, Inbox, Barkada, Gawain, Rooms and Docs with the words in `design/EMPTY_STATES.md`.
 
 ### Phase 3 · Money
 
@@ -122,6 +124,7 @@ If a part is already in the repo, check it, tick it and move on.
 - [ ] **6.2** 2i Destination poll; 2e Availability; 2g Add option from a link
 - [ ] **6.3** 2c Cost estimator
 - [ ] **6.4** 4b Ambagan fund, organizer; 4c Ambagan, member; 4d Back out
+- [ ] **6.5** 2m Start a poll; 4e Set up ambagan. _Use the forms the app already has_
 
 ### Phase 7 · Plan details
 
@@ -129,6 +132,9 @@ If a part is already in the repo, check it, tick it and move on.
 - [ ] **7.2** 3m Opening hours and event dates; 3n Hours check
 - [ ] **7.3** 3c Stay and rides, rooms; 3h Stay and rides, rides
 - [ ] **7.4** 3b Tasks, docs, packing (organizer); 3d Members, RSVP, back-out; 3k Attendance
+- [ ] **7.5** 3aa Add a task; 3ab Add a room; 3ac Add a ride. _Use the forms the app already has_
+
+**Rule for all five forms:** keep every field the app has today. If the design has a field the app cannot save, leave it out and write it in the Log. If the app has an extra field, put it at the end in the same style.
 
 ### Phase 8 · Today, chat and safety
 

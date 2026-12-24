@@ -126,6 +126,7 @@ Your hunch was Home, the TripPage shell, Pera and Decide. All four are here (1a,
 | 2c | Cost estimator | Answer "magkano per head?". | src/components/stage/DecideStage.vue | Needs rework | P1 |  |
 | 2f | Private budget check | Learn the group's range without asking amounts. | src/components/stage/DecideStage.vue | Needs rework | P2 |  |
 | 2k | Seat sale watch | Remind the group of a target fare date. | not listed | Unknown | P2 | Later |
+| 2m | Start a poll | Ask the group anything in one form | find in code | Unknown | P1 | |
 
 ### 3 Plan
 
@@ -155,6 +156,9 @@ Your hunch was Home, the TripPage shell, Pera and Decide. All four are here (1a,
 | 3v | What changed | Catch up on plan changes. | src/components/stage/PlanStage.vue | Needs rework | P2 | logic |
 | 3w | Add a stop | Put a place or activity into a day. The only way to build an itinerary from nothing. | src/components/stage/PlanStage.vue | Needs rework | P1 |  |
 | 3x | Itinerary, empty day | Show what to do when a day has no stops. | src/components/stage/PlanStage.vue | Needs rework | P2 | View of 3a. logic |
+| 3aa | Add a task | Write down a job and give it to someone | find in code | Unknown | P1 | |
+| 3ab | Add a room | Add a room and split its price by who sleeps there | find in code | Unknown | P1 | |
+| 3ac | Add a ride | Add a vehicle and who rides in it | find in code | Unknown | P1 | |
 
 ### 4 Collect
 
@@ -164,6 +168,7 @@ Your hunch was Home, the TripPage shell, Pera and Decide. All four are here (1a,
 | 4b | Ambagan fund, organizer | Collect money before booking. | src/components/stage/CollectStage.vue | Needs rework | P1 |  |
 | 4c | Ambagan, member | See installments and pay. | src/components/stage/CollectStage.vue | Needs rework | P1 |  |
 | 4d | Back out | Leave a trip with dignity. | src/components/stage/CollectStage.vue | Needs rework | P1 |  |
+| 4e | Set up ambagan | Start the trip fund with one amount | find in code | Unknown | P1 | |
 
 ### 5 Go
 
@@ -261,6 +266,7 @@ Your hunch was Home, the TripPage shell, Pera and Decide. All four are here (1a,
 | 6an | Can I afford this? | Type an amount; three ways forward (spread, cover, turn into group expense) | src/pages/trip/PeraPage.vue | Low to medium | P2 |  |
 | 6ao | Envelope ran over | Easiest fix first; leave it red option | src/pages/trip/PeraPage.vue | Low to medium | P2 | View of 6ah |
 | 6ap | Pocket recap | What was left, solo vs group share, each envelope; start the next pocket | src/pages/trip/PeraPage.vue | Low to medium | P2 |  |
+| 6aq | Gastos, empty | The one pattern for every empty screen | src/pages/trip/PeraPage.vue | Unknown | P1 | View of 6k |
 
 ### 7 Settle & Recap
 
