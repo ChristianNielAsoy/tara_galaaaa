@@ -68,7 +68,7 @@ If a part is already in the repo, check it, tick it and move on.
   - Radius: GListCard 14px, GHeroCard 16px, GButton 12px. GHeroCard has an optional meta on the right of its label.
   - GMoney takes integer centavos and never rounds. It hides .00 but shows real centavos. Small amounts use #9E2F20 for owing and #1F6B43 for owed. Large amounts you owe use #C8402F. It has a tone prop.
   - Quasar overrides stay inside each component, not global.
-- [ ] **0.2** Use them in HomeLayout, TripLayout and TripHeader. TripHeader gets an optional `headline`, `eyebrow` and `meta`. On 5a the headline is the next stop.
+- [x] **0.2** Use them in HomeLayout, TripLayout and TripHeader. TripHeader gets an optional `headline`, `eyebrow` and `meta`. On 5a the headline is the next stop.
 - [ ] **0.3** Build `GEmptyState` in `src/components/g/` from `design/EMPTY_STATES.md` and `design/empty-states.png`. Show all nine on `/dev/ui-kit`.
 
 ### Phase 1 · Main screens
@@ -160,4 +160,5 @@ If a part is already in the repo, check it, tick it and move on.
 One line per step: date, step, what was decided or left out.
 
 - 2026-12-24 · 0.1 · 13 G* components + /dev/ui-kit route (import.meta.env.DEV only, tree-shaken from prod build, verified in dist/spa). Quasar overrides scoped per component. GSegment uses `:ariaLabel` camelCase to satisfy vue-tsc. GMoney honours "never round, hide .00, show real centavos" with U+2212 for signed owing.
+- 2026-12-24 · 0.2 · TripHeader: added optional `headline` (Bricolage, clamp 40–52px), `eyebrow` (uppercase 12px muted), `meta` (15px muted). Compact mode (all absent) unchanged — existing TripHeader call sites in TripPage, TodayPage and RecapPage keep working. HomeLayout: swapped two raw `.gala-btn` buttons in the create-trip sheet to `<GButton variant="outline">` and `<GButton variant="dark" :loading>`. TripLayout: reviewed, no visual chrome to swap (NavRail + TripTabs already own their look). Added a TripHeader demo panel to /dev/ui-kit with three states.
 

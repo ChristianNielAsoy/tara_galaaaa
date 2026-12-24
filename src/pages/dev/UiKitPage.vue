@@ -192,6 +192,40 @@
         <GStageStepper current="settle" />
       </div>
     </section>
+
+    <!-- TripHeader — compact, with headline, with eyebrow + headline + meta -->
+    <section class="kit__card">
+      <h2 class="kit__name">TripHeader</h2>
+      <p class="kit__desc">
+        Compact (3a / Pera / Chat / Mapa) vs expanded (2a / 4a / 5a / 7a).
+      </p>
+
+      <div class="kit__panel">
+        <p class="kit__panel-label">Compact</p>
+        <TripHeader name="Office Tropa" back-to="/" />
+      </div>
+
+      <div class="kit__panel">
+        <p class="kit__panel-label">With headline + meta (4a)</p>
+        <TripHeader
+          name="Tropa ng UP"
+          back-to="/"
+          headline="SIARGAO SUMMER '27"
+          meta="Apr 2–6 · 8 going · 23 araw na lang"
+        />
+      </div>
+
+      <div class="kit__panel">
+        <p class="kit__panel-label">With eyebrow + headline + meta (5a)</p>
+        <TripHeader
+          name="Tropa ng UP"
+          back-to="/"
+          eyebrow="Day 2 of 5 · Sat Apr 3"
+          headline="Island hopping"
+          meta="9:00 AM · Guyam pier"
+        />
+      </div>
+    </section>
   </main>
 </template>
 
@@ -210,6 +244,7 @@ import GNote from '@/components/g/GNote.vue'
 import GSegment from '@/components/g/GSegment.vue'
 import GMoney from '@/components/g/GMoney.vue'
 import GStageStepper from '@/components/g/GStageStepper.vue'
+import TripHeader from '@/components/TripHeader.vue'
 
 const switchA = ref(true)
 const switchB = ref(false)
@@ -294,5 +329,20 @@ const seg4 = ref<string>('balances')
   font-family: var(--gala-font-ui);
   font-size: 13px;
   color: var(--gala-muted);
+}
+
+// Panel wrapper for TripHeader demos — the component owns its own background,
+// so we just border-box it inside the card.
+.kit__panel { margin-top: 10px; }
+.kit__panel-label {
+  margin: 0 20px 6px;
+  font-family: var(--gala-font-ui);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gala-muted);
+}
+.kit__panel :deep(.trip-head) {
+  border-top: 1px solid var(--gala-card-border);
+  border-bottom: 1px solid var(--gala-card-border);
 }
 </style>

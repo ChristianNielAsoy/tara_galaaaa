@@ -181,22 +181,21 @@
         </div>
 
         <div class="create-sheet__actions">
-          <button
-            type="button"
-            class="gala-btn gala-btn--outline"
+          <GButton
+            variant="outline"
             :disabled="creating"
             @click="showCreate = false"
           >
             {{ t('trip.create.cancel') }}
-          </button>
-          <button
-            type="button"
-            class="gala-btn gala-btn--primary"
+          </GButton>
+          <GButton
+            variant="dark"
             :disabled="creating || !form.name.trim()"
+            :loading="creating"
             @click="handleCreate"
           >
             {{ creating ? t('trip.create.creating') : t('trip.create.cta') }}
-          </button>
+          </GButton>
         </div>
       </q-card>
     </q-dialog>
@@ -225,6 +224,7 @@ import PwaInstallSheet from '@/components/PwaInstallSheet.vue'
 import GuestUpgradeSheet from '@/components/GuestUpgradeSheet.vue'
 import NavRail, { type NavRailItem } from '@/components/NavRail.vue'
 import AppTabs from '@/components/AppTabs.vue'
+import GButton from '@/components/g/GButton.vue'
 
 const { t, locale } = useI18n()
 const router = useRouter()
