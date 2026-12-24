@@ -327,6 +327,55 @@ if (import.meta.env.DEV) {
     path: '/dev/screens/6r',
     component: () => import('@/pages/dev/Screen6rPage.vue')
   })
+  // ─── Phase 5: People and settings of a trip ────────────────────────────
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1x',
+    component: () => import('@/pages/dev/Screen1xPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1f',
+    component: () => import('@/pages/dev/Screen1fPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1n',
+    component: () => import('@/pages/dev/Screen1nPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1o',
+    component: () => import('@/pages/dev/Screen1oPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1u',
+    component: () => import('@/pages/dev/Screen1uPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1g',
+    component: () => import('@/pages/dev/Screen1gPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1r',
+    component: () => import('@/pages/dev/Screen1rPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1s',
+    component: () => import('@/pages/dev/Screen1sPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1m',
+    component: () => import('@/pages/dev/Screen1mPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1i',
+    component: () => import('@/pages/dev/Screen1iPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1j',
+    component: () => import('@/pages/dev/Screen1jPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1d',
+    component: () => import('@/pages/dev/Screen1dPage.vue')
+  })
 }
 
 export default routes
