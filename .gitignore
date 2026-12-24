@@ -40,3 +40,8 @@ yarn-error.log*
 /gala-maps-*.zip
 /gala-ui-match
 /gala-ui-match.zip
+/gala-plan-home
+/gala-plan-home.zip
+
+# Playwright before/after screenshots (local only)
+/ui-check

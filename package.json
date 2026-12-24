@@ -42,6 +42,7 @@
     "vue-router": "^5.0.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@quasar/app-vite": "^3.10.4",
     "@size-limit/file": "^11.1.6",
     "@types/qrcode": "^1.5.5",
