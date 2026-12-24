@@ -69,7 +69,7 @@ export function useChat() {
       .select(`
         id, trip_id, profile_id, body, reply_to_id, attachment_url, pinned,
         created_at, edited_at, deleted_at,
-        profiles(display_name, avatar_url),
+        profiles!chat_messages_profile_id_fkey(display_name, avatar_url),
         chat_reactions(message_id, profile_id, emoji, created_at)
       `)
       .eq('trip_id', tripId)
@@ -161,7 +161,7 @@ export function useChat() {
           .select(`
           id, trip_id, profile_id, body, reply_to_id, attachment_url,
           created_at, edited_at, deleted_at,
-          profiles(display_name, avatar_url),
+          profiles!chat_messages_profile_id_fkey(display_name, avatar_url),
           chat_reactions(message_id, profile_id, emoji, created_at)
         `)
           .single(),
@@ -386,7 +386,7 @@ export function useChat() {
       .select(`
         id, trip_id, profile_id, body, reply_to_id, attachment_url, pinned,
         created_at, edited_at, deleted_at,
-        profiles(display_name, avatar_url),
+        profiles!chat_messages_profile_id_fkey(display_name, avatar_url),
         chat_reactions(message_id, profile_id, emoji, created_at)
       `)
       .eq('id', id)
