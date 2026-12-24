@@ -16,53 +16,63 @@
 
     <!-- Content -->
     <template v-else-if="trip">
-      <!-- Shared header: back · bell · ⋯. Replaces the old absolutely-
-           positioned trip-menu button that covered text on narrow widths. -->
+      <!-- Shared header: back · bell · ⋯. For decide/collect/settle stages
+           the expanded mode renders a big Bricolage destination title +
+           meta line below the top row; the GStageStepper slots in under it.
+           Other stages keep the compact header + identity/members row. -->
       <TripHeader
         :name="trip.name"
         back-to="/"
+        :headline="useStepperShell ? shellHeadline : undefined"
+        :meta="useStepperShell ? shellMeta : undefined"
         @open-notifications="goToInbox"
         @open-menu="showOrgSheet = true"
       />
 
-      <!-- Trip identity row — destination + stage chip sit below the header
-           so they don't fight the action buttons for space. -->
-      <div class="trip-identity">
-        <h1 class="trip-identity__name" tabindex="-1">{{ trip.name }}</h1>
-        <div class="trip-identity__sub">
-          <span v-if="trip.destination" class="trip-identity__dest">{{
-            trip.destination
-          }}</span>
-          <span class="trip-stage-chip">{{
-            t(`trip.stage.${trip.stage}`)
-          }}</span>
-        </div>
+      <div v-if="useStepperShell" class="trip-shell__stepper">
+        <GStageStepper :current="trip.stage as 'decide' | 'plan' | 'collect' | 'go' | 'settle' | 'recap'" />
       </div>
 
-      <!-- Members preview row -->
-      <section class="trip-members-row" :aria-label="t('trip.members.title')">
-        <div class="trip-members-row__avatars" aria-hidden="true">
-          <MemberAvatar
-            v-for="m in members.slice(0, 5)"
-            :key="m.profile_id"
-            :name="m.display_name"
-            size="sm"
-          />
-          <span v-if="members.length > 5" class="trip-members-row__more">
-            +{{ members.length - 5 }}
-          </span>
+      <template v-else>
+        <!-- Trip identity row — destination + stage chip sit below the header
+             so they don't fight the action buttons for space. -->
+        <div class="trip-identity">
+          <h1 class="trip-identity__name" tabindex="-1">{{ trip.name }}</h1>
+          <div class="trip-identity__sub">
+            <span v-if="trip.destination" class="trip-identity__dest">{{
+              trip.destination
+            }}</span>
+            <span class="trip-stage-chip">{{
+              t(`trip.stage.${trip.stage}`)
+            }}</span>
+          </div>
         </div>
-        <span class="trip-members-row__count">
-          {{ members.length }} {{ members.length === 1 ? 'member' : 'members' }}
-        </span>
-        <button
-          type="button"
-          class="trip-members-row__manage"
-          @click="showOrgSheet = true"
-        >
-          Manage
-        </button>
-      </section>
+
+        <!-- Members preview row -->
+        <section class="trip-members-row" :aria-label="t('trip.members.title')">
+          <div class="trip-members-row__avatars" aria-hidden="true">
+            <MemberAvatar
+              v-for="m in members.slice(0, 5)"
+              :key="m.profile_id"
+              :name="m.display_name"
+              size="sm"
+            />
+            <span v-if="members.length > 5" class="trip-members-row__more">
+              +{{ members.length - 5 }}
+            </span>
+          </div>
+          <span class="trip-members-row__count">
+            {{ members.length }} {{ members.length === 1 ? 'member' : 'members' }}
+          </span>
+          <button
+            type="button"
+            class="trip-members-row__manage"
+            @click="showOrgSheet = true"
+          >
+            Manage
+          </button>
+        </section>
+      </template>
 
       <!-- Pending handover banner -->
       <div v-if="isPendingOwner" class="handover-banner" role="alert">
@@ -502,6 +512,7 @@ import DecideStage from '@/components/stage/DecideStage.vue'
 import PlanStage from '@/components/stage/PlanStage.vue'
 import CollectStage from '@/components/stage/CollectStage.vue'
 import TripHeader from '@/components/TripHeader.vue'
+import GStageStepper from '@/components/g/GStageStepper.vue'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -617,6 +628,27 @@ const isOwnerOrCo = computed(
 const isPendingOwner = computed(
   () => trip.value?.pending_owner_id === currentUserId.value
 )
+
+// Stepper shell: used by 2a (decide), 4a (collect), 7a (settle). These three
+// share one layout — big Bricolage title, meta line, 6-node stage stepper —
+// which is why 1.2 locks the pattern in TripHeader + GStageStepper rather
+// than per-stage. Plan stays compact here until 1.5/3y replaces it.
+const useStepperShell = computed(() =>
+  ['decide', 'collect', 'settle'].includes(trip.value?.stage ?? '')
+)
+const shellHeadline = computed<string>(() => {
+  const dest = trip.value?.destination ?? trip.value?.name ?? ''
+  return dest.toUpperCase()
+})
+const shellMeta = computed<string>(() => {
+  // No starts_on/ends_on in useTrips today, so "N invited / going / members"
+  // is the one honest piece of context we have. Design's "9 invited · dates
+  // TBD" / "Apr 2–6 · 8 going · 23 araw na lang" need an itinerary query —
+  // deferred, noted in UI_PLAN Log.
+  const n = members.value.length
+  if (n === 0) return ''
+  return `${n} ${n === 1 ? 'member' : 'members'}`
+})
 
 const handoverCandidates = computed(() =>
   members.value.filter(
@@ -919,6 +951,11 @@ async function doArchive() {
     animation: none;
     background: var(--gala-card-border);
   }
+}
+
+// ── Stepper shell (decide / collect / settle — 2a / 4a / 7a) ───────────
+.trip-shell__stepper {
+  padding: 10px 18px 6px;
 }
 
 // ── Trip identity row ──────────────────────────────────────────────────
