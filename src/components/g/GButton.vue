@@ -39,7 +39,7 @@ import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
 type Variant = 'dark' | 'red' | 'gold' | 'outline'
-type Size = 'sm' | 'md'
+type Size = 'sm' | 'md' | 'lg'
 
 const props = withDefaults(
   defineProps<{
@@ -47,6 +47,7 @@ const props = withDefaults(
     size?: Size
     loading?: boolean
     disabled?: boolean
+    block?: boolean
     to?: RouteLocationRaw
     href?: string
     type?: 'button' | 'submit' | 'reset'
@@ -61,7 +62,7 @@ const emit = defineEmits<{ click: [MouseEvent] }>()
 const classes = computed(() => [
   `g-btn--${props.variant}`,
   `g-btn--${props.size}`,
-  { 'g-btn--loading': props.loading }
+  { 'g-btn--loading': props.loading, 'g-btn--block': props.block }
 ])
 </script>
 
@@ -144,6 +145,19 @@ const classes = computed(() => [
 .g-btn--sm {
   font-size: 0.75rem;
   padding: 0 12px;
+}
+// Size lg is the form-CTA height used in auth and full-page forms.
+.g-btn--lg {
+  min-height: 52px;
+  font-size: 0.9375rem;
+  border-radius: 14px;
+  padding: 0 16px;
+}
+
+// Full-width block modifier — stretches across the form row.
+.g-btn--block {
+  display: flex;
+  width: 100%;
 }
 
 .g-btn__spin {

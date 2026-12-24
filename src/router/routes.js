@@ -200,6 +200,55 @@ if (import.meta.env.DEV) {
     path: '/dev/screens/6aq',
     component: () => import('@/pages/dev/Screen6aqPage.vue')
   })
+  // ─── Phase 4: Get in and join ──────────────────────────────────────────
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/0a',
+    component: () => import('@/pages/dev/Screen0aPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/0m',
+    component: () => import('@/pages/dev/Screen0mPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/0i',
+    component: () => import('@/pages/dev/Screen0iPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/0k',
+    component: () => import('@/pages/dev/Screen0kPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/0j',
+    component: () => import('@/pages/dev/Screen0jPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/0l',
+    component: () => import('@/pages/dev/Screen0lPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1b',
+    component: () => import('@/pages/dev/Screen1bPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1e',
+    component: () => import('@/pages/dev/Screen1ePage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/0g',
+    component: () => import('@/pages/dev/Screen0gPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/0c',
+    component: () => import('@/pages/dev/Screen0cPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1l',
+    component: () => import('@/pages/dev/Screen1lPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1h',
+    component: () => import('@/pages/dev/Screen1hPage.vue')
+  })
 }
 
 export default routes
