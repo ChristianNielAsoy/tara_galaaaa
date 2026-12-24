@@ -1,0 +1,155 @@
+# UI plan: make every screen match the design
+
+This file is the plan and the progress tracker. The user types `next` and you do the next unchecked step.
+
+## Commands
+
+| User types | You do |
+|---|---|
+| `next` | The first unchecked step below, then stop |
+| `next phase` | Every remaining step in the current phase, one after another, then stop. Commit after each step |
+| `fix: ...` | Correct the last step you finished. Do not start a new one |
+| `redo 1.3` | Do that step again |
+| `skip` | Mark the current step `[-]` with the reason and stop |
+| `status` | Show what is done, what is next, and open questions. Change nothing |
+
+## Rules
+
+1. **Design work only.** No database, no SQL, no seeding, no test users. Do not change composables, stores, `src/engine/`, RPCs or RLS.
+2. The design for a screen is `design/screens/<id>.png` (the goal) and `design/screens/<id>.html` (exact words, sizes, colours, spacing). Do not read the large `.dc.html` files.
+3. Find the Vue file in `SCREEN_INVENTORY.md`. If the row is wrong, fix the row.
+4. Use the shared components in `src/components/g/`. If one is missing something, extend it. Do not style around it.
+5. Keep everything the page does today. If the app has a feature the design does not show, keep it where it fits and note it.
+6. If the design shows something the app has no data for, leave it out of the real page and note it. No fake data in real pages.
+7. Colours only from `quasar.variables.scss`. Text 12px or larger, touch targets 44px, visible focus, real buttons and links. Strings through vue-i18n, Taglish words kept.
+8. Build only screens listed in Steps. No other P2, Hold or map screens.
+
+## How to do a step
+
+1. Run `git status`. If there are changes you did not make, stop and ask.
+2. Look at the design picture, then read the HTML for each id in the step.
+3. Read the current Vue file. List its buttons, dialogs and states so nothing gets lost.
+4. Put the visual part in a component that takes props. Connect it to the existing logic in the real page.
+5. Show it at `/dev/screens/<id>` with sample content copied from the design. These routes exist only in development, never in the production build.
+6. Screenshot `/dev/screens/<id>` at 390 x 844 into `ui-check/after/<id>.png`. Compare it with the design. Ignore the phone frame and status bar. Fix and compare again, up to 3 rounds.
+7. Check empty, loading and error states, a guest without a photo, a long name and a large amount.
+8. Run the unit tests, the type check and the build.
+9. Tick the step here, add one line to the Log, and commit everything together as `ui(<step>): <ids>`.
+10. Report and stop. Do not start the next step.
+
+**A screen that is not built yet:** build the visual component and its `/dev/screens/<id>` page. Connect it only if the app already has the logic. If not, mark it "look only" in the Log.
+
+## When to stop and ask
+
+Only for these. Otherwise pick the sensible option, write it in the Log and continue.
+- The step needs a change to logic, data or a new package.
+- Tests or the build fail and you cannot fix it without touching logic.
+- The design and the app disagree on how something works, not just how it looks.
+
+## Report format
+
+Keep it short:
+- **Done:** step and screens
+- **Look at:** `/dev/screens/<id>` and the real page
+- **Still differs:** or "nothing"
+- **Left out:** design parts with no data, or "nothing"
+- **Next:** the next step. Then say: `Type /clear, then next`
+
+## Steps
+
+`[ ]` to do, `[x]` done, `[-]` skipped
+
+### Phase 0 · Shared components
+
+If a part is already in the repo, check it, tick it and move on.
+
+- [ ] **0.1** Build the shared components in `src/components/g/` to match `design/ui-kit.png` and `design/ui-kit.html`: GTopBar, GSectionLabel, GHeroCard, GListCard, GRow, GButton, GChip, GSwitch, GStatus, GNote, GSegment, GMoney, GStageStepper. Show them all at `/dev/ui-kit`.
+  - GStageStepper is used only by 2a, 3y, 4a and 7a. GSegment takes 2 to 4 options.
+  - Radius: GListCard 14px, GHeroCard 16px, GButton 12px. GHeroCard has an optional meta on the right of its label.
+  - GMoney takes integer centavos and never rounds. It hides .00 but shows real centavos. Small amounts use #9E2F20 for owing and #1F6B43 for owed. Large amounts you owe use #C8402F. It has a tone prop.
+  - Quasar overrides stay inside each component, not global.
+- [ ] **0.2** Use them in HomeLayout, TripLayout and TripHeader. TripHeader gets an optional `headline`, `eyebrow` and `meta`. On 5a the headline is the next stop.
+
+### Phase 1 · Main screens
+
+- [ ] **1.1** 1a Home, everything you're part of
+- [ ] **1.2** 2a Trip home, Decide stage. _Sets the layout for the next three_
+- [ ] **1.3** 4a Trip home, Collect stage
+- [ ] **1.4** 7a Trip home, Settle stage. _New component, hosted by TripPage_
+- [ ] **1.5** 3y Trip home, Plan stage. _If design/screens/3y.png is missing, stop and ask the user to copy gala-plan-home.zip_
+- [ ] **1.6** 3a Itinerary with legs. _Has its own timeline part_
+- [ ] **1.7** 5a Trip home, Go stage ("Today")
+- [ ] **1.8** 6d Pera, balances
+- [ ] **1.9** 6a Add expense, the + button. _Split AddExpenseSheet.vue into smaller files first, in its own commit, with no visual change_
+- [ ] **1.10** 6e Pay
+- [ ] **1.11** 1c Inbox. _Only a stub today. Build the look; connect only alerts the app already has_
+
+### Phase 2 · States of the main screens
+
+- [ ] **2.1** 1v Home, empty; 0b First run, empty home; 8c Home in Filipino. _Home views_
+- [ ] **2.2** 1w Trip home, loading; 3x Itinerary, empty day; 3z Trip home, Plan stage, nothing planned. _Trip loading and empty. On 3x leave out Mark as free day and the Maybe shelf_
+- [ ] **2.3** 0d Offline, Today on an island; 5o Low-data mode; 5ad One alert at a time. _Today views_
+- [ ] **2.4** 6u Type with calculator; 6ad Check before saving; 6af More ways to split; 6ae Undo bar. _Add expense views_
+- [ ] **2.5** 6ac Proof upload failed; 7h Partial payment; 8g Pay screen after a change. _Pay views_
+
+### Phase 3 · Money
+
+- [ ] **3.1** 6b Per-item split; 6l Split editor
+- [ ] **3.2** 6k Gastos list; 6c Bakit?
+- [ ] **3.3** 6n Payee view; 6v Rounding; 6s Libre
+- [ ] **3.4** 7c Settlement board, organizer; 0e All settled, the payoff
+- [ ] **3.5** 6r Sync conflict
+
+### Phase 4 · Get in and join
+
+- [ ] **4.1** 0a Welcome, log in; 0m Log in error
+- [ ] **4.2** 0i Create account; 0k Check your email
+- [ ] **4.3** 0j Forgot password; 0l Set a new password
+- [ ] **4.4** 1b Join from a shared link; 1e Guest view; 0g Guest becomes account
+- [ ] **4.5** 0c Create trip, one screen; 1l New trip, template; 1h Trips list
+
+### Phase 5 · People and settings of a trip
+
+- [ ] **5.1** 1x Trip menu; 1f Invite, link, QR, role
+- [ ] **5.2** 1n Organizer, members and join requests; 1o Member options; 1u Guest to member
+- [ ] **5.3** 1g Trip settings, rules and permissions; 1r Archive or delete; 1s Edit history
+- [ ] **5.4** 1m Organizer hub; 1i Member card
+- [ ] **5.5** 1j Barkada page; 1d Everyday split, no trip
+
+### Phase 6 · Decide and Collect details
+
+- [ ] **6.1** 2b Shortlist board; 2d Ranked vote with comments; 2h Lock the winner
+- [ ] **6.2** 2i Destination poll; 2e Availability; 2g Add option from a link
+- [ ] **6.3** 2c Cost estimator
+- [ ] **6.4** 4b Ambagan fund, organizer; 4c Ambagan, member; 4d Back out
+
+### Phase 7 · Plan details
+
+- [ ] **7.1** 3w Add a stop; 3f Stop detail; 3o Stop menu. _Leave out the Maybe shelf, Suggest and Replace_
+- [ ] **7.2** 3m Opening hours and event dates; 3n Hours check
+- [ ] **7.3** 3c Stay and rides, rooms; 3h Stay and rides, rides
+- [ ] **7.4** 3b Tasks, docs, packing (organizer); 3d Members, RSVP, back-out; 3k Attendance
+
+### Phase 8 · Today, chat and safety
+
+- [ ] **8.1** 5z Daily briefing
+- [ ] **8.2** 5c Chat; 5n Chat thread on a stop
+- [ ] **8.3** 5g SOS
+
+### Phase 9 · Ako
+
+- [ ] **9.1** 8a Ako, pay me and preferences; 8h Edit profile
+- [ ] **9.2** 8d Add payment handle; 8f Changing a pay detail
+- [ ] **9.3** 8i Privacy and location; 8b Settings
+- [ ] **9.4** 8k My data, download and delete; 8l Leave a trip; 8m Session expired
+
+### Phase 10 · Final check
+
+- [ ] **10.1** Screenshot every `/dev/screens` page again. List anything that no longer matches and fix it.
+- [ ] **10.2** Walk through the real app at 390 wide without saving anything: Home, one trip in each stage, Pera, Ako. List broken layouts and fix them.
+- [ ] **10.3** Write the "Left out" items from the Log into `UI_LEFTOVERS.md`, grouped as "needs data", "needs logic" and "decide later".
+
+## Log
+
+One line per step: date, step, what was decided or left out.
+

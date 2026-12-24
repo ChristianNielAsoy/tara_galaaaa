@@ -106,3 +106,6 @@ Standards: ISO 9241-110 interaction principles, ISO 9241-11 targets, ISO/IEC 405
 - Shared look: design/ui-kit.png. Use the shared components, not raw Quasar defaults.
 - Visual work never changes composables, src/engine/, RPCs, SQL or RLS. The repo's data model wins over the design.
 - Not built yet and not part of this work: Date trips, private drafts, plan suggestions, Maybe and Dropped shelves.
+
+## UI work
+When I type "next", "next phase", "fix: ...", "redo ...", "skip" or "status", open UI_PLAN.md and follow it exactly.

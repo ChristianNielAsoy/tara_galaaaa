@@ -1,0 +1,158 @@
+<template>
+  <RouterLink
+    v-if="to"
+    :to="to"
+    class="g-btn"
+    :class="classes"
+    :aria-label="ariaLabel"
+  >
+    <span v-if="iconLeft" class="ms ms--sm" aria-hidden="true">{{ iconLeft }}</span>
+    <slot />
+  </RouterLink>
+  <a
+    v-else-if="href"
+    :href="href"
+    class="g-btn"
+    :class="classes"
+    :aria-label="ariaLabel"
+  >
+    <span v-if="iconLeft" class="ms ms--sm" aria-hidden="true">{{ iconLeft }}</span>
+    <slot />
+  </a>
+  <button
+    v-else
+    :type="type"
+    class="g-btn"
+    :class="classes"
+    :aria-label="ariaLabel"
+    :disabled="disabled || loading"
+    @click="emit('click', $event)"
+  >
+    <span v-if="iconLeft && !loading" class="ms ms--sm" aria-hidden="true">{{ iconLeft }}</span>
+    <span v-if="loading" class="g-btn__spin" aria-hidden="true" />
+    <slot />
+  </button>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
+
+type Variant = 'dark' | 'red' | 'gold' | 'outline'
+type Size = 'sm' | 'md'
+
+const props = withDefaults(
+  defineProps<{
+    variant?: Variant
+    size?: Size
+    loading?: boolean
+    disabled?: boolean
+    to?: RouteLocationRaw
+    href?: string
+    type?: 'button' | 'submit' | 'reset'
+    iconLeft?: string
+    ariaLabel?: string
+  }>(),
+  { variant: 'dark', size: 'md', type: 'button' }
+)
+
+const emit = defineEmits<{ click: [MouseEvent] }>()
+
+const classes = computed(() => [
+  `g-btn--${props.variant}`,
+  `g-btn--${props.size}`,
+  { 'g-btn--loading': props.loading }
+])
+</script>
+
+<style scoped lang="scss">
+.g-btn {
+  // Reset Quasar + default button chrome (scoped — does not leak).
+  all: unset;
+  box-sizing: border-box;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-family: var(--gala-font-ui);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: filter 120ms ease, transform 120ms ease;
+
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
+
+  &[disabled],
+  &.g-btn--loading {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.g-btn--dark {
+  background: var(--gala-tinta);
+  color: #fff;
+
+  &:hover:not([disabled]):not(.g-btn--loading) { filter: brightness(1.15); }
+  &:active:not([disabled]):not(.g-btn--loading) { transform: translateY(1px); }
+}
+.g-btn--red {
+  background: var(--gala-jeep);
+  color: #fff;
+
+  &:hover:not([disabled]):not(.g-btn--loading) { filter: brightness(1.08); }
+  &:active:not([disabled]):not(.g-btn--loading) { transform: translateY(1px); }
+}
+.g-btn--gold {
+  background: var(--gala-araw);
+  color: var(--gala-tinta);
+
+  &:hover:not([disabled]):not(.g-btn--loading) { filter: brightness(0.96); }
+  &:active:not([disabled]):not(.g-btn--loading) { transform: translateY(1px); }
+}
+.g-btn--outline {
+  background: #fff;
+  color: var(--gala-tinta);
+  box-shadow: inset 0 0 0 1px var(--gala-tinta);
+
+  &:hover:not([disabled]):not(.g-btn--loading) { background: #faf5e8; }
+  &:active:not([disabled]):not(.g-btn--loading) { transform: translateY(1px); }
+}
+
+// Size sm shrinks font only — touch target stays at 44px.
+.g-btn--sm {
+  font-size: 0.875rem;
+  padding: 0 14px;
+}
+
+.g-btn__spin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  animation: g-btn-spin 0.9s linear infinite;
+}
+
+@keyframes g-btn-spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g-btn__spin { animation: none; }
+}
+</style>
