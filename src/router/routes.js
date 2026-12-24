@@ -286,6 +286,19 @@ if (import.meta.env.DEV) {
     path: '/dev/screens/8m',
     component: () => import('@/pages/dev/Screen8mPage.vue')
   })
+  // ─── Phase 6: Decide and Collect details ───────────────────────────────
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/2b',
+    component: () => import('@/pages/dev/Screen2bPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/2d',
+    component: () => import('@/pages/dev/Screen2dPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/2h',
+    component: () => import('@/pages/dev/Screen2hPage.vue')
+  })
 }
 
 export default routes
