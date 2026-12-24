@@ -1,6 +1,7 @@
 <template>
   <div
     class="g-segment"
+    :class="`g-segment--${variant}`"
     role="tablist"
     :aria-label="ariaLabel"
   >
@@ -23,11 +24,15 @@
 <script setup lang="ts">
 type Value = string | number
 
-const props = defineProps<{
-  modelValue: Value
-  options: { value: Value; label: string }[]
-  ariaLabel: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    modelValue: Value
+    options: { value: Value; label: string }[]
+    ariaLabel: string
+    variant?: 'dark' | 'light'
+  }>(),
+  { variant: 'dark' }
+)
 
 const emit = defineEmits<{ 'update:modelValue': [Value] }>()
 
@@ -72,8 +77,23 @@ if (import.meta.env.DEV) {
   }
 }
 
-.g-segment__btn--active {
+.g-segment--dark .g-segment__btn--active {
   background: var(--gala-tinta);
   color: var(--gala-papel);
+}
+
+// Light variant: used on 8a Ako language picker.
+// Active tab is white with a soft shadow; inactive labels stay muted.
+.g-segment--light {
+  .g-segment__btn {
+    color: var(--gala-muted);
+    font-weight: 600;
+  }
+  .g-segment__btn--active {
+    background: #fff;
+    color: var(--gala-tinta);
+    font-weight: 800;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
 }
 </style>
