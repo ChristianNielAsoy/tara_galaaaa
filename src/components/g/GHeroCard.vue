@@ -1,5 +1,5 @@
 <template>
-  <section class="g-hero">
+  <section class="g-hero" :class="`g-hero--${tone}`">
     <div v-if="label || meta || $slots.label" class="g-hero__header">
       <span class="g-hero__label">
         <slot name="label">{{ label }}</slot>
@@ -14,23 +14,40 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  label?: string
-  meta?: string
-}>()
+withDefaults(
+  defineProps<{
+    label?: string
+    meta?: string
+    tone?: 'default' | 'warning'
+  }>(),
+  { tone: 'default' }
+)
 </script>
 
 <style scoped lang="scss">
 .g-hero {
-  background: #fff;
-  border: 1.5px solid var(--gala-tinta);
   border-radius: 16px;
-  // Ink border + yellow 3px offset shadow, no blur.
-  box-shadow: 3px 3px 0 var(--gala-araw);
   padding: 14px;
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+// Default: white card, ink border, yellow 3px offset shadow (no blur).
+.g-hero--default {
+  background: #fff;
+  border: 1.5px solid var(--gala-tinta);
+  box-shadow: 3px 3px 0 var(--gala-araw);
+}
+
+// Warning: soft yellow block used for 5ad closing-soon alert. Same geometry
+// as default so the hero rhythm is preserved; no offset shadow because it
+// would disappear against the tinted field.
+.g-hero--warning {
+  background: #FDF0CC;
+  border: 1.5px solid #E0B74A;
+
+  .g-hero__label { color: var(--gala-warn-text); }
 }
 
 .g-hero__header {
