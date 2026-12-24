@@ -286,6 +286,15 @@ if (import.meta.env.DEV) {
     path: '/dev/screens/8m',
     component: () => import('@/pages/dev/Screen8mPage.vue')
   })
+  // ─── Phase 3: Money ────────────────────────────────────────────────────
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/6b',
+    component: () => import('@/pages/dev/Screen6bPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/6l',
+    component: () => import('@/pages/dev/Screen6lPage.vue')
+  })
 }
 
 export default routes
