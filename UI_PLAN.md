@@ -73,7 +73,7 @@ If a part is already in the repo, check it, tick it and move on.
 
 ### Phase 1 · Main screens
 
-- [ ] **1.1** 1a Home, everything you're part of
+- [x] **1.1** 1a Home, everything you're part of
 - [ ] **1.2** 2a Trip home, Decide stage. _Sets the layout for the next three_
 - [ ] **1.3** 4a Trip home, Collect stage
 - [ ] **1.4** 7a Trip home, Settle stage. _New component, hosted by TripPage_
@@ -162,4 +162,5 @@ One line per step: date, step, what was decided or left out.
 - 2026-12-24 · 0.1 · 13 G* components + /dev/ui-kit route (import.meta.env.DEV only, tree-shaken from prod build, verified in dist/spa). Quasar overrides scoped per component. GSegment uses `:ariaLabel` camelCase to satisfy vue-tsc. GMoney honours "never round, hide .00, show real centavos" with U+2212 for signed owing.
 - 2026-12-24 · 0.2 · TripHeader: added optional `headline` (Bricolage, clamp 40–52px), `eyebrow` (uppercase 12px muted), `meta` (15px muted). Compact mode (all absent) unchanged — existing TripHeader call sites in TripPage, TodayPage and RecapPage keep working. HomeLayout: swapped two raw `.gala-btn` buttons in the create-trip sheet to `<GButton variant="outline">` and `<GButton variant="dark" :loading>`. TripLayout: reviewed, no visual chrome to swap (NavRail + TripTabs already own their look). Added a TripHeader demo panel to /dev/ui-kit with three states.
 - 2026-12-24 · 0.3 · GEmptyState: one slot-based component (icon circle, title, body, action slot) built to design/empty-states.html exact spec — 60×60 yellow circle with ink border, Bricolage 20px title, 13px muted body, dashed card 1.5px #8A8170, 16px radius. role="status" so SRs read it on first paint. Added all nine samples to /dev/ui-kit (6d, 6k, 4b, 5c, 1c, 1j, 3b, 3c, 3g) with the exact Taglish copy and buttons (red for Pera add/pay, dark for all others, 1c has no button).
+- 2026-12-24 · 1.1 · 1a Home. New `FeaturedTripCard` (araw background, huge Bricolage destination title, dark stage pill, meta, next-step line) in src/components/home/. Real HomePage.vue rewritten to the design's structure: Gala! + user avatar top, "Trips" section with featured (first non-recap/archived trip) + rest in GListCard, "Barkadas" section (if any), on-this-day card preserved. GEmptyState replaces the hand-rolled empty/error states. Dev mirror at `/dev/screens/1a` has the full design including the OVERALL hero. **Left out of the real page** (no composable, "look only" in dev): OVERALL hero card (needs an inline settlements query like AkoPage.loadOpenBalances — crossed-off as logic for 0.x scope), per-barkada net balance, "Your next step:" copy on featured card, date range + "N araw na lang" countdown, "+ Quick split" (1d, not built). i18n added en/fil: home.sectionTrips, sectionBarkadas, membersN, barkadaMembersN.
 

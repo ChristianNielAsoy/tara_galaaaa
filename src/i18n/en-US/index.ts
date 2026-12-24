@@ -285,6 +285,10 @@ export default {
     noTrips: 'No trips yet',
     noTripsHint: 'Tap + to plan your first barkada trip.',
     createTrip: 'Create a trip',
+    sectionTrips: 'Trips',
+    sectionBarkadas: 'Barkadas',
+    membersN: '{n} going',
+    barkadaMembersN: '{n} members',
     onThisDay: {
       aria: 'Past trips on this day',
       oneYear: '1 year ago today',

@@ -288,6 +288,10 @@ export default {
     noTrips: 'Wala pang trip',
     noTripsHint: 'I-tap ang + para mag-plano ng unang barkada trip.',
     createTrip: 'Gumawa ng trip',
+    sectionTrips: 'Mga Trip',
+    sectionBarkadas: 'Mga Barkada',
+    membersN: '{n} pupunta',
+    barkadaMembersN: '{n} miyembro',
     onThisDay: {
       aria: 'Mga trip noong araw na ito',
       oneYear: '1 taon na ang nakalipas',

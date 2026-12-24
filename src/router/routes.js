@@ -88,6 +88,10 @@ if (import.meta.env.DEV) {
     path: '/dev/ui-kit',
     component: () => import('@/pages/dev/UiKitPage.vue')
   })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/1a',
+    component: () => import('@/pages/dev/Screen1aPage.vue')
+  })
 }
 
 export default routes

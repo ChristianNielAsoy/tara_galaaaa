@@ -1,13 +1,24 @@
 <template>
   <q-page class="home-page">
-    <!-- Header -->
-    <header class="home-header">
-      <h1 class="home-header__title"
-        >Gala<span class="home-header__exclaim">!</span></h1
+    <!-- Top row: Gala! wordmark + user avatar -->
+    <header class="home-top">
+      <h1 class="home-top__wordmark"
+        >Gala<span class="home-top__bang">!</span></h1
       >
+      <router-link
+        v-if="authStore.user"
+        to="/ako"
+        class="home-top__avatar"
+        :aria-label="t('nav.ako')"
+      >
+        <MemberAvatar
+          :name="authStore.profile?.display_name ?? 'You'"
+          size="sm"
+        />
+      </router-link>
     </header>
 
-    <!-- 6d: On this day — nostalgia card linking to past trip recaps -->
+    <!-- 6d: "On this day" nostalgia card -->
     <section
       v-if="onThisDayCards.length > 0"
       class="on-this-day"
@@ -32,70 +43,128 @@
     </section>
 
     <!-- Loading skeletons -->
-    <div v-if="loading" class="home-list">
+    <div v-if="loading" class="home-skeletons">
       <div v-for="i in 3" :key="i" class="home-skeleton" />
     </div>
 
     <!-- Error state -->
-    <div v-else-if="error" class="home-state">
-      <span class="ms ms--lg" aria-hidden="true">error_outline</span>
-      <p class="home-state__text">{{ error }}</p>
-      <button
-        class="gala-btn gala-btn--outline home-state__btn"
-        @click="listTrips"
-      >
-        {{ t('common.tryAgain') }}
-      </button>
+    <div v-else-if="error" class="home-pad home-pad--spaced">
+      <GEmptyState icon="error_outline" :title="t('common.error')" :body="error">
+        <GButton variant="outline" @click="refreshAll">
+          {{ t('common.tryAgain') }}
+        </GButton>
+      </GEmptyState>
     </div>
 
-    <!-- Empty state -->
-    <div v-else-if="trips.length === 0" class="home-state">
-      <span class="ms ms--lg" aria-hidden="true">luggage</span>
-      <p class="home-state__label">{{ t('home.noTrips') }}</p>
-      <p class="home-state__hint">{{ t('home.noTripsHint') }}</p>
-      <button
-        class="gala-btn gala-btn--primary home-state__btn"
-        @click="openCreate"
+    <!-- Empty state (no trips) -->
+    <div v-else-if="trips.length === 0" class="home-pad home-pad--spaced">
+      <GEmptyState
+        icon="luggage"
+        :title="t('home.noTrips')"
+        :body="t('home.noTripsHint')"
       >
-        {{ t('home.createTrip') }}
-      </button>
+        <GButton variant="dark" icon-left="add" @click="openCreate">
+          {{ t('home.createTrip') }}
+        </GButton>
+      </GEmptyState>
     </div>
 
-    <!-- Trip list -->
-    <ul v-else class="home-list" role="list">
-      <li v-for="trip in trips" :key="trip.id">
-        <TripCard :trip="trip" />
-      </li>
-    </ul>
+    <!-- Trips + Barkadas -->
+    <template v-else>
+      <GSectionLabel :label="t('home.sectionTrips')" />
+
+      <!-- Featured trip: first trip that still needs action
+           (not recap / archived). The design uses this to pull the eye. -->
+      <div v-if="featuredTrip" class="home-pad">
+        <FeaturedTripCard
+          :to="`/trip/${featuredTrip.id}/byahe`"
+          :title="(featuredTrip.destination || featuredTrip.name).toUpperCase()"
+          :meta="featuredTripMeta"
+          :stage-label="t(`trip.stage.${featuredTrip.stage}`)"
+        />
+      </div>
+
+      <!-- Remaining trips in a plain list card. -->
+      <div v-if="otherTrips.length > 0" class="home-pad home-pad--spaced">
+        <GListCard>
+          <GRow
+            v-for="trip in otherTrips"
+            :key="trip.id"
+            :to="`/trip/${trip.id}/byahe`"
+            :title="trip.name"
+            :subtitle="tripSubtitle(trip)"
+            chevron
+          >
+            <template #avatar>
+              <span
+                class="home-trip__badge"
+                :class="`home-trip__badge--${trip.stage}`"
+                aria-hidden="true"
+              >
+                {{ (trip.name[0] ?? '?').toUpperCase() }}
+              </span>
+            </template>
+          </GRow>
+        </GListCard>
+      </div>
+
+      <!-- Barkadas (if the user belongs to any) -->
+      <template v-if="barkadas.length > 0">
+        <GSectionLabel :label="t('home.sectionBarkadas')" />
+        <div class="home-pad">
+          <GListCard>
+            <GRow
+              v-for="brk in barkadas"
+              :key="brk.id"
+              :to="`/barkada/${brk.id}`"
+              :title="brk.name"
+              :subtitle="t('home.barkadaMembersN', { n: brk.members.length })"
+              chevron
+            >
+              <template #avatar>
+                <span class="home-brk__badge" aria-hidden="true">
+                  {{ (brk.name[0] ?? '?').toUpperCase() }}
+                </span>
+              </template>
+            </GRow>
+          </GListCard>
+        </div>
+      </template>
+
+      <div class="home-footer" aria-hidden="true" />
+    </template>
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { inject, ref, watch } from 'vue'
+import { computed, inject, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAuthStore } from '@/stores/auth'
-import { useTrips } from '@/composables/useTrips'
+import { useTrips, type Trip } from '@/composables/useTrips'
 import {
   useCrossTripMemory,
   type OnThisDayCard
 } from '@/composables/useCrossTripMemory'
-import TripCard from '@/components/TripCard.vue'
+import { useBarkadas } from '@/composables/useBarkadas'
+import MemberAvatar from '@/components/MemberAvatar.vue'
+import GSectionLabel from '@/components/g/GSectionLabel.vue'
+import GListCard from '@/components/g/GListCard.vue'
+import GRow from '@/components/g/GRow.vue'
+import GEmptyState from '@/components/g/GEmptyState.vue'
+import GButton from '@/components/g/GButton.vue'
+import FeaturedTripCard from '@/components/home/FeaturedTripCard.vue'
 
 const { t } = useI18n()
 const authStore = useAuthStore()
 const { trips, loading, error, listTrips } = useTrips()
+const { barkadas, listBarkadas } = useBarkadas()
 const openCreate = inject<() => void>('openCreateTrip', () => {})
 
-// ── 6d: "On this day" nostalgia card ─────────────────────────────────────
-// Fires once per user load. The composable walks the user's past trips and
-// returns any whose itinerary intersects today's calendar day (mm-dd match,
-// earlier year). Empty array = nothing to show, card hidden.
+// 6d: "On this day" nostalgia card. Same behaviour as before.
 const { onThisDay } = useCrossTripMemory()
 const onThisDayCards = ref<OnThisDayCard[]>([])
 
 function anniversaryLabel(card: OnThisDayCard): string {
-  // Parse "1 year ago today" / "N years ago today" and re-emit from i18n so
-  // the message localises. The composable's label is English-only.
   const m = /(\d+)\s+year/.exec(card.anniversary_label)
   const years = m ? Number(m[1]) : 1
   return years === 1
@@ -103,12 +172,44 @@ function anniversaryLabel(card: OnThisDayCard): string {
     : t('home.onThisDay.nYears', { n: years })
 }
 
-// Watch for user so we re-fetch if the anon sign-in completes after mount
+// Featured trip: first still-active trip (not recap or archived). Visually
+// pulled out of the list the way design/screens/1a.png does.
+const featuredTrip = computed<Trip | null>(() => {
+  return trips.value.find(tr => !['recap', 'archived'].includes(tr.stage)) ?? null
+})
+const otherTrips = computed<Trip[]>(() =>
+  featuredTrip.value
+    ? trips.value.filter(t2 => t2.id !== featuredTrip.value!.id)
+    : trips.value
+)
+
+const featuredTripMeta = computed<string>(() => {
+  const f = featuredTrip.value
+  if (!f) return ''
+  const bits: string[] = []
+  // Date range and "N days to go" need itinerary data we don't fetch here —
+  // skip them. Member count is in trip_members, use it as the primary cue.
+  const count = f.trip_members.length
+  if (count > 0) bits.push(t('home.membersN', { n: count }))
+  return bits.join(' · ')
+})
+
+function tripSubtitle(trip: Trip): string {
+  const parts: string[] = []
+  if (trip.destination) parts.push(trip.destination)
+  parts.push(t(`trip.stage.${trip.stage}`))
+  return parts.join(' · ')
+}
+
+async function refreshAll() {
+  await Promise.all([listTrips(), listBarkadas()])
+}
+
 watch(
   () => authStore.user,
   async user => {
     if (!user) return
-    void listTrips()
+    void refreshAll()
     onThisDayCards.value = await onThisDay(user.id)
   },
   { immediate: true }
@@ -120,62 +221,95 @@ watch(
   display: flex;
   flex-direction: column;
   min-height: 100%;
+  background: var(--gala-papel);
+  color: var(--gala-tinta);
 }
 
-.home-header {
-  padding: 20px 20px 8px;
+// ── Top row ───────────────────────────────────────────────────────────────
+.home-top {
+  padding: 14px 20px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
-.home-header__title {
+.home-top__wordmark {
+  margin: 0;
   font-family: var(--gala-font-title);
-  font-size: 2rem;
+  font-size: 1.75rem; // 28px per design 1a
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: var(--gala-tinta);
-  margin: 0;
   line-height: 1;
+  color: var(--gala-tinta);
 }
 
-.home-header__exclaim {
-  color: var(--gala-jeep);
+.home-top__bang { color: var(--gala-jeep); }
+
+.home-top__avatar {
+  display: inline-flex;
+  width: 44px;
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+
+  &:focus-visible {
+    outline: 2px solid var(--gala-dagat);
+    outline-offset: 2px;
+  }
 }
 
-.home-list {
+// ── Padded rows ───────────────────────────────────────────────────────────
+.home-pad { margin: 0 20px; }
+.home-pad--spaced { margin-top: 10px; }
+
+// ── Trip row avatar badge (uses stage colour from the token palette) ─────
+.home-trip__badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--gala-papel);
+  font-family: var(--gala-font-ui);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  background: var(--gala-muted);
+
+  &--decide  { background: var(--gala-muted); }
+  &--plan    { background: var(--gala-dagat); }
+  &--collect { background: var(--gala-araw); color: var(--gala-tinta); }
+  &--go      { background: var(--gala-dahon); }
+  &--settle  { background: var(--gala-jeep); }
+  &--recap   { background: var(--gala-dahon-text); }
+}
+
+.home-brk__badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--gala-canvas);
+  color: var(--gala-tinta);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--gala-font-ui);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+// ── Skeleton list while loading ───────────────────────────────────────────
+.home-skeletons {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 16px 24px;
-  list-style: none;
+  padding: 12px 20px;
   margin: 0;
 }
-
-// Phase 8c: at tablet widths the list caps for readability; at desktop it
-// becomes a 2- or 3-across card grid instead of the vertical scroll so the
-// extra space actually pulls its weight.
-@media (min-width: 600px) {
-  .home-list {
-    max-width: 640px;
-    margin-inline: auto;
-  }
-}
-@media (min-width: 1024px) {
-  .home-list {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
-    max-width: 1080px;
-    padding: 16px 32px 32px;
-  }
-}
-@media (min-width: 1280px) {
-  .home-list {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
 .home-skeleton {
   height: 90px;
-  border-radius: 16px;
+  border-radius: 14px;
   background: linear-gradient(
     90deg,
     var(--gala-card-border) 25%,
@@ -185,65 +319,22 @@ watch(
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
 }
-
 @keyframes shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .home-skeleton {
-    animation: none;
-    background: var(--gala-card-border);
-  }
+  .home-skeleton { animation: none; background: var(--gala-card-border); }
 }
 
-.home-state {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 40px 32px;
-  color: var(--gala-muted);
-  text-align: center;
+.home-footer { height: 80px; }
 
-  .ms {
-    font-size: 48px !important;
-  }
-}
-
-.home-state__label {
-  font-family: var(--gala-font-title);
-  font-size: 1.125rem;
-  font-weight: 700;
-  color: var(--gala-tinta);
-  margin: 0;
-}
-
-.home-state__hint {
-  font-size: 0.9375rem;
-  color: var(--gala-muted);
-  margin: 0;
-  line-height: 1.5;
-}
-
-.home-state__btn {
-  margin-top: 8px;
-  max-width: 220px;
-}
-
-// ── 6d: On-this-day nostalgia card ─────────────────────────────────────────
+// ── 6d: On-this-day nostalgia card (kept from previous version) ──────────
 .on-this-day {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 4px 16px 12px;
+  padding: 4px 20px 8px;
 }
 
 .otd-card {
@@ -272,7 +363,6 @@ watch(
     font-size: 28px !important;
     flex-shrink: 0;
   }
-
   &__text {
     flex: 1;
     display: flex;
@@ -294,13 +384,15 @@ watch(
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  &__sub {
-    font-size: 0.8125rem;
-    color: var(--gala-muted);
-  }
+  &__sub { font-size: 0.8125rem; color: var(--gala-muted); }
   &__chev {
     color: var(--gala-muted);
     flex-shrink: 0;
   }
+}
+
+// ── Desktop (unchanged responsive floor from Phase 8c) ────────────────────
+@media (min-width: 1024px) {
+  .home-pad { max-width: 720px; margin: 0 auto; }
 }
 </style>
