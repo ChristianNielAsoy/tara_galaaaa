@@ -286,6 +286,47 @@ if (import.meta.env.DEV) {
     path: '/dev/screens/8m',
     component: () => import('@/pages/dev/Screen8mPage.vue')
   })
+  // ─── Phase 3: Money ────────────────────────────────────────────────────
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/6b',
+    component: () => import('@/pages/dev/Screen6bPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/6l',
+    component: () => import('@/pages/dev/Screen6lPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/6k',
+    component: () => import('@/pages/dev/Screen6kPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/6c',
+    component: () => import('@/pages/dev/Screen6cPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/6n',
+    component: () => import('@/pages/dev/Screen6nPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/6v',
+    component: () => import('@/pages/dev/Screen6vPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/6s',
+    component: () => import('@/pages/dev/Screen6sPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/7c',
+    component: () => import('@/pages/dev/Screen7cPage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/0e',
+    component: () => import('@/pages/dev/Screen0ePage.vue')
+  })
+  routes.splice(routes.length - 1, 0, {
+    path: '/dev/screens/6r',
+    component: () => import('@/pages/dev/Screen6rPage.vue')
+  })
 }
 
 export default routes
